@@ -1,0 +1,26 @@
+name: Bug report
+description: A DOM operation produced the wrong tree, the wrong string, or the wrong exception.
+title: ""
+labels: ["bug"]
+body:
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What happened
+      description: Include the DOM call, the input markup, and the tree or string you got.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the specification says should happen
+      description: Link the DOM or HTML section if you have it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Revision
+      description: Commit, tag, or wheel version.
+    validations:
+      required: true
