@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "domcore"
+version = "0.1.0"
+description = "The web DOM API, natively, without a browser, renderer, or JavaScript engine."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "LGPL-2.1-or-later" }
+authors = [{ name = "DOMCore contributors" }]
+keywords = ["dom", "html", "xml", "whatwg", "parser"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Text Processing :: Markup :: HTML",
+    "Topic :: Text Processing :: Markup :: XML",
+]
+
+[project.urls]
+Homepage = "https://github.com/Daftscientist/DOMCore"
+Documentation = "https://github.com/Daftscientist/DOMCore/tree/main/docs"
+Issues = "https://github.com/Daftscientist/DOMCore/issues"
+Source = "https://github.com/Daftscientist/DOMCore"
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.setuptools.package-data]
+domcore = ["*.so", "*.dylib", "*.dll", "py.typed"]
+
+[tool.cibuildwheel]
+build = ["cp39-*", "cp310-*", "cp311-*", "cp312-*", "cp313-*"]
+skip = ["*-musllinux*", "pp*"]
+test-requires = ["pytest"]
+test-command = "python -m pytest {project}/tests"
+
+[tool.cibuildwheel.linux]
+before-all = "bash -lc 'if command -v yum >/dev/null 2>&1; then yum install -y gcc-c++ cmake ninja-build; else apt-get update && apt-get install -y g++ cmake ninja-build; fi'"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
