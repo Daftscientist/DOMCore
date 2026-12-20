@@ -44,7 +44,9 @@ The [interface index](INTERFACES.md) lists generated members. Constructors that 
 
 ## Deliver notifications
 
-DOMCore runs synchronously on the process main thread. Call `checkpoint()` at a boundary you control to deliver pending mutation notifications and run the resize observation steps.
+**Skip this step unless you use observers.** Changes take effect immediately. You can edit a style and read the new size on the next line.
+
+A browser schedules observer callbacks during its event loop. DOMCore lets you batch edits and choose when callbacks run. Calling `doc.checkpoint()` runs pending mutation callbacks, updates layout on a live page and checks for resize notifications before returning. It does not start a timer or background thread.
 
 ```python
 changes = []
@@ -53,12 +55,17 @@ observer = doc.defaultView.MutationObserver(
 )
 observer.observe(item, {"attributes": True})
 item.id = "author"
+assert item.id == "author" and changes == []
 doc.checkpoint()
 print(changes[0].attributeName)
 observer.disconnect()
 ```
 
-Mutation observers also provide `takeRecords()` for manual consumption. Use separate processes for parallel documents.
+Mutation observers also provide `takeRecords()` for manual consumption. Calling `takeRecords()` consumes queued mutation records without calling the callback.
+
+## Threads
+
+Create, read and edit all documents on the thread where Python started. You can keep multiple documents open there. WebCore shares process-wide state and requires main-thread access. A lock around a worker thread does not change its identity. For parallel layout use separate spawned processes, each creating its own documents. Pass HTML and results between processes instead of live handles.
 
 ## Inspect an animation
 

@@ -1,11 +1,12 @@
 # Contributing to DOMCore
 
-Start with [the Linux build](README.md#build-and-install) and [the Python API](docs/SDK.md). Use a virtual environment so a local prototype cannot shadow the installed wheel.
+Start with [the Linux build](README.md#build-and-install) and choose [C or C++](docs/NATIVE.md) or [Python](docs/SDK.md). Use a virtual environment so a local prototype cannot shadow the installed wheel.
 
 | Path | Responsibility |
 | --- | --- |
 | `webkit/` | WebCore and the stripped Margen port |
 | `native/` | C ABI, ownership and WebCore calls |
+| `examples/c/`, `examples/cpp/` | Native SDK integration tests and usage examples |
 | `sdk/domcore/` | Python bindings |
 | `sdk/tests/` | Behavior of the installed wheel |
 | `legacy/` | Earlier DOM-only prototype |

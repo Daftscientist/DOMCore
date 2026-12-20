@@ -36,6 +36,7 @@ def test_mutation_records():
     records = observer.takeRecords()
     assert len(records) == 1 and records[0].target is doc.body
     doc.body.id = "world"
+    assert calls == []
     doc.checkpoint()
     assert calls[0].oldValue == "hello"
     observer.disconnect()

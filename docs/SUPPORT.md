@@ -1,6 +1,6 @@
 # DOMCore 0.3.0 support
 
-Use `Document(html)` for a live layout tree. Read styles with `doc.defaultView.getComputedStyle(element)`. Call `doc.checkpoint()` to deliver pending observer callbacks. Everything runs on the process main thread.
+Use `Document(html)` for a live layout tree. Read styles with `doc.defaultView.getComputedStyle(element)`. Reads reflect edits immediately. Only code using observers needs to [schedule callback delivery](SDK.md#deliver-notifications). Keep all documents on the [process main thread](OWNERSHIP.md). See [native SDK tests](NATIVE.md) for C and C++ coverage.
 
 **The support commitment covers the scenarios below.** The [test directory](../sdk/tests/) contains the exact inputs and assertions. Other exposed operations are experimental. A working member name alone doesn't establish browser compatibility.
 

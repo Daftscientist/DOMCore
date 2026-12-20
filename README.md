@@ -1,18 +1,28 @@
 <p align="center"><img src="docs/assets/domcore.svg" width="108" alt=""></p>
 <h1 align="center">DOMCore</h1>
-<p align="center"><strong>Query HTML, change CSS, and measure the result from Python.</strong></p>
+<p align="center"><strong>Query HTML, change CSS, and measure the result from Python, C or C++.</strong></p>
 <p align="center">
   <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.3.0-4ed8b2" alt="Download 0.3.0"></a>
   <img src="https://img.shields.io/badge/Python-3.12-8baeff" alt="Python 3.12">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-LGPL--2.1+-8baeff" alt="License"></a>
 </p>
 <p align="center">
-  <a href="#build-and-install">Build</a> · <a href="docs/SDK.md">Python API</a> · <a href="native/domcore.h">C ABI</a> · <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#build-and-install">Build</a> · <a href="docs/SDK.md">Python API</a> · <a href="docs/NATIVE.md">C and C++</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 DOMCore brings WebCore’s HTML parser, CSS cascade and layout engine into your process. Give a document a viewport, edit its elements, then read their positions in CSS pixels. Your program controls the document. There’s no browser process or JavaScript engine.
 
 Use it to measure a responsive layout, inspect stylesheet rules, or edit a document before handing it to another tool. [Explore the interfaces](docs/INTERFACES.md) or read about [ownership and threading](docs/OWNERSHIP.md).
+
+## Language support
+
+| Language | Entry point | Examples |
+| --- | --- | --- |
+| Python | [Wheel and Web API bindings](docs/SDK.md) | [Measure a card](#measure-a-card) |
+| C | [Native SDK](docs/NATIVE.md) | [C11](examples/c/card.c) |
+| C++ | [Same C ABI with standard smart pointers](docs/NATIVE.md) | [C++17](examples/cpp/card.cpp) |
+
+TypeScript, Rust and Go bindings are deferred. See [how to add a binding](docs/NATIVE.md#adding-another-binding).
 
 ## Measure a card
 
@@ -41,6 +51,8 @@ print(card.outerHTML)
 The same element stays live across edits. Use `DOMParser` when you only need a detached HTML document for queries and serialization.
 
 ## Build and install
+
+For C or C++, follow the [native SDK instructions](docs/NATIVE.md). No Python installation is required to use the shared library.
 
 Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.3.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
 
@@ -73,8 +85,9 @@ Running `pip install .` builds the WebCore package. The [earlier prototype](lega
 
 ## Scope
 
-| In the Python bindings | Outside DOMCore |
+| Document features | Outside DOMCore |
 | --- | --- |
+| HTML and CSS parsing | Fetch, networking and Web Workers |
 | Selectors, attributes, text and markup | JavaScript and browser automation |
 | Inline and computed CSS | OS input and physical drag sessions |
 | Element geometry and viewport sizing | Screenshots and drawing commands |
