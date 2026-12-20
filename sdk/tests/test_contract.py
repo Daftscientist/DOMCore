@@ -144,9 +144,10 @@ def test_subtree():
     ob.observe(doc.body, {"childList": True, "subtree": True})
     el = doc.createElement("strong")
     main = doc.querySelector("main")
-    main.appendChild(el)
-    el.remove()
-    added, removed = ob.takeRecords()
+    with doc.batch():
+        main.appendChild(el)
+        el.remove()
+        added, removed = ob.takeRecords()
     assert added.type == "childList" and added.target is main
     assert added.addedNodes[0] is el and removed.removedNodes[0] is el
     assert ob.takeRecords() == []

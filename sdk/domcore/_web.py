@@ -233,6 +233,16 @@ for owner, name, role, *entry in members:
 
 def invoke(ctx, obj, owner, name, values, role=""):
     main_thread()
+    ctx.depth += 1
+    try:
+        return _invoke(ctx, obj, owner, name, values, role)
+    finally:
+        ctx.depth -= 1
+        if role != "getter" and ctx.observing:
+            ctx.end_turn()
+
+
+def _invoke(ctx, obj, owner, name, values, role):
     candidates = operations[owner, name, role]
     if not candidates:
         raise TypeError(f"Illegal constructor for {owner}")
@@ -270,6 +280,8 @@ def invoke(ctx, obj, owner, name, values, role=""):
             result = ffi.new(signature.args[-1])
             args.append(result)
         value = fn(*args)
+        if name == "observe" and owner in ("MutationObserver", "ResizeObserver"):
+            ctx.observing = True
         error = getattr(ctx, "filter_error", None)
         if error is not None:
             ctx.filter_error = None

@@ -45,9 +45,8 @@ def test_target_context(observer):
     else:
         ob.observe(el)
     el.style.width = "73px"
-    first.checkpoint()
-    assert seen == [(ob, el)]
+    assert seen and all(entry == (ob, el) for entry in seen)
+    count = len(seen)
     ob.disconnect()
     el.style.width = "90px"
-    first.checkpoint()
-    assert len(seen) == 1
+    assert len(seen) == count

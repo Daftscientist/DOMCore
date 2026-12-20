@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Live WebCore documents with Web IDL bindings."""
+import asyncio
+from contextlib import contextmanager
+from collections.abc import MutableSequence
 import math
 import weakref
 
@@ -40,6 +43,28 @@ class _Context:
         self.viewport = None if detached else (width, height, scale)
         self.view = None
         self.busy = False
+        self.depth = 0
+        self.observing = False
+        self.scheduled = None
+
+    def end_turn(self):
+        if self.depth or self.busy or not self.observing:
+            return
+        if self.scheduled:
+            if not self.scheduled[0].is_closed():
+                return
+            self.scheduled = None
+        elif not lib.dc_end_turn(self.page):
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        doc = self.owner()
+        if loop is None:
+            _checkpoint(doc)
+        else:
+            self.scheduled = (loop, loop.call_soon(_checkpoint, doc))
 
 
 class MediaQueryList:
@@ -78,6 +103,13 @@ class Window:
         ptr = lib.dc_computed_style(ffi.cast("margen_element*", element._ptr), (pseudoElt or "").encode())
         return _web.wrap(self._ctx, ptr)
 
+    def _offset(self, vertical):
+        _web.main_thread()
+        return lib.dc_scroll_offset(self._ctx.page, vertical)
+
+    scrollX = pageXOffset = property(lambda self: self._offset(False))
+    scrollY = pageYOffset = property(lambda self: self._offset(True))
+
     def matchMedia(self, query):
         return MediaQueryList(self._ctx, query)
 
@@ -103,6 +135,9 @@ def _checkpoint(self):
     """Deliver pending notifications synchronously at a host-defined boundary."""
     _web.main_thread()
     ctx = self._ctx
+    if ctx.scheduled:
+        ctx.scheduled[1].cancel()
+        ctx.scheduled = None
     if not ctx.busy:
         ctx.busy = True
         try:
@@ -131,3 +166,69 @@ class DOMParser:
     def parseFromString(self, source, mime):
         return Document(source, contentType=mime, _detached=True)
 from . import _animation
+
+@contextmanager
+def _batch(self):
+    """Defer automatic notification delivery until the outermost block exits."""
+    _web.main_thread()
+    ctx = self._ctx
+    if ctx.scheduled:
+        _checkpoint(self)
+    ctx.depth += 1
+    try:
+        yield self
+    finally:
+        ctx.depth -= 1
+        ctx.end_turn()
+
+
+class _Sheets(MutableSequence):
+    def __init__(self, root):
+        self.root = root
+
+    def __len__(self):
+        _web.main_thread()
+        return lib.dc_sheet_count(self.root._ptr)
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return list(self)[index]
+        if index < 0:
+            index += len(self)
+        if not 0 <= index < len(self):
+            raise IndexError(index)
+        ptr = lib.dc_sheet_at(self.root._ptr, index)
+        return _web.wrap(self.root._ctx, ffi.cast("margen_css_style_sheet*", ptr))
+
+    def __setitem__(self, index, value):
+        sheets = list(self)
+        sheets[index] = value
+        _set_sheets(self.root, sheets)
+
+    def __delitem__(self, index):
+        sheets = list(self)
+        del sheets[index]
+        _set_sheets(self.root, sheets)
+
+    def insert(self, index, value):
+        sheets = list(self)
+        sheets.insert(index, value)
+        _set_sheets(self.root, sheets)
+
+
+def _set_sheets(root, values):
+    _web.main_thread()
+    sheets = list(values)
+    for sheet in sheets:
+        if not isinstance(sheet, CSSStyleSheet):
+            raise TypeError("Expected CSSStyleSheet")
+        if sheet._ctx is not root._ctx:
+            raise DOMException("NotAllowedError")
+    data = ffi.new("void*[]", [sheet._ptr for sheet in sheets])
+    if not lib.dc_set_sheets(root._ptr, data, len(sheets)):
+        raise DOMException("NotAllowedError")
+    root._ctx.end_turn()
+
+
+Document.batch = _batch
+Document.adoptedStyleSheets = ShadowRoot.adoptedStyleSheets = property(_Sheets, _set_sheets)

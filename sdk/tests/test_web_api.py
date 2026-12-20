@@ -32,12 +32,11 @@ def test_mutation_records():
     calls = []
     observer = MutationObserver(lambda records, source: calls.extend(records))
     observer.observe(doc.body, {"attributes": True, "attributeOldValue": True})
-    doc.body.id = "hello"
-    records = observer.takeRecords()
+    with doc.batch():
+        doc.body.id = "hello"
+        records = observer.takeRecords()
     assert len(records) == 1 and records[0].target is doc.body
     doc.body.id = "world"
-    assert calls == []
-    doc.checkpoint()
     assert calls[0].oldValue == "hello"
     observer.disconnect()
 
@@ -49,7 +48,6 @@ def test_resize_observation():
     observer = ResizeObserver(lambda entries, source: widths.append(entries[0].contentRect.width))
     observer.observe(box)
     box.style.width = "100px"
-    doc.checkpoint()
     assert widths[-1] == 100
     observer.disconnect()
 
