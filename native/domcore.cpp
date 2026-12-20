@@ -16,7 +16,7 @@
 #include <WebCore/NodeInlines.h>
 #include <cmath>
 #include <string_view>
-#include <WebCore/SecurityOriginPolicy.h>
+#include "SecurityOriginPolicy.h"
 #include <WebCore/ShadowRoot.h>
 #include <WebCore/CSSStyleSheet.h>
 
