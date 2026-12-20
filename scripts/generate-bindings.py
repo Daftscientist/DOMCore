@@ -65,3 +65,10 @@ for i, key in enumerate(keys):
     cpp.append('        break;')
 cpp += ['    }', '    return type;', '}']
 (root/'native/resolve.cpp').write_text('\n'.join(cpp) + '\n')
+
+index = ['# Web IDL interface index', '',
+         'Generated from the [C headers](../native/margen/generated/margen/). Inherited members appear under the parent. This is a declaration index. For tested behavior see [the wheel tests](../sdk/tests/).', '']
+for owner in sorted({entry[0] for entry in members}):
+    names = sorted({entry[1] for entry in members if entry[0] == owner})
+    index.extend([f'## {owner}', '', ', '.join(f'`{name}`' for name in names), ''])
+(root/'docs/INTERFACES.md').write_text('\n'.join(index))

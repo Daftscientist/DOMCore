@@ -8,6 +8,6 @@ Please report a vulnerability privately through [GitHub security advisories](htt
 
 Include a short description, a crashing or incorrect input if you have one, and the revision you built. We will acknowledge the report and agree on a disclosure window before a fix is public.
 
-## What this is not
+## Scope
 
-There is no network stack, no JavaScript engine, and no browser sandbox in this tree. Reports about the absence of those features are product gaps, tracked as ordinary issues, not security incidents. Historical WebKit vulnerabilities in revisions that still contained WebCore do not apply to the current sources; those sources were removed.
+The active package includes a modified WebCore. Please report affected versions, upstream references when available, and whether the issue occurs when scripts and external resource loading are disabled. Keep reproduction material private.

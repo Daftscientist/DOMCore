@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Build WebCore as a shared library in the default Python wheel.
+- Create a layout document with a viewport and access its computed styles through defaultView.
+- Generate Python bindings from the Margen Web IDL adapters.
+- Support host-controlled observer delivery and animation timing.
+- Move the earlier handwritten parser and DOM to legacy/. The two ABIs are incompatible.
+
 ## 0.1.0
 
 First release of DOMCore as a DOM library.

@@ -22,7 +22,7 @@ class Build(build_py):
         library = root / "build/profile-core/sdk/libdomcore.so"
         subprocess.run(["bash", str(root / "scripts/build.sh")], check=True)
         copy2(library, dest)
-        for name in ("NOTICE.md", "LICENSE.md", "COPYING.LGPL-2.1"):
+        for name in ("NOTICE.md", "LICENSE.md", "COPYING.LGPL-2.1", "THIRD_PARTY_NOTICES.md"):
             copy2(root / name, dest)
         for pattern in ("LICENSE*", "COPYING*"):
             for source in (root / "webkit/Source").rglob(pattern):

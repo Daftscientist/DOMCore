@@ -1,6 +1,6 @@
-# Python preview
+# Python API
 
-The [example](../README.md#measure-a-card) uses the WebCore wheel built from `sdk/`. The older [API reference](API.md) describes the separate prototype in `python/`.
+The [Python package](../sdk/domcore/) exposes WebCore through the [generated C ABI](../native/margen/generated/margen/). Each Python object wraps a native interface. See [lifetime and threads](OWNERSHIP.md) for memory management.
 
 ## Create a document
 
@@ -23,28 +23,54 @@ item.textContent = "Ada"
 doc.querySelector("main").appendChild(item)
 ```
 
-These are the default environment settings. Coordinates use CSS pixels. The constructor accepts HTML, XHTML and SVG MIME types. The preview tests focus on HTML. A base URL provides a resolution context. There is no network fetcher.
+These are the constructor defaults. Width and height use CSS pixels. The constructor accepts HTML, XML, XHTML and SVG MIME types. A base URL provides a resolution context. There is no network fetcher. Use `DOMParser().parseFromString(source, "text/html")` for a detached document with `defaultView is None`.
 
-`DOMParser().parseFromString(source, "text/html")` creates a detached HTML document. Its `defaultView` is `None`. Use the constructor above to measure layout.
+## Web interfaces
 
-## Interface subset
-
-| Object | Members |
+| Area | Examples |
 | --- | --- |
-| Document | contentType, defaultView, documentElement, body, head, createElement |
-| Document and Element | querySelector, querySelectorAll, appendChild, textContent |
-| Element | id, className, getAttribute, setAttribute, innerHTML, outerHTML (read), style, getBoundingClientRect |
-| NodeList | length, item, iteration, indexing |
-| Window | document, getComputedStyle |
-| CSSStyleDeclaration | getPropertyValue, setProperty, camelCase property access |
-| DOMRect | x, y, width, height, top, right, bottom, left |
+| DOM and HTML | querySelector, createElement, appendChild, classList, dataset, innerHTML, input.checked |
+| CSSOM | styleSheets, cssRules, style.setProperty, CSS.supports, getComputedStyle |
+| CSSOM View | matchMedia, clientWidth, offsetHeight, getClientRects, getBoundingClientRect |
+| Mutation Observer | observe, takeRecords, disconnect |
+| Resize Observer | observe, unobserve, disconnect |
+| Selection | createRange, getSelection, selectAllChildren, getRangeAt |
+| Web Animations | animate, getAnimations, pause, currentTime, getKeyframes |
+| Synthetic drag and drop | DataTransfer, DragEvent, dispatchEvent |
 
-Keep documents and elements on the Python main thread. Elements retain their owner document. Selector lists are static. Reading computed properties calls WebCore again, so a previously obtained style can reflect later edits.
+The [interface index](INTERFACES.md) lists generated members. Constructors that need a document use the most recently created live context. Prefer the document’s window when working with several documents.
+
+## Deliver notifications
+
+DOMCore runs synchronously on the process main thread. Call `checkpoint()` at a boundary you control to deliver pending mutation notifications and run the resize observation steps.
+
+```python
+changes = []
+observer = doc.defaultView.MutationObserver(
+    lambda records, source: changes.extend(records)
+)
+observer.observe(item, {"attributes": True})
+item.id = "author"
+doc.checkpoint()
+print(changes[0].attributeName)
+observer.disconnect()
+```
+
+Mutation observers also provide `takeRecords()` for manual consumption. Use separate processes for parallel documents.
+
+## Inspect an animation
+
+```python
+animation = item.animate([{"opacity": 0}, {"opacity": 1}], 1000)
+animation.pause()
+animation.currentTime = 500
+print(doc.defaultView.getComputedStyle(item).opacity)
+```
 
 ## Limits
 
-The initial C ABI and Python bindings are hand-written. Web IDL generation and full API parity remain future work. Cross-document adoption, non-element children in appendChild, detached XML parsing and full exception mapping are missing. Media types are screen and print. Color schemes are light and dark. External resource loading and asynchronous font resolution are outside the preview. System fonts can change geometry between machines.
+Web IDL generation covers a subset of the platform. Browser conformance is unverified. Cross-document handle arguments, JavaScript promises, physical input, OS drag sessions, autonomous frame updates, asynchronous resource loading and all browser window services are outside this implementation. Conversion of some overloaded methods, callback types, union values, timeline offsets and animation options remains incomplete. System fonts can change geometry between machines.
 
-The core profile disables the interaction layer, GPU backend and image encoders. The SDK excludes the page painting and snapshot entry points. WebCore still links graphics code including Skia, and internally uses its page lifecycle for style and layout.
+The core profile disables the interaction layer, GPU backend and image encoders. The SDK excludes the page painting and snapshot entry points. WebCore still links graphics code including Skia and uses its internal page lifecycle for style and layout.
 
 The Linux wheel needs compatible system libraries. Inspect dependencies with `ldd build/profile-core/sdk/libdomcore.so`. It has no manylinux portability guarantee.
