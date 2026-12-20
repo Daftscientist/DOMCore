@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 from shutil import copy2
 
+from cffi import FFI
 from setuptools import setup
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
@@ -14,6 +15,10 @@ class Build(build_py):
     def run(self):
         super().run()
         dest = Path(self.build_lib) / "domcore"
+        ffi = FFI()
+        ffi.cdef((dest / "webapi.h").read_text() + (dest / "host.h").read_text())
+        ffi.set_source("domcore._abi", None)
+        ffi.emit_python_code(str(dest / "_abi.py"))
         library = root / "build/profile-core/sdk/libdomcore.so"
         subprocess.run(["bash", str(root / "scripts/build.sh")], check=True)
         copy2(library, dest)

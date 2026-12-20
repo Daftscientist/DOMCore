@@ -8,25 +8,15 @@ from collections import defaultdict
 from pathlib import Path
 from queue import SimpleQueue
 
-from cffi import FFI
+from ._abi import ffi
 
 base = Path(__file__).parent
-ffi = FFI()
-ffi.cdef((base / "webapi.h").read_text() + """
-typedef struct dc_document dc_document;
-dc_document* dc_open(const char*, size_t, const char*, int, int, double, const char*, int, int, int);
-void dc_close(dc_document*);
-margen_document* dc_document_handle(dc_document*);
-margen_css_style_declaration* dc_computed_style(margen_element*, const char*);
-int dc_animation_time(margen_animation*, int, double*);
-void dc_checkpoint(dc_document*);
-const char* dc_media(dc_document*, const char*, int*);
-""")
 lib = ffi.dlopen(str(base / "libdomcore.so"))
 specs, members, constants, enums, defaults, statics = json.loads((base / "webapi.json").read_text())
 handles = {name: key for key, (name, parent) in specs.items()}
 types = {}
-children = defaultdict(list)
+keys = tuple(specs)
+indices = {key: i for i, key in enumerate(keys)}
 pending = SimpleQueue()
 current = None
 
@@ -83,8 +73,6 @@ def interface(key):
         name, parent = specs[key]
         base_type = interface(parent) if parent else Interface
         types[key] = type(name, (base_type,), {"__module__": "domcore"})
-        if parent:
-            children[parent].append(key)
     return types[key]
 
 
@@ -104,17 +92,11 @@ def wrap(context, ptr, borrowed=False):
         return existing
     if borrowed:
         ptr = getattr(lib, key + "_retain")(ptr)
-    # All generated handles point to the root subobject. Downcasts borrow it.
-    while True:
-        for child in children[key]:
-            cast = getattr(lib, child + "_downcast", None)
-            if cast and cast(ffi.cast(ffi.typeof(cast).args[0], ptr)):
-                key = child
-                break
-        else:
-            break
+    key = keys[lib.dc_resolve(indices[key], ptr)]
     obj = object.__new__(types[key])
     obj._ctx = context
+    if context.owner is not None:
+        obj._owner = context.owner()
     obj._ptr = ffi.cast(key + "*", ptr)
     context.objects[address] = obj
     weakref.finalize(obj, release, getattr(lib, key + "_release"), obj._ptr, context.lease)

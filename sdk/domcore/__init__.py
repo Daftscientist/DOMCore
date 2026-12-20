@@ -36,7 +36,9 @@ class _Context:
         self.lease = _Lease()
         weakref.finalize(self.lease, _web.release, lib.dc_close, self.page)
         self.document = lib.dc_document_handle(self.page)
-        self.view = None if detached else Window(self, width, height, scale)
+        self.owner = None
+        self.viewport = None if detached else (width, height, scale)
+        self.view = None
         self.busy = False
 
 
@@ -60,13 +62,14 @@ class MediaQueryList:
 class Window:
     def __init__(self, ctx, width, height, scale):
         self._ctx = ctx
+        self._owner = ctx.owner()
         self.innerWidth = width
         self.innerHeight = height
         self.devicePixelRatio = scale
 
     @property
     def document(self):
-        return self._ctx.owner
+        return self._owner
 
     def getComputedStyle(self, element, pseudoElt=None):
         _web.main_thread()
@@ -90,9 +93,10 @@ class Window:
 def _new(cls, html="", *, contentType="text/html", width=1280, height=720, devicePixelRatio=1,
          baseURL="about:blank", mediaType="screen", colorScheme="light", _detached=False):
     ctx = _Context(html, contentType, width, height, devicePixelRatio, baseURL, _detached, mediaType, colorScheme)
-    ctx.owner = _web.wrap(ctx, ctx.document)
+    doc = _web.wrap(ctx, ctx.document)
+    ctx.owner = weakref.ref(doc)
     _web.current = weakref.ref(ctx)
-    return ctx.owner
+    return doc
 
 
 def _checkpoint(self):
@@ -108,7 +112,18 @@ def _checkpoint(self):
 
 
 Document.__new__ = staticmethod(_new)
-Document.defaultView = property(lambda self: self._ctx.view if self is self._ctx.owner else None)
+def _default_view(self):
+    ctx = self._ctx
+    if self is not ctx.owner() or ctx.viewport is None:
+        return None
+    view = ctx.view and ctx.view()
+    if view is None:
+        view = Window(ctx, *ctx.viewport)
+        ctx.view = weakref.ref(view)
+    return view
+
+
+Document.defaultView = property(_default_view)
 Document.checkpoint = _checkpoint
 
 

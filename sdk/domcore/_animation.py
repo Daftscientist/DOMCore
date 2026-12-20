@@ -4,16 +4,6 @@ import math
 from . import _web as web
 from ._web import ffi, lib
 
-ffi.cdef("""
-typedef struct { const char *name; const char *value; } dc_property;
-typedef struct { double offset; const char *easing; const dc_property *properties; size_t count; } dc_frame;
-margen_keyframe_effect *dc_effect(margen_element *);
-int dc_set_frames(margen_keyframe_effect *, const dc_frame *, size_t);
-margen_animation *dc_animation(margen_document *, margen_animation_effect *);
-void dc_frames(margen_keyframe_effect *, void (*)(double, double, const char*, const char*));
-""")
-
-
 def set_frames(self, frames):
     web.main_thread()
     if isinstance(frames, dict):
