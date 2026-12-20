@@ -20,24 +20,26 @@
 
 using namespace WebCore;
 
-struct dc_document {
+struct dc_window {
     std::unique_ptr<Margen::Page> page;
     RefPtr<Document> document;
+    double scale { 1 };
     bool posted { false };
     bool delivering { false };
 };
 
-dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height,
-    double scale, const char* url, int detached, int printMedia, int dark)
+dc_window* dc_window_open(const char* html, size_t size, const char* mime, int width, int height,
+    double scale, const char* url, int printMedia, int dark)
 {
-    if (width < 1 || height < 1 || !std::isfinite(scale) || scale <= 0)
+    if (!html || !mime || !url || width < 1 || height < 1 || !std::isfinite(scale) || scale <= 0)
         return nullptr;
     // WebCore initializes once per process. Only the host owns pages.
     static auto* engine = Margen::Engine::create().release();
     static unsigned long long serial;
     if (!engine)
         return nullptr;
-    auto context = std::make_unique<dc_document>();
+    auto context = std::make_unique<dc_window>();
+    context->scale = scale;
     auto& page = context->page;
     page = engine->createPage(std::to_string(++serial), width, height, scale);
     if (!page)
@@ -49,47 +51,34 @@ dc_document* dc_open(const char* html, size_t size, const char* mime, int width,
         media.colorScheme = Margen::MediaFeatures::ColorScheme::Dark;
     page->setMediaFeatures(media);
     page->setForceStandardsMode(false);
-    if (!page->loadHTML(detached ? "" : std::string(html, size), url, detached ? "text/html" : mime) || !page->liveDocument())
+    if (!page->loadHTML(std::string(html, size), url, mime) || !page->liveDocument())
         return nullptr;
     context->document = page->liveDocument();
-    if (detached) {
-        auto doc = DOMImplementation::createDocument(String::fromUTF8(mime), nullptr, context->document->settings(), URL());
-        doc->setMarkupUnsafe(String::fromUTF8(std::span(html, size)), { });
-        context->document = WTF::move(doc);
-        page.reset();
-    }
     // The host supplies decoded UTF-8, independent of browser fallback preferences.
     context->document->setCharset(String::fromUTF8("UTF-8"));
     return context.release();
 }
 
-dc_window* dc_window_open(const char* html, size_t size, const char* mime, int width, int height,
-    double scale, const char* url, int printMedia, int dark)
-{
-    return dc_open(html, size, mime, width, height, scale, url, 0, printMedia, dark);
-}
-
-void* dc_window_parse(dc_window* window, const char* source, size_t size, const char* mime)
+margen_document* dc_window_parse(dc_window* window, const char* source, size_t size, const char* mime)
 {
     if (!window || !window->page || !source || !mime)
         return nullptr;
     auto doc = DOMImplementation::createDocument(String::fromUTF8(mime), nullptr,
         window->document->settings(), window->document->url());
     doc->setMarkupUnsafe(String::fromUTF8(std::span(source, size)), { });
-    return static_cast<EventTarget*>(&doc.leakRef());
+    return reinterpret_cast<margen_document*>(static_cast<EventTarget*>(&doc.leakRef()));
 }
 
-int dc_set_viewport(dc_document* context, int width, int height, double scale)
+int dc_window_resize_to(dc_window* context, int width, int height)
 {
-    if (!context || !context->page || width < 1 || height < 1 || !std::isfinite(scale)
-        || scale < 0.001 || scale > 1000)
+    if (!context || !context->page || width < 1 || height < 1)
         return 0;
-    context->page->setViewport(width, height, static_cast<float>(scale));
+    context->page->setViewport(width, height, static_cast<float>(context->scale));
     context->document->updateLayoutIgnorePendingStylesheets();
     return 1;
 }
 
-void dc_close(dc_document* context) { delete context; }
+void dc_window_close(dc_window* context) { delete context; }
 // Generated handles address the root interface subobject, not the Node subobject.
 #include "MutationObserver.h"
 #include "DocumentPage.h"
@@ -101,11 +90,11 @@ void dc_close(dc_document* context) { delete context; }
 
 extern "C" {
 #pragma GCC visibility push(default)
-void* dc_document_handle(dc_document* context)
+margen_document* dc_window_document(dc_window* context)
 {
     EventTarget* target = context->document.get();
     target->ref();
-    return target;
+    return reinterpret_cast<margen_document*>(target);
 }
 
 void* dc_computed_style(void* handle, const char* pseudo)
@@ -125,7 +114,7 @@ int dc_animation_time(void* handle, int start, double* value)
     return 1;
 }
 
-int dc_end_turn(dc_document* context)
+int dc_end_turn(dc_window* context)
 {
     if (context->posted || context->delivering)
         return 0;
@@ -143,7 +132,7 @@ int dc_document_hidden(void* document)
     return static_cast<Document&>(*static_cast<EventTarget*>(document)).hidden();
 }
 
-int dc_scroll_offset(dc_document* context, int vertical)
+int dc_scroll_offset(dc_window* context, int vertical)
 {
     auto* window = context->document->window();
     return window ? (vertical ? window->scrollY() : window->scrollX()) : 0;
@@ -177,7 +166,7 @@ int dc_set_sheets(void* scope, void** sheets, size_t count)
     return !sheetScope(scope).setAdoptedStyleSheets(WTF::move(list)).hasException();
 }
 
-void dc_checkpoint(dc_document* context)
+void dc_checkpoint(dc_window* context)
 {
     if (context->delivering)
         return;
@@ -267,7 +256,7 @@ void dc_frames(void* handle, void (*emit)(double, double, const char*, const cha
     }
 }
 
-const char* dc_media(dc_document* context, const char* query, int* matches)
+const char* dc_media(dc_window* context, const char* query, int* matches)
 {
     auto* window = context->document->window();
     if (!window)

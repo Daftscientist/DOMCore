@@ -11,7 +11,7 @@ int main(void)
     dc_window *page = dc_window_open(html, sizeof html - 1, "text/html", 1280, 720,
                                 1, "about:blank", 0, 0);
     if (!page) return 1;
-    margen_document *doc = dc_document_handle(page);
+    margen_document *doc = dc_window_document(page);
     margen_element *card = NULL;
     margen_dom_rect *rect = NULL;
     margen_css_style_declaration *style = NULL;
@@ -38,6 +38,6 @@ done:
     if (rect) margen_dom_rect_release(rect);
     if (card) margen_element_release(card);
     margen_document_release(doc);
-    dc_close(page);
+    dc_window_close(page);
     return result;
 }

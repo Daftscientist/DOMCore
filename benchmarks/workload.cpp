@@ -16,9 +16,9 @@ static void require(bool ok)
 
 static void run(const std::string& html, bool layout)
 {
-    auto* page = dc_open(html.data(), html.size(), "text/html", 1280, 720, 1, "about:blank", !layout, 0, 0);
+    auto* page = dc_window_open(layout ? html.data() : "", layout ? html.size() : 0, "text/html", 1280, 720, 1, "about:blank", 0, 0);
     require(page);
-    auto* doc = static_cast<margen_document*>(dc_document_handle(page));
+    auto* doc = layout ? dc_window_document(page) : dc_window_parse(page, html.data(), html.size(), "text/html");
     margen_node_list* rows = nullptr;
     require(!margen_document_query_selector_all(doc, margen_str_from_cstr("main > article.card"), &rows));
     require(margen_node_list_length(rows) == 500);
@@ -52,7 +52,7 @@ static void run(const std::string& html, bool layout)
     }
     margen_node_list_release(rows);
     margen_document_release(doc);
-    dc_close(page);
+    dc_window_close(page);
 }
 
 int main()

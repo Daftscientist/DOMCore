@@ -14,7 +14,7 @@ int main(void)
     size_t count = 0;
     dc_window *page = dc_window_open("<p>", 3, "text/html", 800, 600, 1, "about:blank", 0, 0);
     if (!page) return 1;
-    margen_document *doc = dc_document_handle(page);
+    margen_document *doc = dc_window_document(page);
     margen_element *p = NULL;
     margen_mutation_observer *observer = NULL;
     margen_mutation_callback cb = { changed, &count, NULL };
@@ -45,6 +45,6 @@ done:
     }
     if (p) margen_element_release(p);
     margen_document_release(doc);
-    dc_close(page);
+    dc_window_close(page);
     return result;
 }
