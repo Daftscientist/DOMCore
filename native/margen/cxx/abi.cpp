@@ -140,7 +140,9 @@ struct LastError {
     std::string message;
 };
 
-thread_local LastError lastError;
+thread_local LastError localError;
+thread_local LastError* currentError = &localError;
+#define lastError (*currentError)
 
 void record(margen_status status, std::span<const char8_t> message)
 {
@@ -180,6 +182,16 @@ WTF::Vector<PendingRelease>& releaseQueue() WTF_REQUIRES_LOCK(releaseQueueLock)
 } // namespace margen::abi
 
 using namespace margen::abi;
+
+namespace DomCore {
+void* errorSlot() { return currentError; }
+void* switchErrorSlot(void* slot)
+{
+    auto* previous = currentError;
+    currentError = static_cast<LastError*>(slot);
+    return previous;
+}
+}
 
 extern "C" {
 

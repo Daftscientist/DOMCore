@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 // Host layer for the generated native/margen/generated/margen/*.h interfaces.
-// All calls run on the process main thread. Pass valid UTF-8. Keep dc_window
+// Calls dispatch to the engine thread. Pass valid UTF-8. Keep dc_window
 // alive until every generated handle and callback for that document is released.
 typedef struct dc_window dc_window;
 typedef struct margen_document margen_document;

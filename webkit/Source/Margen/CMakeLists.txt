@@ -148,11 +148,23 @@ if (MARGEN_PROFILE_CORE)
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/xpath.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/resolve.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/domcore.cpp)
+    set(host "${CMAKE_CURRENT_SOURCE_DIR}/../../../native")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${host}/generate-dispatch.py" "${host}/domcore.h")
+    execute_process(COMMAND python3 "${host}/generate-dispatch.py" "${CMAKE_CURRENT_BINARY_DIR}"
+        COMMAND_ERROR_IS_FATAL ANY)
+    set_source_files_properties(${webapi_sources} ${bridge}/cxx/abi.cpp
+        ${host}/xpath.cpp ${host}/resolve.cpp ${host}/domcore.cpp
+        PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_BINARY_DIR}/rename-domcore.h")
+    list(APPEND domcore_SOURCES ${host}/dispatch.cpp ${CMAKE_CURRENT_BINARY_DIR}/entrypoints.cpp)
+    list(APPEND domcore_PRIVATE_INCLUDE_DIRECTORIES ${host})
+    set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/entrypoints.cpp
+        PROPERTIES COMPILE_OPTIONS "-O1;-Wno-missing-prototypes")
     WEBKIT_LIBRARY_DECLARE(domcore)
     WEBKIT_LIBRARY(domcore)
     target_link_libraries(domcore PRIVATE LibXml2::LibXml2)
     target_compile_options(domcore PRIVATE -ffunction-sections -fdata-sections -fvisibility=hidden)
-    target_link_options(domcore PRIVATE -Wl,--gc-sections -Wl,--no-undefined
+    target_link_options(domcore PRIVATE -Wl,-z,nodelete -Wl,--gc-sections -Wl,--no-undefined
         -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/../../../native/exports.map)
     set_target_properties(domcore PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/sdk")
 endif ()
