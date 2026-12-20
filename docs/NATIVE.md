@@ -1,6 +1,6 @@
 # Using DOMCore from C and C++
 
-Download the [0.6.0 native SDK](https://github.com/Daftscientist/DOMCore/releases/download/v0.6.0/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz) for Ubuntu 24.04 x86-64. The archive contains headers and a shared library. Both languages call the same C ABI. Choose the C11 functions in `<domcore/dom.h>` or the C++17 classes in `<domcore/dom.hpp>`. Neither needs Python.
+Download the [0.6.0 C and C++ SDK](https://github.com/Daftscientist/DOMCore/releases/download/v0.6.0/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz) for Ubuntu 24.04 x86-64. The archive contains headers and a shared library. Both languages call the same C ABI. Choose the C11 functions in `<domcore/dom.h>` or the C++17 classes in `<domcore/dom.hpp>`. Neither needs Python.
 
 From the repository root, with the downloaded archive in this directory and the [runtime libraries](../README.md#build-and-install) installed, run
 

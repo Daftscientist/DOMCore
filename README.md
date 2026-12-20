@@ -29,15 +29,22 @@ Catch a chart that spills off a phone screen, extract links from a catalog or ch
 
 ## Language support
 
-| Language | Entry point | Examples |
-| --- | --- | --- |
-| Python | [Wheel and Web API bindings](docs/SDK.md) | [Measure a card](#measure-a-card) |
-| C | [C11 functions with scoped cleanup](docs/NATIVE.md#use-the-c11-sdk) | [C11](examples/c/card.c) |
-| C++ | [C++17 classes with automatic ownership](docs/NATIVE.md#use-the-c17-sdk) | [C++17](examples/cpp/card.cpp) |
+All three languages have Web API bindings generated from the same interface definitions. They share one WebCore engine. The Python wheel bundles the engine. The C and C++ bindings ship together with the same shared library.
+
+| Language | Web API bindings | Download | Example |
+| --- | --- | --- | --- |
+| Python | [Python objects](docs/SDK.md) | [Wheel][wheel] | [Card](examples/python/card.py) |
+| C11 | [C functions](docs/NATIVE.md#use-the-c11-sdk) | [C/C++ SDK][native] | [Card](examples/c/card.c) |
+| C++17 | [C++ classes](docs/NATIVE.md#use-the-c17-sdk) | [C/C++ SDK][native] | [Card](examples/cpp/card.cpp) |
+
+[wheel]: https://github.com/Daftscientist/DOMCore/releases/download/v0.6.0/domcore-0.6.0-py3-none-linux_x86_64.whl
+[native]: https://github.com/Daftscientist/DOMCore/releases/download/v0.6.0/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz
+
+[Language differences](docs/NATIVE.md#coverage-and-tradeoffs) · [Tested behavior](docs/SUPPORT.md)
 
 TypeScript, Rust and Go bindings are deferred. See [how to add a binding](docs/NATIVE.md#adding-another-binding).
 
-### One document, three SDKs
+### One document, three bindings
 
 Each SDK uses a Window to load markup and gives you a live document. These snippets assume a matching article and a valid window.
 
