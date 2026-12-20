@@ -1,5 +1,5 @@
 name: Bug report
-description: A DOM operation produced the wrong tree, the wrong string, or the wrong exception.
+description: Report a problem with parsing, style, geometry, bindings or threading.
 title: ""
 labels: ["bug"]
 body:
@@ -21,6 +21,6 @@ body:
     id: version
     attributes:
       label: Revision
-      description: Commit, tag, or wheel version.
+      description: Include version, language, OS, viewport and fonts when applicable.
     validations:
       required: true

@@ -7,7 +7,7 @@ body:
     id: surface
     attributes:
       label: Which specification surface
-      description: Name the interface and methods. DOMCore does not add APIs that are not in the DOM or HTML specifications.
+      description: Name the interface, methods or host integration you need. Include an example input and expected result.
     validations:
       required: true
   - type: textarea

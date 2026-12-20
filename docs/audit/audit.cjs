@@ -39,7 +39,7 @@ function save(file, data) {
 save('members.csv',rows);
 save('interfaces.csv',[['Spec','Interface','Parent','Python class','Source'], ...owners.values()]);
 console.log(root,owners.size, rows.length-1);
-const focus = new Set(['html','dom','cssom','cssom-view','geometry','resize-observer','selection-api','web-animations']);
+const focus = new Set(['html','dom','cssom','cssom-view','geometry','resize-observer','intersection-observer','svg','selection-api','web-animations']);
 save('document-apis.csv',rows.filter((row,i)=>!i || focus.has(row[0])));
 const summary = [['Spec','Named declarations','Name and kind match','Name absent','Interface absent','Shape differs']];
 for (const spec of [...new Set(rows.slice(1).map(r=>r[0]))]) {
