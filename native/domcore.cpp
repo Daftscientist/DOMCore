@@ -58,6 +58,8 @@ dc_document* dc_open(const char* html, size_t size, const char* mime, int width,
         context->document = WTF::move(doc);
         page.reset();
     }
+    // The host supplies decoded UTF-8, independent of browser fallback preferences.
+    context->document->setCharset(String::fromUTF8("UTF-8"));
     return context.release();
 }
 
