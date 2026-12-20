@@ -44,11 +44,12 @@ def test_listener_cycle_is_collectable():
     assert all(ref() is None for ref in refs)
 
 
-def test_worker_rejects_access_and_can_drop_last_reference():
+def test_worker_access_and_last_reference():
     def worker(box):
         el = box.pop()
-        with pytest.raises(RuntimeError, match="main thread"):
-            el.getBoundingClientRect()
+        assert el.getBoundingClientRect().width > 0
+        el.id = "worker"
+        assert el.ownerDocument.getElementById("worker") is el
 
     box = [Window("<!doctype html><main></main>").document.body]
     doc_ref = weakref.ref(box[0].ownerDocument)
@@ -56,7 +57,6 @@ def test_worker_rejects_access_and_can_drop_last_reference():
         pool.submit(worker, box).result()
     gc.collect()
     assert doc_ref() is None
-    # Entering the engine drains deferred releases before creating the new page.
     assert Window("<!doctype html><p>ok</p>").document.body.textContent == "ok"
 
 
@@ -88,3 +88,41 @@ def test_removed_callbacks_are_released_while_document_stays_alive():
     gc.collect()
     assert ref() is None
     assert doc.body.contains(button)
+
+
+def test_concurrent_identity_and_edits():
+    from threading import Barrier
+    from domcore import DOMException
+    w = Window("<main></main>")
+    gate = Barrier(6)
+
+    def task(i):
+        gate.wait()
+        el = w.document.querySelector("main")
+        for n in range(20):
+            el.setAttribute(f"data-worker-{i}", str(n))
+            assert el.getAttribute(f"data-worker-{i}") == str(n)
+            assert el.getBoundingClientRect().width > 0
+            with pytest.raises(DOMException) as err:
+                if i % 2:
+                    el.appendChild(el)
+                else:
+                    w.document.querySelector("[")
+            assert err.value.name == ("HierarchyRequestError" if i % 2 else "SyntaxError")
+        return el
+
+    with ThreadPoolExecutor(6) as pool:
+        elements = list(pool.map(task, range(6)))
+    assert all(el is elements[0] for el in elements)
+
+
+def test_windows_created_on_workers_and_transferred():
+    def create(i):
+        return Window(f"<style>body{{margin:0}}</style><p>{i}</p>", width=300 + i)
+    with ThreadPoolExecutor(4) as pool:
+        windows = list(pool.map(create, range(12)))
+        nodes = list(pool.map(lambda w: w.document.querySelector("p"), windows))
+    for i, node in enumerate(nodes):
+        assert node.ownerDocument.defaultView is windows[i]
+        assert node.textContent == str(i)
+        assert node.offsetWidth == 300 + i

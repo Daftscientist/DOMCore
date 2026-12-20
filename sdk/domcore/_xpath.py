@@ -2,7 +2,7 @@
 import re
 import weakref
 from . import Document, Node, Window
-from ._web import ffi, lib, wrap, main_thread, release, DOMException
+from ._web import ffi, lib, wrap, release, DOMException
 
 
 class XPathResult:
@@ -18,7 +18,6 @@ class XPathResult:
 
     @property
     def resultType(self):
-        main_thread()
         return lib.dc_xpath_type(self._ptr)
 
     def _require(self, *types):
@@ -59,7 +58,6 @@ class XPathResult:
 
 class XPathExpression:
     def __init__(self, doc, text, resolver=None):
-        main_thread()
         if "\0" in text:
             raise DOMException("SyntaxError")
         self._doc = doc
@@ -80,7 +78,6 @@ class XPathExpression:
             self._uris.append(ffi.new("char[]", uri.encode()))
 
     def evaluate(self, contextNode, type=0, result=None):
-        main_thread()
         if not isinstance(contextNode, Node):
             raise TypeError("Expected Node")
         if result is not None and not isinstance(result, XPathResult):

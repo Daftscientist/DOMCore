@@ -5,7 +5,6 @@ from . import _web as web
 from ._web import ffi, lib
 
 def set_frames(self, frames):
-    web.main_thread()
     if isinstance(frames, dict):
         by_offset = {}
         for name, values in frames.items():
@@ -49,7 +48,6 @@ def set_frames(self, frames):
 
 
 def get_frames(self):
-    web.main_thread()
     frames = []
 
     @ffi.callback("void(double, double, const char*, const char*)")
@@ -65,7 +63,6 @@ def get_frames(self):
 
 
 def effect_new(cls, target, keyframes=None, options=None):
-    web.main_thread()
     if isinstance(target, cls):
         return web.invoke(target._ctx, None, "KeyframeEffect", "constructor", (target,))
     if not isinstance(target, web.types["margen_element"]):
@@ -78,7 +75,6 @@ def effect_new(cls, target, keyframes=None, options=None):
 
 
 def animation_new(ctx, effect=None, timeline=None):
-    web.main_thread()
     if effect is not None and not isinstance(effect, web.types["margen_animation_effect"]):
         raise TypeError("Expected an AnimationEffect")
     if effect is not None and effect._ctx is not ctx:

@@ -2,11 +2,9 @@
 """Map Web IDL operations to Margen's generated C ABI."""
 import json
 import re
-import threading
 import weakref
 from collections import defaultdict
 from pathlib import Path
-from queue import SimpleQueue
 
 from ._abi import ffi
 
@@ -17,7 +15,6 @@ handles = {name: key for key, (name, parent) in specs.items()}
 types = {}
 keys = tuple(specs)
 indices = {key: i for i, key in enumerate(keys)}
-pending = SimpleQueue()
 
 
 class DOMException(Exception):
@@ -28,17 +25,8 @@ class DOMException(Exception):
 
 
 def release(fn, ptr, context=None):
-    if threading.current_thread() is threading.main_thread():
-        fn(ptr)
-    else:
-        pending.put((fn, ptr, context))
-
-
-def main_thread():
-    if threading.current_thread() is not threading.main_thread():
-        raise RuntimeError("WebCore calls require the main thread")
-    while not pending.empty():
-        release(*pending.get_nowait())
+    # The finalizer retains its lease until the synchronous native release returns.
+    fn(ptr)
 
 
 def string(s, owned=True):
@@ -96,10 +84,11 @@ def wrap(context, ptr, borrowed=False):
     if context.owner is not None:
         obj._owner = context.owner()
     obj._ptr = ffi.cast(key + "*", ptr)
-    context.objects[address] = obj
     obj._leases = [context.lease]
     weakref.finalize(obj, release, getattr(lib, key + "_release"), obj._ptr, obj._leases)
-    return obj
+    # Calls above may drop the GIL. Publish only fully initialized wrappers.
+    # A racing wrapper owns its own retain, released by its finalizer.
+    return context.objects.setdefault(address, obj)
 
 
 def enum_values(t):
@@ -257,7 +246,6 @@ def _read_plan(owner, name, role):
 
 
 def invoke(ctx, obj, owner, name, values, role=""):
-    main_thread()
     if obj is not None and (role == "getter" and not values
                             or name == "item" and len(values) == 1
                             or name == "getBoundingClientRect" and not values):
@@ -458,7 +446,6 @@ def _event(user_data, event):
 
 
 def event_listener(self, event, fn, *options, remove=False):
-    main_thread()
     if not callable(fn):
         raise TypeError("Expected an event callback")
     ctx = self._ctx
@@ -517,7 +504,6 @@ types["margen_css_style_declaration"].__setattr__ = css_set
 
 
 def animation_time(obj, start):
-    main_thread()
     value = ffi.new("double *")
     ptr = ffi.cast("margen_animation*", obj._ptr)
     return value[0] if lib.dc_animation_time(ptr, start, value) else None
@@ -545,7 +531,6 @@ dataset.__setattr__ = lambda obj, key, value: (object.__setattr__(obj, key, valu
 
 def _handler_property(event):
     def key(obj):
-        main_thread()
         return int(ffi.cast("uintptr_t", obj._ptr)), event
 
     def get(obj):

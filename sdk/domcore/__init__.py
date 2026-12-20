@@ -18,7 +18,6 @@ class _Lease:
 
 class _Context:
     def __init__(self, html, mime, width, height, scale, url, media, scheme):
-        _web.main_thread()
         if mime not in ("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml"):
             raise TypeError("Unsupported contentType")
         if media not in ("screen", "print") or scheme not in ("light", "dark"):
@@ -72,7 +71,6 @@ class MediaQueryList:
         self._query = query.encode()
 
     def _read(self):
-        _web.main_thread()
         matches = ffi.new("int *")
         media = lib.dc_media(self._ctx.page, self._query, matches)
         if not media:
@@ -137,14 +135,12 @@ class Window:
         return self._owner
 
     def getComputedStyle(self, element, pseudoElt=None):
-        _web.main_thread()
         if not isinstance(element, Element) or element._ctx is not self._ctx:
             raise TypeError("Expected an element in this document")
         ptr = lib.dc_computed_style(ffi.cast("margen_element*", element._ptr), (pseudoElt or "").encode())
         return _web.wrap(self._ctx, ptr)
 
     def _offset(self, vertical):
-        _web.main_thread()
         return lib.dc_scroll_offset(self._ctx.page, vertical)
 
     scrollX = pageXOffset = property(lambda self: self._offset(False))
@@ -166,7 +162,6 @@ class Window:
 
 def _checkpoint(self):
     """Deliver pending notifications synchronously at a host-defined boundary."""
-    _web.main_thread()
     ctx = self._ctx
     if ctx.scheduled:
         ctx.scheduled[1].cancel()
@@ -187,7 +182,6 @@ class _DOMParser:
         self._window = window
 
     def parseFromString(self, source, mime):
-        _web.main_thread()
         if mime not in ("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml"):
             raise TypeError("Unsupported contentType")
         ctx = self._window._ctx
@@ -203,7 +197,6 @@ from . import _animation
 @contextmanager
 def _batch(self):
     """Defer automatic notification delivery until the outermost block exits."""
-    _web.main_thread()
     ctx = self._ctx
     if ctx.scheduled:
         _checkpoint(self)
@@ -220,7 +213,6 @@ class _Sheets(MutableSequence):
         self.root = root
 
     def __len__(self):
-        _web.main_thread()
         return lib.dc_sheet_count(self.root._ptr)
 
     def __getitem__(self, index):
@@ -250,7 +242,6 @@ class _Sheets(MutableSequence):
 
 
 def _set_sheets(root, values):
-    _web.main_thread()
     sheets = list(values)
     for sheet in sheets:
         if not isinstance(sheet, CSSStyleSheet):
@@ -268,7 +259,6 @@ Document.adoptedStyleSheets = ShadowRoot.adoptedStyleSheets = property(_Sheets, 
 
 
 def _set_viewport(self, width, height):
-    _web.main_thread()
     ctx = self._ctx
     if any(type(n) is not int or not 0 < n <= 2147483647 for n in (width, height)):
         raise ValueError("Viewport dimensions must be positive int32 values")
@@ -282,12 +272,10 @@ def _set_viewport(self, width, height):
 
 
 def _hidden(self):
-    _web.main_thread()
     return bool(lib.dc_document_hidden(self._ptr))
 
 
 def _namespace_resolver(self, nodeResolver):
-    _web.main_thread()
     if not isinstance(nodeResolver, Node):
         raise TypeError("Expected Node")
     return nodeResolver
@@ -313,7 +301,6 @@ CSSStyleSheet.replace = _replace
 
 
 def _device_size(self):
-    _web.main_thread()
     if not hasattr(self, "_device_pixels"):
         ptr = lib.dc_device_size(self._ptr, self._ctx.viewport[2])
         size = _web.wrap(self._ctx, ffi.cast("margen_resize_observer_size*", ptr))

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """CSSOM View geometry in CSS pixels, mapped by WebCore."""
 from . import Document, Element, Text, DOMException, DOMQuad, DOMRectReadOnly
-from ._web import ffi, lib, main_thread
+from ._web import ffi, lib
 
 BOXES = ("border", "padding", "content", "margin")
 
@@ -26,7 +26,6 @@ def _quad(window, data):
 
 
 def boxes(self, options=None):
-    main_thread()
     options = options or {}
     relative = options.get("relativeTo")
     target = ffi.NULL if relative is None else _node(self, relative)
@@ -40,7 +39,6 @@ def boxes(self, options=None):
 
 
 def _map(self, source, points, options):
-    main_thread()
     options = options or {}
     data = ffi.new("dc_quad *")
     for i, point in enumerate(points):
@@ -84,7 +82,6 @@ class SVGElement(Element):
 
 class SVGGraphicsElement(SVGElement):
     def _measure(self, operation, distance=0):
-        main_thread()
         out = ffi.new("double[6]")
         if not lib.dc_svg_measure(self._ptr, operation, distance, out):
             raise DOMException("InvalidStateError")
