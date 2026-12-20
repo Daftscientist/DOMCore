@@ -23,7 +23,15 @@ typedef struct dc_frame {
 dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height,
     double scale, const char* url, int detached, int print_media, int dark);
 void dc_close(dc_document*);
+// After host calls, post one main-thread dc_checkpoint when this returns 1.
+// Calling it synchronously is also valid. Never post a raw unowned page.
+int dc_end_turn(dc_document*);
 void dc_checkpoint(dc_document*);
+int dc_scroll_offset(dc_document*, int vertical);
+// scope is a Document or ShadowRoot handle. Sheet handles use StyleSheet roots.
+size_t dc_sheet_count(void* scope);
+void* dc_sheet_at(void* scope, size_t index);
+int dc_set_sheets(void* scope, void** sheets, size_t count);
 // Returned interface pointers own one reference. Release via margen_*_release.
 void* dc_document_handle(dc_document*); // margen_document*
 void* dc_computed_style(void* element, const char* pseudo); // margen_css_style_declaration*

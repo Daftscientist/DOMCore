@@ -5,7 +5,15 @@ void dc_close(dc_document*);
 margen_document* dc_document_handle(dc_document*);
 margen_css_style_declaration* dc_computed_style(margen_element*, const char*);
 int dc_animation_time(margen_animation*, int, double*);
+// After host calls, post one main-thread dc_checkpoint when this returns 1.
+// Calling it synchronously is also valid. Never post a raw unowned page.
+int dc_end_turn(dc_document*);
 void dc_checkpoint(dc_document*);
+int dc_scroll_offset(dc_document*, int vertical);
+// scope is a Document or ShadowRoot handle. Sheet handles use StyleSheet roots.
+size_t dc_sheet_count(void* scope);
+void* dc_sheet_at(void* scope, size_t index);
+int dc_set_sheets(void* scope, void** sheets, size_t count);
 const char* dc_media(dc_document*, const char*, int*);
 
 typedef struct { const char *name; const char *value; } dc_property;

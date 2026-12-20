@@ -15,12 +15,16 @@
 #include <WebCore/ElementInlines.h>
 #include <WebCore/NodeInlines.h>
 #include <cmath>
+#include <WebCore/ShadowRoot.h>
+#include <WebCore/CSSStyleSheet.h>
 
 using namespace WebCore;
 
 struct dc_document {
     std::unique_ptr<Margen::Page> page;
     RefPtr<Document> document;
+    bool posted { false };
+    bool delivering { false };
 };
 
 dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height,
@@ -93,14 +97,67 @@ int dc_animation_time(void* handle, int start, double* value)
     return 1;
 }
 
+int dc_end_turn(dc_document* context)
+{
+    if (context->posted || context->delivering)
+        return 0;
+    auto& doc = *context->document;
+    auto& loop = doc.windowEventLoop();
+    if (loop.activeMutationObservers().isEmpty() && loop.signalSlotList().isEmpty()
+        && !doc.numberOfResizeObservers())
+        return 0;
+    context->posted = true;
+    return 1;
+}
+
+int dc_scroll_offset(dc_document* context, int vertical)
+{
+    auto* window = context->document->window();
+    return window ? (vertical ? window->scrollY() : window->scrollX()) : 0;
+}
+
+static TreeScope& sheetScope(void* handle)
+{
+    return static_cast<Node&>(*static_cast<EventTarget*>(handle)).treeScope();
+}
+
+size_t dc_sheet_count(void* scope)
+{
+    return sheetScope(scope).adoptedStyleSheets().size();
+}
+
+void* dc_sheet_at(void* scope, size_t index)
+{
+    auto sheets = sheetScope(scope).adoptedStyleSheets();
+    if (index >= sheets.size())
+        return nullptr;
+    StyleSheet* sheet = sheets[index].ptr();
+    sheet->ref();
+    return sheet;
+}
+
+int dc_set_sheets(void* scope, void** sheets, size_t count)
+{
+    Vector<Ref<CSSStyleSheet>> list;
+    for (size_t i = 0; i < count; ++i)
+        list.append(static_cast<CSSStyleSheet&>(*static_cast<StyleSheet*>(sheets[i])));
+    return !sheetScope(scope).setAdoptedStyleSheets(WTF::move(list)).hasException();
+}
+
 void dc_checkpoint(dc_document* context)
 {
+    if (context->delivering)
+        return;
+    context->posted = false;
+    context->delivering = true;
     auto& doc = *context->document;
     MutationObserver::notifyMutationObservers(doc.windowEventLoop());
     if (auto* page = doc.page()) {
         doc.updateLayoutIgnorePendingStylesheets();
         doc.updateResizeObservations(*page);
+        MutationObserver::notifyMutationObservers(doc.windowEventLoop());
     }
+    context->delivering = false;
 }
 #pragma GCC visibility pop
 }
