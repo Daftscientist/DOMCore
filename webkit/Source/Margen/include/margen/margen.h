@@ -24,6 +24,7 @@
 #define MARGEN_INTERACTION 1
 #endif
 
+namespace WebCore { class Document; }
 namespace Margen {
 
 using PageId = uint32_t;
@@ -193,6 +194,7 @@ public:
     void setViewport(int width, int height, float devicePixelRatio);
     void setMediaFeatures(const MediaFeatures&);
     void layout();
+    WebCore::Document* liveDocument() const;
     bool paint(Bitmap& out);
     // Text view of the layout, generated from the snapshot (diagnostic).
     std::string dumpLayout();

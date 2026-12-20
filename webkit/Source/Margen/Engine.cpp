@@ -1103,3 +1103,9 @@ Page* Engine::findPage(const std::string& name) const
 }
 
 } // namespace Margen
+
+WebCore::Document* Margen::Page::liveDocument() const
+{
+    RefPtr frame = m_impl->frame();
+    return frame ? frame->document() : nullptr;
+}

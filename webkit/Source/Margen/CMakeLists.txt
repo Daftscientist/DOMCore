@@ -134,3 +134,18 @@ if (NOT MARGEN_PROFILE_CORE)
     target_compile_options(margen_drive PRIVATE -Wall -Wextra -Werror)
     target_compile_options(margen_reftest PRIVATE -Wall -Wextra -Werror)
 endif ()
+
+if (MARGEN_PROFILE_CORE)
+    set(domcore_LIBRARY_TYPE SHARED)
+    set(domcore_FRAMEWORKS ${margen_FRAMEWORKS})
+    set(domcore_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+    set(domcore_SOURCES Engine.cpp MargenClients.cpp MargenLoaderStrategy.cpp
+        MargenPlatformStrategies.cpp WebKitDefaults.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/domcore.cpp)
+    WEBKIT_LIBRARY_DECLARE(domcore)
+    WEBKIT_LIBRARY(domcore)
+    target_compile_options(domcore PRIVATE -ffunction-sections -fdata-sections -fvisibility=hidden)
+    target_link_options(domcore PRIVATE -Wl,--gc-sections -Wl,--no-undefined
+        -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/../../../native/exports.map)
+    set_target_properties(domcore PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/sdk")
+endif ()
