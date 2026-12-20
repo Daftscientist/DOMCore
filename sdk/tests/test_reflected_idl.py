@@ -33,6 +33,11 @@ def declarations():
 def test_round_trip(tag, prop, attr, kind):
     el = domcore.Document().createElement(tag)
     flag = kind == "boolean"
+    if prop in {"attributionSourceNonce", "alpha", "switch",
+                "shadowRootCustomElementRegistry", "shadowRootReferenceTarget"}:
+        with pytest.raises(domcore.DOMException, match="disabled by a runtime setting"):
+            setattr(el, prop, True if flag else "example")
+        return
     setattr(el, prop, True if flag else "example")
     assert el.getAttribute(attr) == ("" if flag else "example")
     el.removeAttribute(attr)

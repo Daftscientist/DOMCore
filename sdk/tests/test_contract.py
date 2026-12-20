@@ -151,3 +151,52 @@ def test_subtree():
     assert added.addedNodes[0] is el and removed.removedNodes[0] is el
     assert ob.takeRecords() == []
     ob.disconnect()
+
+
+def test_data_transfer():
+    doc = Document()
+    data = doc.defaultView.DataTransfer()
+    data.setData("text/plain", "a")
+    data.setData("text/html", "<b>a</b>")
+    data.setData("text/plain", "b")
+    assert data.getData("text/plain") == "b"
+    data.clearData("text/plain")
+    assert data.getData("text/plain") == ""
+    assert data.getData("text/html") == "<b>a</b>"
+    data.clearData()
+    assert data.getData("text/html") == ""
+
+
+def test_selection_lifecycle():
+    doc = Document("<p>Hello</p>")
+    p = doc.querySelector("p")
+    selection = doc.defaultView.getSelection()
+    selection.selectAllChildren(p)
+    assert selection.rangeCount == 1 and not selection.isCollapsed
+    selection.collapseToEnd()
+    assert selection.isCollapsed and selection.focusNode is p
+    selection.removeAllRanges()
+    assert selection.rangeCount == 0 and selection.anchorNode is None
+
+
+def test_form_reset():
+    doc = Document('<form><input name="a" value="start"><select><option>A</option><option>B</option></select></form>')
+    form = doc.forms[0]
+    control = form.elements.namedItem("a")
+    select = form.elements[1]
+    control.value = "changed"
+    select.selectedIndex = 1
+    assert control.defaultValue == "start" and select.value == "B"
+    form.reset()
+    assert control.value == "start" and select.value == "A"
+
+
+def test_inline_style():
+    doc = Document()
+    style = doc.body.style
+    style.cssText = "color:red!important; padding: 4px"
+    assert style.getPropertyPriority("color") == "important"
+    assert style.paddingLeft == "4px"
+    style.setProperty("--sample", "7px")
+    style.width = "var(--sample)"
+    assert doc.defaultView.getComputedStyle(doc.body).width == "7px"
