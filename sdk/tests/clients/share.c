@@ -29,9 +29,18 @@ static void* edit(void* arg)
 
 int main(void)
 {
-    DOM_AUTO(Window) w = Window_new("<!doctype html><main style='width:64px'></main>", 1280, 720);
+    DOM_AUTO(Window) w = Window_new("<!doctype html><main></main>", 1280, 720);
     assert(w);
     DOM_AUTO(Document) doc = Window_document(w);
+    DOM_AUTO(Document) parsed = DOMParser_parseFromString(w, "<p>hello</p>", "text/html");
+    assert(parsed);
+    DOM_AUTO(Element) paragraph = Document_querySelector(parsed, "p");
+    assert(paragraph);
+    DOM_AUTO(String) content = Element_textContent(paragraph);
+    assert(content.data && !strcmp(content.data, "hello"));
+    DOM_AUTO(CSSStyleSheet) sheet = Window_CSSStyleSheet(w, NULL);
+    assert(sheet && !CSSStyleSheet_replaceSync(sheet, "main { width: 64px }"));
+    assert(Document_setAdoptedStyleSheets(doc, &sheet, 1));
     DOM_AUTO(Element) item = Document_querySelector(doc, "main");
     DOM_AUTO(Element) absent = Document_querySelector(doc, "aside");
     assert(!absent && !DOM_status);
@@ -46,7 +55,7 @@ int main(void)
     for (int i = 0; i < 6; ++i) assert(!pthread_join(threads[i], NULL));
     DOM_AUTO(Element) sub = Document_createElement(doc, "span", NULL);
     assert(sub && !Element_setTextContent(sub, "Hello"));
-    DOM_AUTO(Node) added = Node_appendChild(margen_element_as_node(item), margen_element_as_node(sub));
+    DOM_AUTO(Node) added = Element_appendChild(item, sub);
     assert(added);
     DOM_AUTO(String) title = Element_textContent(item);
     DOM_AUTO(String) value = Element_getAttribute(item, "data-w5");

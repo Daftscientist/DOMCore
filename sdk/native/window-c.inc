@@ -28,3 +28,24 @@ static inline DOM_CSSStyleDeclaration Element_style(DOM_Element el)
     margen_html_element* html = margen_html_element_downcast(margen_element_as_event_target(el));
     return html ? margen_css_style_properties_as_css_style_declaration(margen_html_element_style(html)) : NULL;
 }
+static inline DOM_Document DOMParser_parseFromString(DOM_Window window, const char* markup, const char* mime)
+{
+    return dc_window_parse(window, markup, margen_str_from_cstr(markup).len, mime);
+}
+static inline int Document_setAdoptedStyleSheets(DOM_Document doc, DOM_CSSStyleSheet const* sheets, size_t count)
+{
+    if (count > SIZE_MAX / sizeof(void*) || (count && !sheets)) return 0;
+    void** items = count ? malloc(count * sizeof(void*)) : NULL;
+    if (count && !items) return 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (!sheets[i]) { free(items); return 0; }
+        items[i] = sheets[i];
+    }
+    int success = dc_set_sheets(doc, items, count);
+    free(items);
+    return success;
+}
+static inline DOM_Node Element_appendChild(DOM_Element el, DOM_Element child)
+{
+    return Node_appendChild(margen_element_as_node(el), margen_element_as_node(child));
+}

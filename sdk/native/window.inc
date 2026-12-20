@@ -1,3 +1,25 @@
+class NodeListIterator {
+    NodeList list_;
+    uint32_t index_;
+public:
+    NodeListIterator(NodeList list, uint32_t index) : list_(std::move(list)), index_(index) {}
+    Node operator*() const { return list_.item(index_); }
+    NodeListIterator& operator++() { ++index_; return *this; }
+    bool operator!=(const NodeListIterator& other) const { return index_ != other.index_; }
+};
+inline auto NodeList::begin() const { return NodeListIterator(*this, 0); }
+inline auto NodeList::end() const { return NodeListIterator(*this, length()); }
+
+class DOMParser : public Object {
+public:
+    using Object::Object;
+    Document parseFromString(std::string_view markup, const char* type) const {
+        auto* result = dc_window_parse(page_.get(), markup.empty() ? "" : markup.data(), markup.size(), type);
+        if (!result) throw std::invalid_argument("Invalid document type");
+        return Document(detail::adopt(page_, result, margen_document_release));
+    }
+};
+
 inline Element Node::asElement() const
 {
     auto* el = margen_element_downcast(get<margen_event_target>());
@@ -44,6 +66,8 @@ class Window : public Object {
     }
 public:
     const domcore::Document document;
+    domcore::DOMParser DOMParser() const { return domcore::DOMParser(detail::Reference{page_, page_}); }
+    domcore::Selection getSelection() const { return document.getSelection(); }
     explicit Window(std::string_view html = "", int width = 1280, int height = 720,
                     double devicePixelRatio = 1, const char* contentType = "text/html",
                     const char* baseURL = "about:blank", bool print = false, bool dark = false)

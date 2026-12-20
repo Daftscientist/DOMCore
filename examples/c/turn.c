@@ -29,7 +29,7 @@ int main(void)
     if (margen_element_set_attribute(p, margen_str_from_cstr("id"), margen_str_from_cstr("a"))
         || !dc_end_turn(page))
         goto done;
-    // A real host would enqueue one main-thread task here, retaining the page.
+    // A real host would enqueue one host task here, retaining the page.
     if (margen_element_set_attribute(p, margen_str_from_cstr("id"), margen_str_from_cstr("b"))
         || dc_end_turn(page) || count)
         goto done;

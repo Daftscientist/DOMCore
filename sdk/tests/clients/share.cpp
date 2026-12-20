@@ -8,8 +8,14 @@ int main()
 {
     domcore::Element retained;
     {
-        domcore::Window window("<!doctype html><main style='width:64px'></main>");
+        domcore::Window window("<!doctype html><main></main>");
         auto doc = window.document;
+        auto detached = window.DOMParser().parseFromString("<p>hello</p>", "text/html");
+        assert(detached.querySelector("p").textContent() == "hello");
+        auto sheet = window.CSSStyleSheet();
+        sheet.replaceSync("main { width: 64px }");
+        doc.setAdoptedStyleSheets({sheet});
+        assert(doc.adoptedStyleSheets().at(0) == sheet);
         retained = doc.querySelector("main");
         assert(!doc.querySelector("aside"));
         assert(window.DOMPoint(10, 20).w() == 1);

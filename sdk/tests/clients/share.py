@@ -1,8 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from domcore import Window, DOMException
 
-window = Window("<!doctype html><main style='width:64px'></main>")
+window = Window("<!doctype html><main></main>")
 doc = window.document
+parsed = window.DOMParser().parseFromString("<p>hello</p>", "text/html")
+assert parsed.querySelector("p").textContent == "hello"
+sheet = window.CSSStyleSheet()
+sheet.replaceSync("main { width: 64px }")
+doc.adoptedStyleSheets = [sheet]
+assert doc.adoptedStyleSheets[0] is sheet
 main = doc.querySelector("main")
 assert doc.querySelector("aside") is None
 assert window.DOMPoint(10, 20).w == 1
@@ -29,5 +35,5 @@ with ThreadPoolExecutor(6) as pool:
 sub = doc.createElement("span")
 sub.textContent = "Hello"
 main.appendChild(sub)
-del doc, window, sub
+del doc, window, sub, parsed, sheet
 print(main.textContent, main.getAttribute("data-w5"), int(main.getBoundingClientRect().width))

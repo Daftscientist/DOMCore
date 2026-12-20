@@ -1,3 +1,4 @@
+#include <stdlib.h>
 typedef dc_window* DOM_Window;
 typedef margen_string DOM_String;
 typedef dc_paths* DOM_XPathResult;

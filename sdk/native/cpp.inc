@@ -1,4 +1,5 @@
 #include <memory>
+#include <vector>
 #include <stdexcept>
 #include <string>
 #include <string_view>

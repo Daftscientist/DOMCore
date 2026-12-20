@@ -171,8 +171,33 @@ def emit(k):
         base = handles[parent][0]
     cpp.extend([f'class {name} : public {base} {{', 'public:', f'    using {base}::{base};'])
     cpp.extend('    '+m for m in methods[name])
+    if name in ('Document', 'ShadowRoot'):
+        cpp.append('    void setAdoptedStyleSheets(const std::vector<CSSStyleSheet>& sheets) const;')
+        cpp.append('    std::vector<CSSStyleSheet> adoptedStyleSheets() const;')
+        definitions.append(f'''inline void {name}::setAdoptedStyleSheets(const std::vector<CSSStyleSheet>& sheets) const {{
+    std::vector<void*> data;
+    for (const auto& sheet : sheets) {{
+        requireSameWindow(sheet);
+        data.push_back(sheet.get<margen_css_style_sheet>());
+    }}
+    if (!dc_set_sheets(get<{k}>(), data.data(), data.size()))
+        throw std::invalid_argument("Stylesheet cannot be adopted");
+}}
+inline std::vector<CSSStyleSheet> {name}::adoptedStyleSheets() const {{
+    std::vector<CSSStyleSheet> result;
+    auto* scope = get<{k}>();
+    size_t count = dc_sheet_count(scope);
+    for (size_t i = 0; i < count; ++i) {{
+        auto* sheet = static_cast<margen_css_style_sheet*>(dc_sheet_at(scope, i));
+        if (sheet) result.emplace_back(detail::adopt(page_, sheet, margen_css_style_sheet_release));
+    }}
+    return result;
+}}''')
     if name == 'Document':
         cpp.append('    XPathResult evaluate(const char* xpath) const;')
+    if name == 'NodeList':
+        cpp.append('    auto begin() const;')
+        cpp.append('    auto end() const;')
     if name == 'Node':
         cpp.append('    Element asElement() const;')
     if name == 'Element':

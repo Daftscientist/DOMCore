@@ -13,7 +13,7 @@ margen_css_style_declaration* dc_computed_style(margen_element*, const char*);
 int dc_animation_time(margen_animation*, int, double*);
 int dc_timeline_time(void* timeline, double* milliseconds);
 void dc_sample_animation(dc_window* window, void* animation);
-// After host calls, post one main-thread dc_checkpoint when this returns 1.
+// After host calls, post one dc_checkpoint when this returns 1.
 // Calling it synchronously is also valid. Never post a raw unowned page.
 int dc_end_turn(dc_window*);
 void dc_checkpoint(dc_window*);
