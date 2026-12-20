@@ -59,3 +59,21 @@ with tempfile.TemporaryDirectory() as tmp:
                             "-o", str(relay)], check=True)
             cmd += ["--native-relay", str(relay)]
         subprocess.run(cmd, cwd=tmp, check=True)
+    expected = {"card": "640px -> 320px\n", "overflow": "375px: #chart overflows\n",
+                "extract": "Atlas\t/atlas\nCafé guide\t/cafe\n"}
+    fixture = (sdk / "examples/fixtures/catalog.html").read_bytes()
+    for task, answer in expected.items():
+        for lang, ext, compiler, std in [("python", "py", None, None), ("c", "c", os.getenv("CC", "cc"), "c11"),
+                                        ("cpp", "cpp", os.getenv("CXX", "c++"), "c++17")]:
+            example = sdk / "examples" / lang / f"{task}.{ext}"
+            run = [sys.executable, str(example)]
+            if compiler:
+                exe = Path(tmp) / f"{task}-{lang}"
+                subprocess.run([compiler, "-std=" + std, "-I" + str(sdk / "include"), str(example),
+                                "-L" + str(sdk / "lib"), "-Wl,-rpath," + str(sdk / "lib"),
+                                "-ldomcore", "-o", str(exe)], check=True)
+                run = [str(exe)]
+            actual = subprocess.check_output(run, input=fixture, cwd=tmp).decode()
+            if actual != answer:
+                raise SystemExit(f"{task} {lang} expected {answer!r}, received {actual!r}")
+        print(task, "matched in Python, C and C++")
