@@ -456,6 +456,7 @@ void Page::layout()
     m_impl->settleAndLayout();
 }
 
+#if !defined(BUILDING_domcore)
 bool Page::paint(Bitmap& out)
 {
     RefPtr frame = m_impl->frame();
@@ -571,6 +572,7 @@ std::string snapshotToJSON(const uint8_t* data, size_t size)
     return Snapshot::toJSON(model);
 }
 
+#endif // !BUILDING_domcore
 #if MARGEN_INTERACTION
 bool Page::mouseEvent(MouseAction action, double x, double y, MouseButton button, unsigned modifiers, int clickCount)
 {

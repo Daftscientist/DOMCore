@@ -1,3 +1,5 @@
+> For the WebCore preview, see [SDK notes](SDK.md) and [build instructions](../README.md#try-the-preview). This page covers the older DOM-only package.
+
 # Language bindings
 
 The C header [`include/domcore.h`](../include/domcore.h) is the supported ABI. Python is the first binding. Go is next, then Rust. A new binding should not link against C++ types in `src/`.

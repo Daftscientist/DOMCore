@@ -2,7 +2,7 @@
 
 DOMCore started from the monolithic Margen source tree at commit
 `a4f3408ae1c4c9aeed3672919ff0c986509b5a4a` (2026-11-25).
-The `webkit/` subtree is imported unchanged from that revision.
+The initial import preserved the `webkit/` subtree. The SDK updates Source/Margen to expose the live document internally, build a shared library and omit the embedding paint and snapshot methods.
 
 The original upstream base was WebKitGTK 2.54.3:
 

@@ -1,3 +1,5 @@
+> For the WebCore preview, see [SDK notes](SDK.md) and [build instructions](../README.md#try-the-preview). This page covers the older DOM-only package.
+
 # API
 
 The Python names are the DOM and HTML names. This page is a map of what is implemented, not a second API. Behaviour that diverges from the specifications is listed in [COVERAGE.md](COVERAGE.md).
