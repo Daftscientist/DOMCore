@@ -31,7 +31,7 @@ def declarations():
 
 @pytest.mark.parametrize("tag,prop,attr,kind", list(declarations()))
 def test_round_trip(tag, prop, attr, kind):
-    el = domcore.Document().createElement(tag)
+    el = domcore.Window().document.createElement(tag)
     flag = kind == "boolean"
     if prop in {"attributionSourceNonce", "alpha", "switch",
                 "shadowRootCustomElementRegistry", "shadowRootReferenceTarget"}:

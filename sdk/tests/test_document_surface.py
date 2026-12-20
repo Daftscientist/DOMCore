@@ -1,8 +1,8 @@
-from domcore import Document, DOMParser
+from domcore import Window
 
 
 def test_metadata():
-    doc = Document("<!doctype html><title>Before</title>", baseURL="https://example.org/a")
+    doc = Window("<!doctype html><title>Before</title>", baseURL="https://example.org/a").document
     assert doc.URL == doc.documentURI == doc.baseURI == "https://example.org/a"
     assert doc.characterSet == doc.charset == doc.inputEncoding == "UTF-8"
     assert doc.compatMode == "CSS1Compat" and doc.contentType == "text/html"
@@ -18,7 +18,7 @@ def test_metadata():
 
 
 def test_collections():
-    doc = Document('<a name="start"></a><a href="#start">top</a><img><input name="q"><script>throw 1</script>')
+    doc = Window('<a name="start"></a><a href="#start">top</a><img><input name="q"><script>throw 1</script>').document
     assert doc.anchors[0].name == "start"
     assert doc.links[0].textContent == "top"
     assert doc.images.length == doc.scripts.length == 1 and doc.currentScript is None
@@ -29,7 +29,7 @@ def test_collections():
 
 
 def test_factories():
-    doc = Document()
+    doc = Window().document
     attr = doc.createAttribute("DATA-x")
     attr.value = "foo"
     doc.body.setAttributeNode(attr)
@@ -49,7 +49,7 @@ def test_factories():
 
 
 def test_xml_factories():
-    doc = DOMParser().parseFromString("<root/>", "application/xml")
+    doc = Window().DOMParser().parseFromString("<root/>", "application/xml")
     pi = doc.createProcessingInstruction("test", "key='value'")
     doc.insertBefore(pi, doc.documentElement)
     assert pi.target == "test" and pi.data == "key='value'"
@@ -61,7 +61,7 @@ def test_xml_factories():
 
 
 def test_hit_testing():
-    doc = Document("<!doctype html><style>body{margin:0}p{margin:0;height:50px}</style><p>text</p>")
+    doc = Window("<!doctype html><style>body{margin:0}p{margin:0;height:50px}</style><p>text</p>").document
     p = doc.querySelector("p")
     assert doc.elementFromPoint(10, 10) is p
     assert doc.elementsFromPoint(10, 10)[0] is p
@@ -69,9 +69,9 @@ def test_hit_testing():
 
 
 def test_visibility_and_namespace_resolution():
-    doc = Document()
+    doc = Window().document
     assert doc.visibilityState == ("hidden" if doc.hidden else "visible")
-    xml = DOMParser().parseFromString('<root xmlns:a="urn:sample"/>', "application/xml")
+    xml = Window().DOMParser().parseFromString('<root xmlns:a="urn:sample"/>', "application/xml")
     assert xml.hidden and xml.visibilityState == "hidden"
     resolver = xml.createNSResolver(xml.documentElement)
     assert resolver is xml.documentElement

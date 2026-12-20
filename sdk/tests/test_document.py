@@ -2,14 +2,14 @@ import gc
 
 import pytest
 
-from domcore import Document, DOMException, DOMParser
+from domcore import Window, DOMException
 
 
 def test_live_style_and_layout():
-    doc = Document("""<!doctype html><style>
+    doc = Window("""<!doctype html><style>
         body {margin:0} h1 {width:50%;color:red;font-size:32px}
         @media (min-width:1000px) { h1 {height:42px} }
-        </style><h1>Hello world</h1>""", width=1280, height=720)
+        </style><h1>Hello world</h1>""", width=1280, height=720).document
     h1 = doc.querySelector("h1")
     assert doc.body.querySelector("h1") is h1
     assert h1.ownerDocument is doc
@@ -29,7 +29,7 @@ def test_live_style_and_layout():
 
 
 def test_retained_element_and_static_list():
-    doc = Document("<!doctype html><main><i>one</i></main>")
+    doc = Window("<!doctype html><main><i>one</i></main>").document
     main = doc.querySelector("main")
     nodes = main.querySelectorAll("i")
     main.innerHTML = ""
@@ -48,7 +48,7 @@ def test_retained_element_and_static_list():
 
 
 def test_detached():
-    doc = DOMParser().parseFromString("<b>β</b>", "text/html")
+    doc = Window().DOMParser().parseFromString("<b>β</b>", "text/html")
     assert doc.defaultView is None
     assert doc.querySelector("b").textContent == "β"
     assert doc.querySelector("b").getBoundingClientRect().width == 0
@@ -57,12 +57,12 @@ def test_detached():
 @pytest.mark.parametrize("width", [0, -1, 2**32])
 def test_invalid_viewport(width):
     with pytest.raises(ValueError):
-        Document("", width=width)
+        Window("", width=width).document
 
 
 def test_print_media():
-    doc = Document("""<!doctype html><style>
+    doc = Window("""<!doctype html><style>
         main {width: 100px}
         @media print {main {width: 240px}}
-        </style><main></main>""", mediaType="print")
+        </style><main></main>""", mediaType="print").document
     assert doc.querySelector("main").getBoundingClientRect().width == 240

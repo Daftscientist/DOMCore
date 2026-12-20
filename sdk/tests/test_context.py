@@ -1,10 +1,10 @@
 import pytest
-from domcore import Document, MutationObserver, ResizeObserver, NodeFilter, DOMException
+from domcore import Window, MutationObserver, ResizeObserver, NodeFilter, DOMException
 
 
 def test_import():
-    source = Document("<section><b>Hi</b></section>")
-    target = Document()
+    source = Window("<section><b>Hi</b></section>").document
+    target = Window().document
     el = source.querySelector("section")
     assert target.importNode(el).innerHTML == ""
     copy = target.importNode(el, True)
@@ -19,7 +19,7 @@ def test_import():
 
 @pytest.mark.parametrize("factory", ["createTreeWalker", "createNodeIterator"])
 def test_filter(factory):
-    doc = Document("<main><b></b><i></i></main>")
+    doc = Window("<main><b></b><i></i></main>").document
     def accept(node):
         return NodeFilter.FILTER_ACCEPT if node.localName == "i" else NodeFilter.FILTER_SKIP
     walk = getattr(doc, factory)(doc.body, NodeFilter.SHOW_ELEMENT, accept)
@@ -34,10 +34,10 @@ def test_filter(factory):
 @pytest.mark.parametrize("observer", [MutationObserver, ResizeObserver])
 def test_target_context(observer):
     seen = []
-    ob = observer(lambda entries, sender: seen.append((sender, entries[0].target)))
+    first = Window("<p>first</p>").document
+    other = Window("<p>second</p>").document
+    ob = getattr(first.defaultView, observer.__name__)(lambda entries, sender: seen.append((sender, entries[0].target)))
     ob.disconnect()
-    first = Document("<p>first</p>")
-    other = Document("<p>second</p>")
     el = first.querySelector("p")
     if observer is MutationObserver:
         assert ob.takeRecords() == []
@@ -54,8 +54,8 @@ def test_target_context(observer):
 
 def test_adoption():
     import gc
-    source = Document.parseHTMLUnsafe("<main><b id='a'>A</b></main>")
-    target = Document()
+    source = Window().Document.parseHTMLUnsafe("<main><b id='a'>A</b></main>")
+    target = Window().document
     root = source.querySelector("main")
     child = root.firstChild
     text = child.firstChild

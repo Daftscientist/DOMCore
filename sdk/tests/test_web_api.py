@@ -1,9 +1,9 @@
 """Run against the installed wheel and the real WebCore bridge."""
-from domcore import Document, HTMLInputElement, MutationObserver, ResizeObserver
+from domcore import Window, HTMLInputElement
 
 
 def test_html_live_collections_and_class_list():
-    doc = Document("<!doctype html><main></main>")
+    doc = Window("<!doctype html><main></main>").document
     items = doc.getElementsByClassName("item")
     control = doc.createElement("input")
     assert isinstance(control, HTMLInputElement)
@@ -18,7 +18,7 @@ def test_html_live_collections_and_class_list():
 
 
 def test_cssom_rule_and_geometry():
-    doc = Document("<!doctype html><style>main {height:30px}</style><main></main>")
+    doc = Window("<!doctype html><style>main {height:30px}</style><main></main>").document
     rule = doc.styleSheets[0].cssRules[0]
     el = doc.querySelector("main")
     rule.style.setProperty("width", "42px")
@@ -28,9 +28,9 @@ def test_cssom_rule_and_geometry():
 
 
 def test_mutation_records():
-    doc = Document("<!doctype html><p>abc</p>")
+    doc = Window("<!doctype html><p>abc</p>").document
     calls = []
-    observer = MutationObserver(lambda records, source: calls.extend(records))
+    observer = doc.defaultView.MutationObserver(lambda records, source: calls.extend(records))
     observer.observe(doc.body, {"attributes": True, "attributeOldValue": True})
     with doc.batch():
         doc.body.id = "hello"
@@ -42,10 +42,10 @@ def test_mutation_records():
 
 
 def test_resize_observation():
-    doc = Document("<!doctype html><div></div>")
+    doc = Window("<!doctype html><div></div>").document
     box = doc.querySelector("div")
     widths = []
-    observer = ResizeObserver(lambda entries, source: widths.append(entries[0].contentRect.width))
+    observer = doc.defaultView.ResizeObserver(lambda entries, source: widths.append(entries[0].contentRect.width))
     observer.observe(box)
     box.style.width = "100px"
     assert widths[-1] == 100
@@ -53,7 +53,7 @@ def test_resize_observation():
 
 
 def test_selection():
-    doc = Document("<!doctype html><p>abcdef</p>")
+    doc = Window("<!doctype html><p>abcdef</p>").document
     text = doc.querySelector("p").firstChild
     selection = doc.getSelection()
     selection.setBaseAndExtent(text, 1, text, 4)
@@ -62,7 +62,7 @@ def test_selection():
 
 
 def test_drag_data_and_synthetic_event():
-    doc = Document("<!doctype html><p></p>")
+    doc = Window("<!doctype html><p></p>").document
     transfer = doc.defaultView.DataTransfer()
     transfer.setData("text/plain", "card")
     event = doc.defaultView.DragEvent("drop", {"dataTransfer": transfer})
@@ -73,10 +73,10 @@ def test_drag_data_and_synthetic_event():
 
 
 def test_css_animation_time():
-    doc = Document("""<!doctype html><style>
+    doc = Window("""<!doctype html><style>
       @keyframes fade {from {opacity:0} to {opacity:1}}
       div {animation: fade 1s linear both paused}
-    </style><div></div>""")
+    </style><div></div>""").document
     animation = doc.getAnimations()[0]
     animation.currentTime = 500
     assert animation.currentTime == 500
@@ -84,7 +84,7 @@ def test_css_animation_time():
 
 
 def test_element_animate_and_seek():
-    doc = Document("<!doctype html><main></main>")
+    doc = Window("<!doctype html><main></main>").document
     el = doc.querySelector("main")
     animation = el.animate([{"opacity": 0}, {"opacity": 1}], {"duration": 1000, "fill": "both"})
     animation.pause()
@@ -96,18 +96,18 @@ def test_element_animate_and_seek():
 
 
 def test_static_members():
-    from domcore import CSS, DOMPoint, DOMRect, Node
-    doc = Document("<!doctype html>")
+    from domcore import Node
+    doc = Window("<!doctype html>").document
     assert doc.nodeType == Node.DOCUMENT_NODE
-    assert DOMPoint().w == 1
-    assert DOMRect.fromRect({"x": 2, "width": 20}).right == 22
-    assert CSS.supports("display", "flex")
-    assert CSS.escape("a b") == r"a\ b"
+    assert doc.defaultView.DOMPoint().w == 1
+    assert doc.defaultView.DOMRect.fromRect({"x": 2, "width": 20}).right == 22
+    assert doc.defaultView.CSS.supports("display", "flex")
+    assert doc.defaultView.CSS.escape("a b") == r"a\ b"
 
 
 def test_variadic_nodes_and_traversal():
     from domcore import NodeFilter
-    doc = Document("<!doctype html><div></div>")
+    doc = Window("<!doctype html><div></div>").document
     el = doc.querySelector("div")
     el.append("hello", doc.createTextNode(" world"))
     assert doc.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode().nodeValue == "hello"

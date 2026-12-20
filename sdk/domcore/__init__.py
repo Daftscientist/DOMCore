@@ -7,7 +7,7 @@ import math
 import weakref
 
 from . import _web
-from ._web import DOMException, CSS, ffi, lib
+from ._web import DOMException, ffi, lib
 
 globals().update({cls.__name__: cls for cls in _web.types.values()})
 
@@ -17,7 +17,7 @@ class _Lease:
 
 
 class _Context:
-    def __init__(self, html, mime, width, height, scale, url, detached, media, scheme):
+    def __init__(self, html, mime, width, height, scale, url, media, scheme):
         _web.main_thread()
         if mime not in ("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml"):
             raise TypeError("Unsupported contentType")
@@ -33,16 +33,15 @@ class _Context:
         self.handlers = {}
         self.callbacks = {}
         data = html.encode()
-        self.page = lib.dc_open(data, len(data), mime.encode(), width, height, scale,
-                                url.encode(), detached, media == "print", scheme == "dark")
+        self.page = lib.dc_window_open(data, len(data), mime.encode(), width, height, scale,
+                                url.encode(), media == "print", scheme == "dark")
         if not self.page:
             raise RuntimeError("WebCore could not load the document")
         self.lease = _Lease()
-        weakref.finalize(self.lease, _web.release, lib.dc_close, self.page)
-        self.document = lib.dc_document_handle(self.page)
+        weakref.finalize(self.lease, _web.release, lib.dc_window_close, self.page)
+        self.document = lib.dc_window_document(self.page)
         self.owner = None
-        self.viewport = None if detached else (width, height, scale)
-        self.view = None
+        self.viewport = (width, height, scale)
         self.busy = False
         self.depth = 0
         self.observing = False
@@ -85,13 +84,54 @@ class MediaQueryList:
     matches = property(lambda self: self._read()[1])
 
 
+class _Interface:
+    """A constructor and its static members bound to one Window."""
+    def __init__(self, window, name):
+        self.window = window
+        self.name = name
+
+    def __call__(self, *args):
+        ctx = self.window._ctx
+        if self.name == "Animation":
+            return _animation.animation_new(ctx, *args)
+        if self.name == "KeyframeEffect":
+            if args and getattr(args[0], "_ctx", ctx) is not ctx:
+                raise DOMException("WrongDocumentError")
+            return _animation.effect_new(KeyframeEffect, *args)
+        return _web.invoke(ctx, None, self.name, "constructor", args)
+
+    def __getattr__(self, name):
+        if (self.name, name) in _web.static_members:
+            return lambda *args: _web.invoke(self.window._ctx, None, self.name, name, args)
+        if self.name == "Document" and name == "parseHTMLUnsafe":
+            return lambda html: self.window.DOMParser().parseFromString(html, "text/html")
+        if self.name in _web.handles and name.isupper():
+            return getattr(_web.types[_web.handles[self.name]], name)
+        raise AttributeError(name)
+
+    def __instancecheck__(self, obj):
+        return self.name in _web.handles and isinstance(obj, _web.types[_web.handles[self.name]])
+
+
 class Window:
-    def __init__(self, ctx, width, height, scale):
+    """A headless WebCore environment with one active document."""
+    def __init__(self, html="", *, contentType="text/html", width=1280, height=720,
+                 devicePixelRatio=1, baseURL="about:blank", mediaType="screen", colorScheme="light"):
+        ctx = _Context(html, contentType, width, height, devicePixelRatio, baseURL, mediaType, colorScheme)
         self._ctx = ctx
-        self._owner = ctx.owner()
-        self.innerWidth = width
-        self.innerHeight = height
-        self.devicePixelRatio = scale
+        self._owner = _web.wrap(ctx, ctx.document)
+        ctx.owner = weakref.ref(self._owner)
+        ctx.window = self
+
+    innerWidth = property(lambda self: self._ctx.viewport[0])
+    innerHeight = property(lambda self: self._ctx.viewport[1])
+    devicePixelRatio = property(lambda self: self._ctx.viewport[2])
+
+    def DOMParser(self):
+        return DOMParser(self)
+
+    def resizeTo(self, width, height):
+        _set_viewport(self, width, height)
 
     @property
     def document(self):
@@ -118,18 +158,11 @@ class Window:
         return self.document.getSelection()
 
     def __getattr__(self, name):
-        if (name, "constructor", "") in _web.operations and name != "Document":
-            return lambda *args: _web.invoke(self._ctx, None, name, "constructor", args)
+        if name == "CSS" or name in _web.handles:
+            interface = _Interface(self, name)
+            self.__dict__[name] = interface
+            return interface
         raise AttributeError(name)
-
-
-def _new(cls, html="", *, contentType="text/html", width=1280, height=720, devicePixelRatio=1,
-         baseURL="about:blank", mediaType="screen", colorScheme="light", _detached=False):
-    ctx = _Context(html, contentType, width, height, devicePixelRatio, baseURL, _detached, mediaType, colorScheme)
-    doc = _web.wrap(ctx, ctx.document)
-    ctx.owner = weakref.ref(doc)
-    _web.current = weakref.ref(ctx)
-    return doc
 
 
 def _checkpoint(self):
@@ -147,25 +180,26 @@ def _checkpoint(self):
             ctx.busy = False
 
 
-Document.__new__ = staticmethod(_new)
-def _default_view(self):
-    ctx = self._ctx
-    if self is not ctx.owner() or ctx.viewport is None:
-        return None
-    view = ctx.view and ctx.view()
-    if view is None:
-        view = Window(ctx, *ctx.viewport)
-        ctx.view = weakref.ref(view)
-    return view
-
-
-Document.defaultView = property(_default_view)
+Document.defaultView = property(lambda self: self._ctx.window if self is self._ctx.owner() else None)
 Document.checkpoint = _checkpoint
 
 
 class DOMParser:
+    def __init__(self, window):
+        self._window = window
+
     def parseFromString(self, source, mime):
-        return Document(source, contentType=mime, _detached=True)
+        _web.main_thread()
+        if mime not in ("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml"):
+            raise TypeError("Unsupported contentType")
+        ctx = self._window._ctx
+        data = source.encode()
+        ptr = lib.dc_window_parse(ctx.page, data, len(data), mime.encode())
+        if not ptr:
+            raise RuntimeError("WebCore could not parse the document")
+        return _web.wrap(ctx, ffi.cast("margen_document*", ptr))
+
+
 from . import _animation
 
 @contextmanager
@@ -235,30 +269,18 @@ Document.batch = _batch
 Document.adoptedStyleSheets = ShadowRoot.adoptedStyleSheets = property(_Sheets, _set_sheets)
 
 
-def _parse_unsafe(html):
-    return DOMParser().parseFromString(html, "text/html")
-
-
-Document.parseHTMLUnsafe = staticmethod(_parse_unsafe)
-
-
-def _set_viewport(self, width, height, devicePixelRatio=None):
+def _set_viewport(self, width, height):
     _web.main_thread()
     ctx = self._ctx
-    view = self.defaultView
-    if view is None:
-        raise DOMException("InvalidStateError")
     if any(type(n) is not int or not 0 < n <= 2147483647 for n in (width, height)):
         raise ValueError("Viewport dimensions must be positive int32 values")
-    scale = ctx.viewport[2] if devicePixelRatio is None else devicePixelRatio
-    if not lib.dc_set_viewport(ctx.page, width, height, scale):
+    scale = ctx.viewport[2]
+    if not lib.dc_window_resize_to(ctx.page, width, height):
         raise ValueError("Invalid viewport")
     ctx.viewport = (width, height, scale)
-    view.innerWidth, view.innerHeight, view.devicePixelRatio = ctx.viewport
     ctx.end_turn()
 
 
-Document.setViewport = _set_viewport
 
 
 def _hidden(self):

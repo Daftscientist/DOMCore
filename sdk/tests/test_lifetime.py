@@ -4,11 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from domcore import Document
+from domcore import Window
 
 
 def test_identity_across_interfaces_and_weak_cache():
-    doc = Document("<!doctype html><main><i></i></main>")
+    doc = Window("<!doctype html><main><i></i></main>").document
     node = doc.querySelector("i")
     assert node is doc.querySelector("main").firstChild
     ref = weakref.ref(node)
@@ -19,7 +19,7 @@ def test_identity_across_interfaces_and_weak_cache():
 
 
 def test_retained_node_outlives_tree_membership_and_document_variable():
-    doc = Document("<!doctype html><main><b>live</b></main>")
+    doc = Window("<!doctype html><main><b>live</b></main>").document
     node = doc.querySelector("b")
     owner = weakref.ref(doc)
     node.remove()
@@ -36,7 +36,7 @@ def test_retained_node_outlives_tree_membership_and_document_variable():
 
 def test_listener_cycle_is_collectable():
     def make():
-        doc = Document("<!doctype html><p>text</p>")
+        doc = Window("<!doctype html><p>text</p>").document
         doc.body.addEventListener("click", lambda event: doc.querySelector("p"))
         return weakref.ref(doc), weakref.ref(doc.body)
     refs = make()
@@ -50,23 +50,23 @@ def test_worker_rejects_access_and_can_drop_last_reference():
         with pytest.raises(RuntimeError, match="main thread"):
             el.getBoundingClientRect()
 
-    box = [Document("<!doctype html><main></main>").body]
+    box = [Window("<!doctype html><main></main>").document.body]
     doc_ref = weakref.ref(box[0].ownerDocument)
     with ThreadPoolExecutor(1) as pool:
         pool.submit(worker, box).result()
     gc.collect()
     assert doc_ref() is None
     # Entering the engine drains deferred releases before creating the new page.
-    assert Document("<!doctype html><p>ok</p>").body.textContent == "ok"
+    assert Window("<!doctype html><p>ok</p>").document.body.textContent == "ok"
 
 
 def test_repeated_grid_documents():
     references = []
     for _ in range(100):
-        doc = Document("""<!doctype html><style>
+        doc = Window("""<!doctype html><style>
             body {margin:0}
             main {display:grid;grid-template-columns:1fr 3fr}
-            </style><main><b>first</b><i>second</i></main>""", width=800)
+            </style><main><b>first</b><i>second</i></main>""", width=800).document
         assert doc.querySelector("i").getBoundingClientRect().width == 600
         references.append(weakref.ref(doc))
     del doc
@@ -75,7 +75,7 @@ def test_repeated_grid_documents():
 
 
 def test_removed_callbacks_are_released_while_document_stays_alive():
-    doc = Document("<button>test</button>")
+    doc = Window("<button>test</button>").document
     button = doc.querySelector("button")
     def callback(event):
         pass

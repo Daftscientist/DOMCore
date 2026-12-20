@@ -14,7 +14,8 @@ Path("input.html").write_text(html)
 
 
 def run(layout):
-    doc = domcore.Document(html, width=1280, height=720) if layout else domcore.DOMParser().parseFromString(html, "text/html")
+    window = domcore.Window(html if layout else "", width=1280, height=720)
+    doc = window.document if layout else window.DOMParser().parseFromString(html, "text/html")
     rows = doc.querySelectorAll("main > article.card")
     if len(rows) != 500:
         raise ValueError("selector count")

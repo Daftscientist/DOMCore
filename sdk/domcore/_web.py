@@ -18,7 +18,6 @@ types = {}
 keys = tuple(specs)
 indices = {key: i for i, key in enumerate(keys)}
 pending = SimpleQueue()
-current = None
 
 
 class DOMException(Exception):
@@ -61,17 +60,7 @@ def check(status):
 
 class Interface:
     def __new__(cls, *args):
-        main_thread()
-        if cls.__name__ in ("MutationObserver", "ResizeObserver"):
-            if len(args) != 1 or not callable(args[0]):
-                raise TypeError("Expected one callback")
-            obj = object.__new__(cls)
-            obj._pending = args[0]
-            return obj
-        context = current and current()
-        if not context:
-            raise RuntimeError("Create a Document first or use a constructor on its defaultView")
-        return invoke(context, None, cls.__name__, "constructor", args)
+        raise TypeError(f"Use window.{cls.__name__}() on an explicit Window")
 
 
 def interface(key):
@@ -382,24 +371,6 @@ def install(owner, name, role):
             attr = attr.setter(lambda self, value: invoke(self._ctx, self, owner, name, (value,), role))
     else:
         def attr(self, *values):
-            if owner in ("MutationObserver", "ResizeObserver") and hasattr(self, "_pending"):
-                main_thread()
-                if name == "takeRecords" and not values:
-                    return []
-                if name == "disconnect" and not values:
-                    return
-                if not values or not isinstance(values[0], types["margen_node"]):
-                    raise TypeError("Expected a target node")
-                if name == "unobserve":
-                    return
-                ctx = values[0]._ctx
-                native = invoke(ctx, None, owner, "constructor", (self._pending,))
-                key = handles[owner]
-                self._ptr = getattr(lib, key + "_retain")(native._ptr)
-                self._ctx, self._owner = ctx, ctx.owner()
-                ctx.objects[int(ffi.cast("uintptr_t", self._ptr))] = self
-                weakref.finalize(self, release, getattr(lib, key + "_release"), self._ptr, ctx.lease)
-                del self._pending
             return invoke(self._ctx, self, owner, name, values)
     setattr(cls, name, attr)
 
@@ -544,22 +515,8 @@ animation.currentTime = animation.currentTime.getter(lambda obj: animation_time(
 animation.startTime = animation.startTime.getter(lambda obj: animation_time(obj, True))
 
 
-class CSS:
-    """The CSS namespace for the current document."""
+static_members = frozenset(map(tuple, statics))
 
-
-def static_operation(owner, name):
-    def call(*values):
-        ctx = current and current()
-        if ctx is None:
-            raise RuntimeError("Create a Document first")
-        return invoke(ctx, None, owner, name, values)
-    return staticmethod(call)
-
-
-for owner, name in statics:
-    cls = CSS if owner == "CSS" else types[handles[owner]]
-    setattr(cls, name, static_operation(owner, name))
 
 for value, owner, name in constants:
     if owner in handles:

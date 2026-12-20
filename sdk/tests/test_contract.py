@@ -1,6 +1,6 @@
 """Behavioral checks on live WebCore objects."""
 import pytest
-from domcore import Document, DOMException, MutationObserver
+from domcore import Window, DOMException
 
 
 @pytest.mark.parametrize("tag,prop,attr", [
@@ -20,7 +20,7 @@ from domcore import Document, DOMException, MutationObserver
     ("slot", "name", "name"), ("style", "media", "media"),
 ])
 def test_reflection(tag, prop, attr):
-    el = Document().createElement(tag)
+    el = Window().document.createElement(tag)
     setattr(el, prop, "α")
     assert el.getAttribute(attr) == "α"
     el.setAttribute(attr, "beta")
@@ -37,7 +37,7 @@ def test_reflection(tag, prop, attr):
     ("option", "disabled"), ("optgroup", "disabled"), ("ol", "reversed"),
 ])
 def test_boolean(tag, prop):
-    el = Document().createElement(tag)
+    el = Window().document.createElement(tag)
     el.setAttribute(prop, "false")
     assert getattr(el, prop)
     setattr(el, prop, False)
@@ -47,7 +47,7 @@ def test_boolean(tag, prop):
 
 
 def test_fragment_and_siblings():
-    doc = Document("<main><i></i></main>")
+    doc = Window("<main><i></i></main>").document
     main = doc.getElementsByTagName("main")[0]
     frag = doc.createDocumentFragment()
     a, b = doc.createElement("a"), doc.createElement("b")
@@ -66,7 +66,7 @@ def test_fragment_and_siblings():
 
 
 def test_text_range():
-    doc = Document("<p>abcd</p>")
+    doc = Window("<p>abcd</p>").document
     p = doc.querySelector("p")
     text = p.firstChild
     tail = text.splitText(2)
@@ -81,7 +81,7 @@ def test_text_range():
 
 
 def test_shadow():
-    doc = Document("<div></div>")
+    doc = Window("<div></div>").document
     host = doc.querySelector("div")
     root = host.attachShadow({"mode": "open"})
     root.innerHTML = "<span>test</span>"
@@ -91,7 +91,7 @@ def test_shadow():
 
 
 def test_namespace():
-    doc = Document()
+    doc = Window().document
     ns = "http://www.w3.org/2000/svg"
     svg = doc.createElementNS(ns, "svg")
     svg.setAttributeNS("urn:test", "t:key", "value")
@@ -102,7 +102,7 @@ def test_namespace():
 
 
 def test_cascade():
-    doc = Document("<!doctype html><style>p{width:10px}</style><p></p>")
+    doc = Window("<!doctype html><style>p{width:10px}</style><p></p>").document
     sheet = doc.styleSheets[0]
     p = doc.querySelector("p")
     css = doc.defaultView.getComputedStyle(p)
@@ -116,15 +116,15 @@ def test_cascade():
 
 
 def test_grid():
-    doc = Document("""<!doctype html><style>main{display:grid;grid-template-columns:1fr 2fr;
-        width:310px;gap:10px}i{height:20px}</style><main><i></i><i></i></main>""")
+    doc = Window("""<!doctype html><style>main{display:grid;grid-template-columns:1fr 2fr;
+        width:310px;gap:10px}i{height:20px}</style><main><i></i><i></i></main>""").document
     a, b = doc.querySelectorAll("i")
     assert a.offsetWidth == 100 and b.offsetWidth == 200
     assert b.getBoundingClientRect().left - a.getBoundingClientRect().right == 10
 
 
 def test_event_bubbling():
-    doc = Document("<p></p>")
+    doc = Window("<p></p>").document
     p = doc.querySelector("p")
     seen = []
     def listener(e):
@@ -139,8 +139,8 @@ def test_event_bubbling():
 
 
 def test_subtree():
-    doc = Document("<main></main>")
-    ob = MutationObserver(lambda *args: None)
+    doc = Window("<main></main>").document
+    ob = doc.defaultView.MutationObserver(lambda *args: None)
     ob.observe(doc.body, {"childList": True, "subtree": True})
     el = doc.createElement("strong")
     main = doc.querySelector("main")
@@ -155,7 +155,7 @@ def test_subtree():
 
 
 def test_data_transfer():
-    doc = Document()
+    doc = Window().document
     data = doc.defaultView.DataTransfer()
     data.setData("text/plain", "a")
     data.setData("text/html", "<b>a</b>")
@@ -169,7 +169,7 @@ def test_data_transfer():
 
 
 def test_selection_lifecycle():
-    doc = Document("<p>Hello</p>")
+    doc = Window("<p>Hello</p>").document
     p = doc.querySelector("p")
     selection = doc.defaultView.getSelection()
     selection.selectAllChildren(p)
@@ -181,7 +181,7 @@ def test_selection_lifecycle():
 
 
 def test_form_reset():
-    doc = Document('<form><input name="a" value="start"><select><option>A</option><option>B</option></select></form>')
+    doc = Window('<form><input name="a" value="start"><select><option>A</option><option>B</option></select></form>').document
     form = doc.forms[0]
     control = form.elements.namedItem("a")
     select = form.elements[1]
@@ -193,7 +193,7 @@ def test_form_reset():
 
 
 def test_inline_style():
-    doc = Document()
+    doc = Window().document
     style = doc.body.style
     style.cssText = "color:red!important; padding: 4px"
     assert style.getPropertyPriority("color") == "important"

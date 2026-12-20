@@ -77,13 +77,12 @@ def effect_new(cls, target, keyframes=None, options=None):
     return effect
 
 
-def animation_new(cls, effect=None, timeline=None):
+def animation_new(ctx, effect=None, timeline=None):
     web.main_thread()
     if effect is not None and not isinstance(effect, web.types["margen_animation_effect"]):
         raise TypeError("Expected an AnimationEffect")
-    ctx = effect._ctx if effect is not None else web.current and web.current()
-    if ctx is None:
-        raise RuntimeError("Create a document first")
+    if effect is not None and effect._ctx is not ctx:
+        raise web.DOMException("WrongDocumentError")
     ptr = ffi.cast("margen_animation_effect*", effect._ptr) if effect is not None else ffi.NULL
     animation = web.wrap(ctx, lib.dc_animation(ctx.document, ptr))
     if timeline is not None:
@@ -92,8 +91,8 @@ def animation_new(cls, effect=None, timeline=None):
 
 
 def animate(self, keyframes, options=None):
-    effect = Effect(self, keyframes, options)
-    animation = Animation(effect)
+    effect = effect_new(Effect, self, keyframes, options)
+    animation = animation_new(self._ctx, effect)
     if isinstance(options, dict) and "id" in options:
         animation.id = options["id"]
     animation.play()
@@ -102,8 +101,6 @@ def animate(self, keyframes, options=None):
 
 Effect = web.types["margen_keyframe_effect"]
 Animation = web.types["margen_animation"]
-Effect.__new__ = staticmethod(effect_new)
 Effect.setKeyframes = set_frames
 Effect.getKeyframes = get_frames
-Animation.__new__ = staticmethod(animation_new)
 web.types["margen_element"].animate = animate

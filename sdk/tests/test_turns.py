@@ -1,12 +1,12 @@
 import asyncio
 import pytest
-from domcore import Document, MutationObserver, ResizeObserver, DOMException
+from domcore import Window, DOMException
 
 
 def test_sync_delivery():
-    doc = Document()
+    doc = Window().document
     events = []
-    observer = MutationObserver(lambda records, _: events.append([r.attributeName for r in records]))
+    observer = doc.defaultView.MutationObserver(lambda records, _: events.append([r.attributeName for r in records]))
     observer.observe(doc.body, {"attributes": True})
     doc.body.id = "now"
     assert events == [["id"]]
@@ -20,11 +20,11 @@ def test_sync_delivery():
 
 def test_async_delivery():
     async def run():
-        doc = Document()
+        doc = Window().document
         events, widths = [], []
-        observer = MutationObserver(lambda records, _: events.append(len(records)))
+        observer = doc.defaultView.MutationObserver(lambda records, _: events.append(len(records)))
         observer.observe(doc.body, {"attributes": True})
-        resize = ResizeObserver(lambda entries, _: widths.append(entries[0].contentRect.width))
+        resize = doc.defaultView.ResizeObserver(lambda entries, _: widths.append(entries[0].contentRect.width))
         resize.observe(doc.body)
         doc.body.id = "one"
         doc.body.style.width = "55px"
@@ -39,7 +39,7 @@ def test_async_delivery():
 
 
 def test_sheets():
-    doc = Document("<!doctype html><main></main>")
+    doc = Window("<!doctype html><main></main>").document
     view = doc.defaultView
     assert view.scrollX == view.pageXOffset == view.scrollY == view.pageYOffset == 0
     sheet = view.CSSStyleSheet()
@@ -55,31 +55,30 @@ def test_sheets():
     doc.adoptedStyleSheets.clear()
     assert el.offsetWidth != 71 and shadow.querySelector("p").offsetWidth == 71
     with pytest.raises(DOMException):
-        Document().adoptedStyleSheets = [sheet]
+        Window().document.adoptedStyleSheets = [sheet]
 
 
 def test_viewport():
-    doc = Document("""<!doctype html><style>body{margin:0}main{width:50vw}
-        @media(max-width:600px){main{height:80px}}</style><main></main>""", width=800)
+    doc = Window("""<!doctype html><style>body{margin:0}main{width:50vw}
+        @media(max-width:600px){main{height:80px}}</style><main></main>""", width=800, devicePixelRatio=2).document
     view = doc.defaultView
     media = view.matchMedia("(max-width:600px)")
     main = doc.querySelector("main")
     widths = []
-    resize = ResizeObserver(lambda entries, _: widths.append(entries[0].contentRect.width))
+    resize = doc.defaultView.ResizeObserver(lambda entries, _: widths.append(entries[0].contentRect.width))
     resize.observe(main)
     assert main.offsetWidth == 400 and not media.matches
-    doc.setViewport(500, 300, 2)
+    view.resizeTo(500, 300)
     assert media.matches and main.offsetHeight == 80
     assert view.innerWidth == 500 and view.innerHeight == 300 and view.devicePixelRatio == 2
     assert main.offsetWidth == widths[-1] == 250
     with pytest.raises(ValueError):
-        doc.setViewport(0, 300)
-    with pytest.raises(DOMException):
-        Document.parseHTMLUnsafe("").setViewport(500, 300)
+        view.resizeTo(0, 300)
+    assert Window().Document.parseHTMLUnsafe("").defaultView is None
 
 
 def test_event_properties():
-    doc = Document("<button>ok</button>")
+    doc = Window("<button>ok</button>").document
     seen = []
     btn = doc.querySelector("button")
     assert btn.onclick is None
