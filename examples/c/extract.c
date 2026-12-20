@@ -1,32 +1,20 @@
 #include "input.h"
-#include <margen/dom.h>
 
 int main(void)
 {
-    dc_window *window = read_window();
+    DOM_AUTO(Window) window = read_window();
     if (!window) return 1;
-    margen_document *doc = dc_window_document(window);
-    dc_expression *expr = dc_xpath_compile("//article/a[@href]");
-    dc_paths *links = dc_xpath_run(expr, doc, doc, 7, NULL, NULL, 0);
-    int error = !links;
-    for (size_t i = 0; !error && i < dc_xpath_count(links); ++i) {
-        margen_node *node = dc_xpath_node(links, i);
-        margen_element *el = margen_element_downcast(margen_node_as_event_target(node));
-        margen_string title = margen_node_text_content(node), href = {0};
-        error = margen_element_get_attribute(el, margen_str_from_cstr("href"), &href);
-        if (!error) {
-            if (title.len) fwrite(title.data, 1, title.len, stdout);
-            putchar('\t');
-            if (href.len) fwrite(href.data, 1, href.len, stdout);
-            putchar('\n');
-        }
-        margen_string_free(title);
-        margen_string_free(href);
-        margen_node_release(node);
+    DOM_AUTO(Document) doc = Window_document(window);
+    DOM_AUTO(XPathResult) links = Document_evaluate(doc, "//article/a[@href]");
+    if (!links) return 1;
+    for (size_t i = 0; i < XPathResult_snapshotLength(links); ++i) {
+        DOM_AUTO(Node) node = XPathResult_snapshotItem(links, i);
+        DOM_Element link = Node_asElement(node);
+        if (!link) return 1;
+        DOM_AUTO(String) title = Element_textContent(link);
+        DOM_AUTO(String) href = Element_getAttribute(link, "href");
+        if (DOM_status) return 1;
+        printf("%s\t%s\n", title.data ? title.data : "", href.data ? href.data : "");
     }
-    dc_xpath_release(links);
-    dc_xpath_free(expr);
-    margen_document_release(doc);
-    dc_window_close(window);
-    return error;
+    return 0;
 }

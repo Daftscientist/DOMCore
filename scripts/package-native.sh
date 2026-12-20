@@ -9,6 +9,7 @@ trap 'rm -rf "$stage"' EXIT
 sdk="$stage/$name"
 mkdir -p "$sdk/include/margen" "$sdk/lib" dist
 cp native/domcore.h "$sdk/include/"
+python3 scripts/generate-native.py "$sdk/include/domcore"
 cp sdk/domcore/handlers.json sdk/domcore/webapi.json "$sdk/"
 cp native/margen/include/margen/abi.h native/margen/generated/margen/*.h "$sdk/include/margen/"
 cp build/profile-core/sdk/libdomcore.so "$sdk/lib/"

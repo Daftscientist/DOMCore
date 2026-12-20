@@ -1,5 +1,5 @@
 #pragma once
-#include <domcore.h>
+#include <domcore/dom.h>
 #include <stdio.h>
 #include <stdlib.h>
 
