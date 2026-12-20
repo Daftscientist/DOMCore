@@ -134,6 +134,8 @@ def output(ctx, value, t, borrowed=False):
 
 
 def camel(key):
+    if key == "is_2d":
+        return "is2D"
     return re.sub(r"_([a-z])", lambda m: m[1].upper(), key)
 
 
@@ -202,6 +204,14 @@ def argument(ctx, t, value, keep):
     elif "invoke" in fields:
         return observer_callback(ctx, name, value)
     else:
+        # Web IDL reads dictionary members from geometry objects as well as mappings.
+        if isinstance(value, Interface) and name in {
+            "margen_dom_matrix_init", "margen_dom_matrix_2d_init",
+            "margen_dom_point_init", "margen_dom_rect_init",
+        }:
+            value = {camel(k): getattr(value, camel(k)) for k in fields
+                     if k != "struct_size" and not k.startswith("has_")
+                     and hasattr(type(value), camel(k))}
         if not isinstance(value, dict):
             raise TypeError("Expected a dictionary for " + name)
         initialize = getattr(lib, name + "_default", None)

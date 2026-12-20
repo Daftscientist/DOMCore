@@ -10,9 +10,9 @@ def test_sync_delivery():
     observer.observe(doc.body, {"attributes": True})
     doc.body.id = "now"
     assert events == [["id"]]
-    with doc.batch():
+    with doc.defaultView.batch():
         doc.body.title = "first"
-        with doc.batch():
+        with doc.defaultView.batch():
             doc.body.lang = "en"
         assert len(events) == 1
     assert events[-1] == ["title", "lang"]

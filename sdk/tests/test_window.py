@@ -41,6 +41,7 @@ def test_bound_interfaces_survive_interleaved_windows():
     other = Window("<p>other</p>", width=400)
     assert point is w.DOMPoint and point is not other.DOMPoint
     assert point(10, 20).matrixTransform(w.DOMMatrix()).y == 20
+    assert w.DOMMatrix().translate(5, 6).transformPoint(point(1, 2)).x == 6
     assert w.DOMRect.fromRect({"width": 34}).width == 34
     assert w.CSS.supports("display", "grid")
     assert w.Node.ELEMENT_NODE == 1

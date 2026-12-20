@@ -144,7 +144,7 @@ def test_subtree():
     ob.observe(doc.body, {"childList": True, "subtree": True})
     el = doc.createElement("strong")
     main = doc.querySelector("main")
-    with doc.batch():
+    with doc.defaultView.batch():
         main.appendChild(el)
         el.remove()
         added, removed = ob.takeRecords()

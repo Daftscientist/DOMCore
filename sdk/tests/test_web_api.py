@@ -32,7 +32,7 @@ def test_mutation_records():
     calls = []
     observer = doc.defaultView.MutationObserver(lambda records, source: calls.extend(records))
     observer.observe(doc.body, {"attributes": True, "attributeOldValue": True})
-    with doc.batch():
+    with doc.defaultView.batch():
         doc.body.id = "hello"
         records = observer.takeRecords()
     assert len(records) == 1 and records[0].target is doc.body

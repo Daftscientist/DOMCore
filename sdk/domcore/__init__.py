@@ -60,11 +60,10 @@ class _Context:
             loop = asyncio.get_running_loop()
         except RuntimeError:
             loop = None
-        doc = self.owner()
         if loop is None:
-            _checkpoint(doc)
+            _checkpoint(self.window)
         else:
-            self.scheduled = (loop, loop.call_soon(_checkpoint, doc))
+            self.scheduled = (loop, loop.call_soon(_checkpoint, self.window))
 
 
 class MediaQueryList:
@@ -128,7 +127,7 @@ class Window:
     devicePixelRatio = property(lambda self: self._ctx.viewport[2])
 
     def DOMParser(self):
-        return DOMParser(self)
+        return _DOMParser(self)
 
     def resizeTo(self, width, height):
         _set_viewport(self, width, height)
@@ -181,10 +180,9 @@ def _checkpoint(self):
 
 
 Document.defaultView = property(lambda self: self._ctx.window if self is self._ctx.owner() else None)
-Document.checkpoint = _checkpoint
 
 
-class DOMParser:
+class _DOMParser:
     def __init__(self, window):
         self._window = window
 
@@ -197,7 +195,7 @@ class DOMParser:
         ptr = lib.dc_window_parse(ctx.page, data, len(data), mime.encode())
         if not ptr:
             raise RuntimeError("WebCore could not parse the document")
-        return _web.wrap(ctx, ffi.cast("margen_document*", ptr))
+        return _web.wrap(ctx, ptr)
 
 
 from . import _animation
@@ -265,7 +263,7 @@ def _set_sheets(root, values):
     root._ctx.end_turn()
 
 
-Document.batch = _batch
+Window.batch = _batch
 Document.adoptedStyleSheets = ShadowRoot.adoptedStyleSheets = property(_Sheets, _set_sheets)
 
 
