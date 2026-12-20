@@ -58,3 +58,17 @@ def test_worker_rejects_access_and_can_drop_last_reference():
     assert doc_ref() is None
     # Entering the engine drains deferred releases before creating the new page.
     assert Document("<!doctype html><p>ok</p>").body.textContent == "ok"
+
+
+def test_repeated_grid_documents():
+    references = []
+    for _ in range(100):
+        doc = Document("""<!doctype html><style>
+            body {margin:0}
+            main {display:grid;grid-template-columns:1fr 3fr}
+            </style><main><b>first</b><i>second</i></main>""", width=800)
+        assert doc.querySelector("i").getBoundingClientRect().width == 600
+        references.append(weakref.ref(doc))
+    del doc
+    gc.collect()
+    assert not any(ref() is not None for ref in references)

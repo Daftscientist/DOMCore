@@ -325,6 +325,9 @@ def _event(user_data, event):
 
 
 def event_listener(self, event, fn, *options, remove=False):
+    main_thread()
+    if not callable(fn):
+        raise TypeError("Expected an event callback")
     ctx = self._ctx
     key = (int(ffi.cast("uintptr_t", self._ptr)), event, id(fn))
     listener = ctx.listeners.get(key)

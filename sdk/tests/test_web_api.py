@@ -104,3 +104,12 @@ def test_static_members():
     assert DOMRect.fromRect({"x": 2, "width": 20}).right == 22
     assert CSS.supports("display", "flex")
     assert CSS.escape("a b") == r"a\ b"
+
+
+def test_variadic_nodes_and_traversal():
+    from domcore import NodeFilter
+    doc = Document("<!doctype html><div></div>")
+    el = doc.querySelector("div")
+    el.append("hello", doc.createTextNode(" world"))
+    assert doc.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode().nodeValue == "hello"
+    assert el.cloneNode(True).outerHTML == "<div>hello world</div>"
