@@ -3,16 +3,16 @@
 <p align="center"><strong>Query HTML, change CSS, and measure the result from Python.</strong></p>
 <p align="center">
   <a href="https://github.com/Daftscientist/DOMCore/actions/workflows/ci.yml"><img src="https://github.com/Daftscientist/DOMCore/actions/workflows/ci.yml/badge.svg" alt="Linux build"></a>
-  <img src="https://img.shields.io/badge/status-preview-4ed8b2" alt="Preview">
+  <img src="https://img.shields.io/badge/status-development-4ed8b2" alt="Development">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-LGPL--2.1+-8baeff" alt="License"></a>
 </p>
 <p align="center">
-  <a href="#try-the-preview">Build</a> · <a href="docs/SDK.md">Python API</a> · <a href="native/domcore.h">C ABI</a> · <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#build-and-install">Build</a> · <a href="docs/SDK.md">Python API</a> · <a href="native/domcore.h">C ABI</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 DOMCore brings WebCore’s HTML parser, CSS cascade and layout engine into your process. Give a document a viewport, edit its elements, then read their positions in CSS pixels. Your program controls the document. There’s no browser process or JavaScript engine.
 
-> **Early preview.** The first Linux wheel is awaiting end-to-end verification. No PyPI release is available from this project.
+> **Build status.** The first Linux wheel is awaiting end-to-end verification. No PyPI release is available from this project.
 
 ## Measure a card
 
@@ -40,7 +40,7 @@ print(card.outerHTML)
 
 The same element stays live across edits. Use `DOMParser` when you only need a detached HTML document for queries and serialization.
 
-## Try the preview
+## Build and install
 
 The initial target is **Ubuntu 24.04 x86-64 with Python 3.12**. After a successful [CI run](https://github.com/Daftscientist/DOMCore/actions/workflows/ci.yml), download and unzip the wheel artifact. Use a fresh virtual environment with matching system libraries.
 
@@ -68,14 +68,14 @@ The first build compiles WebCore and Skia. Allow several hours on a small machin
 
 </details>
 
-The preview lives in [sdk/](sdk/). Running `pip install .` at the repository root still targets the [earlier DOM-only implementation](docs/LEGACY.md). Both packages use the import name `domcore`.
+Running `pip install .` builds the WebCore package. The [earlier prototype](legacy/) is archived separately.
 
 ## Scope
 
-| Available in the preview source | Outside the preview |
+| In the Python bindings | Outside DOMCore |
 | --- | --- |
 | Selectors, attributes, text and markup | JavaScript and browser automation |
-| Inline and computed CSS | Interactive page controls |
+| Inline and computed CSS | OS input and physical drag sessions |
 | Element geometry and viewport sizing | Screenshots and drawing commands |
 
 The binding covers a subset of the Web APIs. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.

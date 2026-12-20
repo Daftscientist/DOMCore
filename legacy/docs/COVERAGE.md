@@ -1,5 +1,3 @@
-> For the WebCore preview, see [SDK notes](SDK.md) and [build instructions](../README.md#try-the-preview). This page covers the older DOM-only package.
-
 # Spec coverage
 
 DOMCore follows the DOM Living Standard and the HTML parsing and serialization rules for the operations it implements. The gaps below are intentional limits of this version, not undocumented accidents. Where a test in `tests/test_dom.py` locks a behaviour, that behaviour is the contract.

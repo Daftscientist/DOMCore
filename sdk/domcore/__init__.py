@@ -40,6 +40,23 @@ class _Context:
         self.busy = False
 
 
+class MediaQueryList:
+    def __init__(self, context, query):
+        self._ctx = context
+        self._query = query.encode()
+
+    def _read(self):
+        _web.main_thread()
+        matches = ffi.new("int *")
+        media = lib.dc_media(self._ctx.page, self._query, matches)
+        if not media:
+            raise DOMException("InvalidStateError")
+        return ffi.string(media).decode(), bool(matches[0])
+
+    media = property(lambda self: self._read()[0])
+    matches = property(lambda self: self._read()[1])
+
+
 class Window:
     def __init__(self, ctx, width, height, scale):
         self._ctx = ctx
@@ -57,6 +74,9 @@ class Window:
             raise TypeError("Expected an element in this document")
         ptr = lib.dc_computed_style(ffi.cast("margen_element*", element._ptr), (pseudoElt or "").encode())
         return _web.wrap(self._ctx, ptr)
+
+    def matchMedia(self, query):
+        return MediaQueryList(self._ctx, query)
 
     def getSelection(self):
         return self.document.getSelection()
@@ -94,7 +114,5 @@ Document.checkpoint = _checkpoint
 
 class DOMParser:
     def parseFromString(self, source, mime):
-        if mime != "text/html":
-            raise TypeError("The detached parser currently supports text/html")
         return Document(source, contentType=mime, _detached=True)
 from . import _animation

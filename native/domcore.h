@@ -4,33 +4,36 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-// Experimental ABI. All calls on the process main thread. UTF-8 input.
-// Each returned node owns a reference. Release all nodes before closing
-// the document. Strings last until the next string result on this thread.
+// Host layer for the generated native/margen/generated/margen/*.h interfaces.
+// All calls run on the process main thread. Pass valid UTF-8. Keep dc_document
+// alive until every generated handle and callback for that document is released.
 typedef struct dc_document dc_document;
-typedef struct dc_node dc_node;
-typedef struct dc_list dc_list;
-typedef struct { double x, y, width, height; } dc_rect;
+typedef struct dc_property {
+    const char* name;
+    const char* value;
+} dc_property;
+typedef struct dc_frame {
+    double offset; // NaN means unspecified
+    const char* easing;
+    const dc_property* properties;
+    size_t count;
+} dc_frame;
+
 #pragma GCC visibility push(default)
-dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height, double scale, const char* url, int detached, int print_media, int dark);
+dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height,
+    double scale, const char* url, int detached, int print_media, int dark);
 void dc_close(dc_document*);
-dc_node* dc_root(dc_document*);
-void dc_release(dc_node*);
-dc_list* dc_query(dc_node*, const char* selector);
-unsigned dc_count(dc_list*);
-dc_node* dc_item(dc_list*, unsigned index);
-void dc_list_release(dc_list*);
-dc_node* dc_create(dc_document*, const char* tag);
-int dc_append(dc_node*, dc_node*);
-const char* dc_text(dc_node*);
-int dc_set_text(dc_node*, const char*, size_t);
-const char* dc_html(dc_node*, int outer);
-int dc_set_html(dc_node*, const char*, size_t);
-const char* dc_attribute(dc_node*, const char*);
-int dc_set_attribute(dc_node*, const char*, const char*);
-const char* dc_style(dc_node*, const char* property, int computed, const char* pseudo);
-int dc_set_style(dc_node*, const char*, const char*, const char* priority);
-dc_rect dc_bounds(dc_node*);
+void dc_checkpoint(dc_document*);
+// Returned interface pointers own one reference. Release via margen_*_release.
+void* dc_document_handle(dc_document*); // margen_document*
+void* dc_computed_style(void* element, const char* pseudo); // margen_css_style_declaration*
+void* dc_effect(void* element); // margen_keyframe_effect*
+void* dc_animation(void* document, void* effect); // margen_animation*
+int dc_animation_time(void* animation, int start, double* value);
+int dc_set_frames(void* effect, const dc_frame*, size_t);
+void dc_frames(void* effect, void (*emit)(double, double, const char*, const char*));
+// Media query text remains valid until the next call on this thread.
+const char* dc_media(dc_document*, const char* query, int* matches);
 #pragma GCC visibility pop
 #ifdef __cplusplus
 }

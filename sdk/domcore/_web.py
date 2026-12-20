@@ -20,6 +20,7 @@ margen_document* dc_document_handle(dc_document*);
 margen_css_style_declaration* dc_computed_style(margen_element*, const char*);
 int dc_animation_time(margen_animation*, int, double*);
 void dc_checkpoint(dc_document*);
+const char* dc_media(dc_document*, const char*, int*);
 """)
 lib = ffi.dlopen(str(base / "libdomcore.so"))
 specs, members, constants, enums, defaults, statics = json.loads((base / "webapi.json").read_text())
@@ -425,3 +426,11 @@ for owner, name in statics:
 for value, owner, name in constants:
     if owner in handles:
         setattr(types[handles[owner]], name, int(value))
+
+dataset = types["margen_dom_string_map"]
+dataset.__getitem__ = dataset.namedItem
+dataset.__setitem__ = dataset.setNamedItem
+dataset.__delitem__ = dataset.deleteNamedProperty
+dataset.__getattr__ = lambda obj, key: obj.namedItem(key) if not key.startswith("_") else None
+dataset.__setattr__ = lambda obj, key, value: (object.__setattr__(obj, key, value)
+                                              if key.startswith("_") else obj.setNamedItem(key, value))

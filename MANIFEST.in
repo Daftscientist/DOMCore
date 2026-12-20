@@ -1,0 +1,5 @@
+graft webkit
+graft native
+include scripts/build.sh scripts/configure.sh scripts/env.sh scripts/ubuntu-packages.txt
+include COPYING.LGPL-2.1 NOTICE.md LICENSE.md
+global-exclude *.pyc

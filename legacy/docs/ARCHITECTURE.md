@@ -1,5 +1,3 @@
-> For the WebCore preview, see [SDK notes](SDK.md) and [build instructions](../README.md#try-the-preview). This page covers the older DOM-only package.
-
 # Architecture
 
 DOMCore is a headless DOM engine. The public surface is the DOM. Layout, painting, raster output, a JavaScript engine, and a browsing context are not part of the library.

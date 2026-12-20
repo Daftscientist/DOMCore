@@ -4,7 +4,7 @@
 
 ## Tests
 
-<!-- Which cases in tests/test_dom.py cover it, or why a test is not possible. -->
+<!-- Which cases in sdk/tests/ cover it, or why a test is not possible. -->
 
 ## Notes
 

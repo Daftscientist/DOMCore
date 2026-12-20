@@ -1,3 +1,5 @@
+> Historical DOM-only prototype. See [DOMCore](../README.md) for the WebCore implementation.
+
 # DOMCore
 
 [![CI](https://github.com/Daftscientist/DOMCore/actions/workflows/ci.yml/badge.svg)](https://github.com/Daftscientist/DOMCore/actions/workflows/ci.yml)

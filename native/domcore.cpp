@@ -4,7 +4,8 @@
 #include "margen/margen.h"
 #include <WebCore/Document.h>
 #include <WebCore/Element.h>
-#include <WebCore/NodeList.h>
+#include "DOMImplementation.h"
+#include "MediaQueryList.h"
 #include <WebCore/HTMLDocument.h>
 #include <WebCore/LocalDOMWindow.h>
 #include <WebCore/DOMRect.h>
@@ -21,32 +22,6 @@ struct dc_document {
     std::unique_ptr<Margen::Page> page;
     RefPtr<Document> document;
 };
-
-struct dc_list {
-    Ref<NodeList> nodes;
-};
-
-static Node& node(dc_node* handle)
-{
-    return *reinterpret_cast<Node*>(handle);
-}
-
-static dc_node* retain(Node* value)
-{
-    if (value)
-        value->ref();
-    return reinterpret_cast<dc_node*>(value);
-}
-
-static const char* result(const String& value)
-{
-    if (value.isNull())
-        return nullptr;
-    static thread_local std::string buffer;
-    auto bytes = value.utf8();
-    buffer.assign(bytes.data(), bytes.length());
-    return buffer.c_str();
-}
 
 dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height,
     double scale, const char* url, int detached, int printMedia, int dark)
@@ -70,11 +45,11 @@ dc_document* dc_open(const char* html, size_t size, const char* mime, int width,
         media.colorScheme = Margen::MediaFeatures::ColorScheme::Dark;
     page->setMediaFeatures(media);
     page->setForceStandardsMode(false);
-    if (!page->loadHTML(detached ? "" : std::string(html, size), url, mime) || !page->liveDocument())
+    if (!page->loadHTML(detached ? "" : std::string(html, size), url, detached ? "text/html" : mime) || !page->liveDocument())
         return nullptr;
     context->document = page->liveDocument();
     if (detached) {
-        auto doc = HTMLDocument::create(nullptr, context->document->settings(), URL());
+        auto doc = DOMImplementation::createDocument(String::fromUTF8(mime), nullptr, context->document->settings(), URL());
         doc->setMarkupUnsafe(String::fromUTF8(std::span(html, size)), { });
         context->document = WTF::move(doc);
         page.reset();
@@ -83,93 +58,6 @@ dc_document* dc_open(const char* html, size_t size, const char* mime, int width,
 }
 
 void dc_close(dc_document* context) { delete context; }
-dc_node* dc_root(dc_document* context) { return retain(context->document.get()); }
-void dc_release(dc_node* handle) { node(handle).deref(); }
-
-dc_list* dc_query(dc_node* handle, const char* selector)
-{
-    auto matches = downcast<ContainerNode>(node(handle)).querySelectorAll(String::fromUTF8(selector));
-    if (matches.hasException())
-        return nullptr;
-    return new dc_list { matches.releaseReturnValue() };
-}
-
-unsigned dc_count(dc_list* list) { return list->nodes->length(); }
-dc_node* dc_item(dc_list* list, unsigned index) { return retain(list->nodes->item(index)); }
-void dc_list_release(dc_list* list) { delete list; }
-
-dc_node* dc_create(dc_document* context, const char* tag)
-{
-    auto value = context->document->createElementForBindings(AtomString::fromUTF8(tag));
-    if (value.hasException())
-        return nullptr;
-    return retain(value.releaseReturnValue().ptr());
-}
-
-int dc_append(dc_node* parent, dc_node* child)
-{
-    return !node(parent).appendChild(node(child)).hasException();
-}
-
-const char* dc_text(dc_node* handle) { return result(node(handle).textContent()); }
-int dc_set_text(dc_node* handle, const char* value, size_t size)
-{
-    return !node(handle).setTextContent(String::fromUTF8(std::span(value, size))).hasException();
-}
-
-static Element& element(dc_node* handle) { return downcast<Element>(node(handle)); }
-const char* dc_html(dc_node* handle, int outer)
-{
-    return result(outer ? element(handle).outerHTML() : element(handle).innerHTML());
-}
-
-int dc_set_html(dc_node* handle, const char* value, size_t size)
-{
-    return !element(handle).setInnerHTML(String::fromUTF8(std::span(value, size))).hasException();
-}
-
-const char* dc_attribute(dc_node* handle, const char* name)
-{
-    return result(element(handle).getAttribute(AtomString::fromUTF8(name)).string());
-}
-
-int dc_set_attribute(dc_node* handle, const char* name, const char* value)
-{
-    return !element(handle).setAttribute(AtomString::fromUTF8(name), AtomString::fromUTF8(value)).hasException();
-}
-
-const char* dc_style(dc_node* handle, const char* property, int computed, const char* pseudo)
-{
-    auto& el = element(handle);
-    auto name = String::fromUTF8(property);
-    if (computed) {
-        auto* window = el.document().window();
-        if (!window)
-            return nullptr;
-        return result(window->getComputedStyle(el, String::fromUTF8(pseudo))->getPropertyValue(name));
-    }
-    auto* styled = dynamicDowncast<StyledElement>(el);
-    if (!styled)
-        return nullptr;
-    CSSStyleDeclaration& style = styled->cssomStyle();
-    return result(style.getPropertyValue(name));
-}
-
-int dc_set_style(dc_node* handle, const char* property, const char* value, const char* priority)
-{
-    auto* styled = dynamicDowncast<StyledElement>(element(handle));
-    if (!styled)
-        return 0;
-    CSSStyleDeclaration& style = styled->cssomStyle();
-    return !style.setProperty(String::fromUTF8(property), String::fromUTF8(value), String::fromUTF8(priority)).hasException();
-}
-
-dc_rect dc_bounds(dc_node* handle)
-{
-    auto rect = element(handle).getBoundingClientRect();
-    return { rect->x(), rect->y(), rect->width(), rect->height() };
-}
-
 // Generated handles address the root interface subobject, not the Node subobject.
 #include "MutationObserver.h"
 #include "DocumentPage.h"
@@ -225,18 +113,6 @@ void dc_checkpoint(dc_document* context)
 
 extern "C" {
 #pragma GCC visibility push(default)
-struct dc_property {
-    const char* name;
-    const char* value;
-};
-
-struct dc_frame {
-    double offset;
-    const char* easing;
-    const dc_property* properties;
-    size_t count;
-};
-
 void* dc_effect(void* target)
 {
     auto& el = static_cast<Element&>(*static_cast<EventTarget*>(target));
@@ -288,7 +164,6 @@ void* dc_animation(void* document, void* effect)
 #pragma GCC visibility pop
 }
 
-extern "C" __attribute__((visibility("default")))
 void dc_frames(void* handle, void (*emit)(double, double, const char*, const char*))
 {
     auto& effect = static_cast<KeyframeEffect&>(*static_cast<AnimationEffect*>(handle));
@@ -300,4 +175,18 @@ void dc_frames(void* handle, void (*emit)(double, double, const char*, const cha
         for (auto& entry : frame.customStyleStrings)
             emit(0, 0, entry.key.string().utf8().data(), entry.value.utf8().data());
     }
+}
+
+const char* dc_media(dc_document* context, const char* query, int* matches)
+{
+    auto* window = context->document->window();
+    if (!window)
+        return nullptr;
+    auto list = window->matchMedia(String::fromUTF8(query));
+    if (!list)
+        return nullptr;
+    *matches = list->matches();
+    static thread_local std::string buffer;
+    buffer = list->media().utf8().data();
+    return buffer.c_str();
 }

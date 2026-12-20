@@ -1,5 +1,3 @@
-> For the WebCore preview, see [SDK notes](SDK.md) and [build instructions](../README.md#try-the-preview). This page covers the older DOM-only package.
-
 # Build from source
 
 ## Dependencies
