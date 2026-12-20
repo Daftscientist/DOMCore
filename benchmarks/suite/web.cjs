@@ -1,7 +1,5 @@
-const fs = require("node:fs");
 const {JSDOM} = require("jsdom");
 const {chromium} = require("playwright-core");
-const {cases, runs, warmup} = JSON.parse(fs.readFileSync(0, "utf8"));
 
 function measure({op, doc, win}) {
   doc ??= document;
@@ -27,6 +25,10 @@ function measure({op, doc, win}) {
 }
 
 async function run() {
+  let input = "";
+  process.stdin.setEncoding("utf8");
+  for await (const chunk of process.stdin) input += chunk;
+  const {cases, runs, warmup} = JSON.parse(input);
   const browser = await chromium.launch({channel:"chrome", headless:true});
   const meta = {chrome:browser.version(), node:process.version, jsdom:require("jsdom/package.json").version,
                 playwright:require("playwright-core/package.json").version};

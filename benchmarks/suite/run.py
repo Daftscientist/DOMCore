@@ -99,6 +99,7 @@ with tempfile.TemporaryDirectory() as directory:
             out = subprocess.check_output([exe, case["op"], str(args.runs), str(args.warmup),
                                            str(case["expected"])], input=case["html"], text=True)
             samples[key][name] = [float(s) for s in out.split()]
+args.output.write_text(json.dumps(dict(meta=meta, samples=samples), indent=2)+"\n")
 if args.node:
     js = json.loads(subprocess.check_output(["node", here/"web.cjs"], text=True,
                        input=json.dumps(dict(cases=cases, warmup=args.warmup, runs=args.runs))))
