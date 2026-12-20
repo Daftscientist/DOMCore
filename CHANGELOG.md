@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Copy nodes between documents with importNode and filter traversal with Python callbacks.
+- Bind top-level observers to the first target document.
+- Preserve nullable strings while returning empty strings for missing non-nullable reflected attributes.
+- Track [tested behavior and gaps](docs/SUPPORT.md) against the installed wheel.
+
 ## 0.2.0
 
 - Build WebCore as a shared library in the default Python wheel.

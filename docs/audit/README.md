@@ -1,5 +1,7 @@
 # What works in DOMCore 0.2.0?
 
+See [current support](../SUPPORT.md) for changes since this historical audit.
+
 **For a single document, the main workflow works.** Load HTML and CSS, query nodes, edit text or styles, and read computed styles and layout. The installed [Linux wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.2.0) passed [24 tests](../../sdk/tests/) on Ubuntu 24.04 x86-64 with Python 3.12. The [additional checks](probes.txt) below identify gaps that those tests do not cover.
 
 ## Can I use it for my task?

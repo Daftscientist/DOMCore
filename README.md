@@ -2,7 +2,7 @@
 <h1 align="center">DOMCore</h1>
 <p align="center"><strong>Query HTML, change CSS, and measure the result from Python.</strong></p>
 <p align="center">
-  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.2.0-4ed8b2" alt="Download 0.2.0"></a>
+  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.3.0-4ed8b2" alt="Download 0.3.0"></a>
   <img src="https://img.shields.io/badge/Python-3.12-8baeff" alt="Python 3.12">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-LGPL--2.1+-8baeff" alt="License"></a>
 </p>
@@ -42,7 +42,7 @@ The same element stays live across edits. Use `DOMParser` when you only need a d
 
 ## Build and install
 
-Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.2.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
+Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.3.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
 
 ```sh
 sudo apt-get install python3-venv libicu74 libxml2 libepoxy0 liblcms2-2 libwebpdemux2 libharfbuzz-icu0 libjpeg-turbo8 libcairo2 libfontconfig1 libtasn1-6 libatomic1 fonts-dejavu-core
@@ -80,7 +80,7 @@ Running `pip install .` builds the WebCore package. The [earlier prototype](lega
 | Element geometry and viewport sizing | Screenshots and drawing commands |
 | Selection, observers and animation timing | Autonomous browser event loops |
 
-See [what works and what is missing](docs/audit/README.md) for the 0.2.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
+See [tested behaviors and known gaps](docs/SUPPORT.md) for the 0.3.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
 
 ## Contributing
 

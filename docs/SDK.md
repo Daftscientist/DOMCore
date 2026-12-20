@@ -1,5 +1,7 @@
 # Python API
 
+See [tested behaviors and known gaps](SUPPORT.md). Top-level MutationObserver and ResizeObserver bind to the first target document. Use separate observers for different documents.
+
 The [Python package](../sdk/domcore/) exposes WebCore through the [generated C ABI](../native/margen/generated/margen/). Each Python object wraps a native interface. See [lifetime and threads](OWNERSHIP.md) for memory management.
 
 ## Create a document
@@ -69,7 +71,7 @@ print(doc.defaultView.getComputedStyle(item).opacity)
 
 ## Limits
 
-Web IDL generation covers a subset of the platform. Browser conformance is unverified. Cross-document handle arguments, JavaScript promises, physical input, OS drag sessions, autonomous frame updates, asynchronous resource loading and all browser window services are outside this implementation. Conversion of some overloaded methods, callback types, union values, timeline offsets and animation options remains incomplete. System fonts can change geometry between machines.
+Web IDL generation covers a subset of the platform. Browser conformance is unverified. Cross-document handle arguments except importNode, JavaScript promises, physical input, OS drag sessions, autonomous frame updates, asynchronous resource loading and all browser window services are outside this implementation. Conversion of some overloaded methods, callback types, union values, timeline offsets and animation options remains incomplete. System fonts can change geometry between machines.
 
 The core profile disables the interaction layer, GPU backend and image encoders. The SDK excludes the page painting and snapshot entry points. WebCore still links graphics code including Skia and uses its internal page lifecycle for style and layout.
 
