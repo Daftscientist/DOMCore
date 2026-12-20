@@ -38,6 +38,7 @@ async function run() {
     const page = await browser.newPage({viewport:initial});
     for (const {op, n, expected, html} of cases) {
       const key = op + "-" + n;
+      await page.setViewportSize(initial);
       samples[key] = {};
       for (const engine of ["jsdom", "chrome"]) {
         if (engine === "jsdom" && ["resize", "reflow", "grid"].includes(op)) continue;

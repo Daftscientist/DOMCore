@@ -100,3 +100,62 @@ Animation = web.types["margen_animation"]
 Effect.setKeyframes = set_frames
 Effect.getKeyframes = get_frames
 web.types["margen_element"].animate = animate
+
+
+def _timeline_time(self):
+    ms = ffi.new("double *")
+    return ms[0] if lib.dc_timeline_time(self._ptr, ms) else None
+
+
+class _Milestone:
+    """Drive WebCore only while a host awaits the animation."""
+    def __init__(self, animation, finished):
+        self.animation = animation
+        self.finished = finished
+        self.cancelled = False
+        self.resolved = False
+
+    def __await__(self):
+        return self.wait().__await__()
+
+    async def wait(self):
+        import asyncio
+        animation = self.animation
+        while not self.resolved:
+            if self.cancelled:
+                raise web.DOMException("AbortError")
+            lib.dc_sample_animation(animation._ctx.page, ffi.cast("margen_animation*", animation._ptr))
+            if (animation.playState == "finished" if self.finished else not animation.pending):
+                self.resolved = True
+                break
+            await asyncio.sleep(1 / 60)
+        return animation
+
+
+def _milestone(animation, finished):
+    key = "_finished" if finished else "_ready"
+    previous = getattr(animation, key, None)
+    reached = animation.playState == "finished" if finished else not animation.pending
+    if previous is None or previous.cancelled or (previous.resolved and not reached):
+        previous = _Milestone(animation, finished)
+        setattr(animation, key, previous)
+    if reached:
+        previous.resolved = True
+    return previous
+
+
+_cancel = Animation.cancel
+
+
+def _cancel_animation(self):
+    _cancel(self)
+    for key in ("_ready", "_finished"):
+        promise = getattr(self, key, None)
+        if promise and not promise.resolved:
+            promise.cancelled = True
+
+
+Animation.cancel = _cancel_animation
+Animation.ready = property(lambda self: _milestone(self, False))
+Animation.finished = property(lambda self: _milestone(self, True))
+web.types["margen_animation_timeline"].currentTime = property(_timeline_time)

@@ -86,3 +86,69 @@ def test_device_pixels():
     assert entry.devicePixelContentBoxSize[0].inlineSize == 110
     assert entry.devicePixelContentBoxSize[0].blockSize == 20
     assert entry.contentBoxSize[0].inlineSize == 55
+
+
+def test_animation_milestones():
+    async def run():
+        w = Window("<main></main>")
+        d = w.document
+        el = d.querySelector("main")
+        a = el.animate({"opacity": [0, 1]}, {"duration": 1200, "delay": 250, "fill": "both",
+                                          "iterations": 2, "direction": "alternate"})
+        assert await asyncio.wait_for(a.ready, 2) is a
+        assert d.timeline.currentTime is not None
+        a.pause()
+        a.currentTime = 850
+        assert a.effect.getComputedTiming()["progress"] == 0.5
+        assert a.effect.getTiming()["direction"] == "alternate"
+        done = a.finished
+        a.finish()
+        assert await asyncio.wait_for(done, 2) is a
+        a.play()
+        pending = a.finished
+        a.cancel()
+        with pytest.raises(DOMException, match="AbortError"):
+            await pending
+    asyncio.run(run())
+
+
+def test_shadow_slot_and_composed_event():
+    w = Window("<main><span slot='a'>item</span></main>")
+    host = w.document.querySelector("main")
+    root = host.attachShadow({"mode": "open"})
+    root.innerHTML = '<div><slot name="a"></slot></div>'
+    slot = root.querySelector("slot")
+    assert slot.assignedElements() == [host.firstChild]
+    assert host.firstChild.assignedSlot is slot
+    events = []
+    host.addEventListener("test", lambda e: events.append((e.target, e.composedPath()[0])))
+    slot.dispatchEvent(w.Event("test", {"bubbles": True, "composed": True}))
+    assert events == [(host, slot)]
+    host.firstChild.slot = "other"
+    assert not slot.assignedNodes()
+
+
+def test_selection_extend_and_range():
+    w = Window("<p>abc<b>def</b>ghi</p>")
+    p = w.document.querySelector("p")
+    sel = w.getSelection()
+    sel.setBaseAndExtent(p.firstChild, 1, p.lastChild, 1)
+    assert sel.toString() == "bcdefg"
+    r = sel.getRangeAt(0)
+    assert r.intersectsNode(p.querySelector("b"))
+    assert r.commonAncestorContainer is p
+    assert r.cloneRange().extractContents().textContent == "bcdefg"
+    assert p.textContent == "ahi"
+
+
+def test_event_order_and_once():
+    w = Window("<main><button>run</button></main>")
+    parent = w.document.querySelector("main")
+    btn = parent.firstChild
+    phases = []
+    parent.addEventListener("step", lambda e: phases.append(e.eventPhase), True)
+    btn.addEventListener("step", lambda e: phases.append(e.eventPhase), {"once": True})
+    parent.addEventListener("step", lambda e: phases.append(e.eventPhase))
+    for _ in range(2):
+        btn.dispatchEvent(w.Event("step", {"bubbles": True}))
+    assert phases == [1, 2, 3, 1, 3]

@@ -11,6 +11,8 @@ int dc_window_resize_to(dc_window*, int width, int height);
 margen_document* dc_window_document(dc_window*);
 margen_css_style_declaration* dc_computed_style(margen_element*, const char*);
 int dc_animation_time(margen_animation*, int, double*);
+int dc_timeline_time(void* timeline, double* milliseconds);
+void dc_sample_animation(dc_window* window, void* animation);
 // After host calls, post one main-thread dc_checkpoint when this returns 1.
 // Calling it synchronously is also valid. Never post a raw unowned page.
 int dc_end_turn(dc_window*);
