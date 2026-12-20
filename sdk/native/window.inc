@@ -8,7 +8,7 @@ public:
     bool operator!=(const NodeListIterator& other) const { return index_ != other.index_; }
 };
 inline auto NodeList::begin() const { return NodeListIterator(*this, 0); }
-inline auto NodeList::end() const { return NodeListIterator(*this, length()); }
+inline auto NodeList::end() const { return NodeListIterator(*this, read_length()); }
 
 class DOMParser : public Object {
 public:
@@ -27,7 +27,7 @@ inline Element Node::asElement() const
     return Element(detail::adopt(page_, margen_element_retain(el), margen_element_release));
 }
 
-inline CSSStyleProperties Element::style() const
+inline CSSStyleProperties Element::read_style() const
 {
     auto* html = margen_html_element_downcast(get<margen_event_target>());
     if (!html) throw std::logic_error("Expected an HTML element");
@@ -37,7 +37,8 @@ inline CSSStyleProperties Element::style() const
 class XPathResult : public Object {
 public:
     using Object::Object;
-    size_t snapshotLength() const { return dc_xpath_count(get<dc_paths>()); }
+    __declspec(property(get=read_snapshotLength)) size_t snapshotLength;
+    size_t read_snapshotLength() const { return dc_xpath_count(get<dc_paths>()); }
     Node snapshotItem(size_t i) const {
         auto* node = static_cast<margen_node*>(dc_xpath_node(get<dc_paths>(), i));
         return Node(detail::adopt(page_, node, margen_node_release));
