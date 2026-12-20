@@ -17,6 +17,20 @@ int dc_end_turn(dc_window*);
 void dc_checkpoint(dc_window*);
 int dc_document_hidden(void* document);
 int dc_scroll_offset(dc_window*, int vertical);
+// Compiled XPath 1.0 expressions. Free each expression and result once.
+// Types use XPathResult constants. Result node access returns one owned handle.
+typedef struct dc_expression dc_expression;
+typedef struct dc_paths dc_paths;
+dc_expression* dc_xpath_compile(const char* expression);
+void dc_xpath_free(dc_expression*);
+dc_paths* dc_xpath_run(dc_expression*, void* document, void* context, int type,
+    const char** prefixes, const char** uris, size_t namespaces);
+int dc_xpath_type(dc_paths*);
+double dc_xpath_number(dc_paths*);
+const char* dc_xpath_string(dc_paths*);
+size_t dc_xpath_count(dc_paths*);
+void* dc_xpath_node(dc_paths*, size_t index);
+void dc_xpath_release(dc_paths*);
 // Geometry nodes are Document, Element or Text handles. A null relative node
 // means the viewport. Boxes are 0 border, 1 padding, 2 content, 3 margin.
 typedef struct dc_quad { double xy[8]; } dc_quad;

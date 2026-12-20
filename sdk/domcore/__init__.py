@@ -296,3 +296,4 @@ def _namespace_resolver(self, nodeResolver):
 Document.hidden = property(_hidden)
 Document.visibilityState = property(lambda self: "hidden" if self.hidden else "visible")
 Document.createNSResolver = _namespace_resolver
+from . import _geometry

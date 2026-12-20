@@ -145,10 +145,12 @@ if (MARGEN_PROFILE_CORE)
     file(GLOB webapi_sources CONFIGURE_DEPENDS "${bridge}/generated/glue/*.cpp")
     set(domcore_SOURCES ${webapi_sources} ${bridge}/cxx/abi.cpp Engine.cpp MargenClients.cpp MargenLoaderStrategy.cpp
         MargenPlatformStrategies.cpp WebKitDefaults.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/xpath.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/resolve.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/domcore.cpp)
     WEBKIT_LIBRARY_DECLARE(domcore)
     WEBKIT_LIBRARY(domcore)
+    target_link_libraries(domcore PRIVATE LibXml2::LibXml2)
     target_compile_options(domcore PRIVATE -ffunction-sections -fdata-sections -fvisibility=hidden)
     target_link_options(domcore PRIVATE -Wl,--gc-sections -Wl,--no-undefined
         -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/../../../native/exports.map)
