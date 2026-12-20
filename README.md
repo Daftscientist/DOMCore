@@ -32,10 +32,30 @@ Catch a chart that spills off a phone screen, extract links from a catalog or ch
 | Language | Entry point | Examples |
 | --- | --- | --- |
 | Python | [Wheel and Web API bindings](docs/SDK.md) | [Measure a card](#measure-a-card) |
-| C | [Native SDK](docs/NATIVE.md) | [C11](examples/c/card.c) |
-| C++ | [Same C ABI with standard smart pointers](docs/NATIVE.md) | [C++17](examples/cpp/card.cpp) |
+| C | [C11 functions with scoped cleanup](docs/NATIVE.md#use-the-c11-sdk) | [C11](examples/c/card.c) |
+| C++ | [C++17 classes with automatic ownership](docs/NATIVE.md#use-the-c17-sdk) | [C++17](examples/cpp/card.cpp) |
 
 TypeScript, Rust and Go bindings are deferred. See [how to add a binding](docs/NATIVE.md#adding-another-binding).
+
+### One document, three SDKs
+
+Each SDK uses a Window to load markup and gives you a live document. These snippets assume a matching article and a valid window.
+
+```python
+card = window.document.querySelector("article")
+card.textContent = "Hello Leo"
+```
+
+```cpp
+auto card = window.document.querySelector("article");
+card.setTextContent("Hello Leo");
+```
+
+```c
+DOM_AUTO(Document) doc = Window_document(window);
+DOM_AUTO(Element) card = Document_querySelector(doc, "article");
+Element_setTextContent(card, "Hello Leo");
+```
 
 ## Measure a card
 

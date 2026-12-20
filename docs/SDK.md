@@ -60,7 +60,7 @@ assert window.document is doc
 
 ## Deliver notifications
 
-Python delivers mutation and resize callbacks automatically. In a normal script, callbacks run before the editing call returns. Inside a running asyncio loop, edits coalesce until the loop runs the scheduled callback. This differs from browser microtask ordering. No background thread or manual checkpoint is required.
+Python delivers mutation and resize callbacks automatically. In a normal script, callbacks run before the editing call returns. Inside a running asyncio loop, edits coalesce until the loop runs the scheduled callback. This differs from browser microtask ordering. DOMCore owns the engine thread and handles delivery without manual checkpoints.
 
 ```python
 changes = []

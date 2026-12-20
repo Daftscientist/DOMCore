@@ -38,7 +38,7 @@ The first pass reports 265 pixels clipped at 375px. The last assertion checks th
 - **Document** is the object at `window.document`. It owns the tree. Its [defaultView](https://developer.mozilla.org/en-US/docs/Web/API/Document/defaultView) points back to the window. Use [DOMParser](https://developer.mozilla.org/en-US/docs/Web/API/DOMParser) for detached markup without an active viewport. Use importNode or adoptNode to transfer nodes.
 - **CSS** can come from style tags, inline properties or a [constructed stylesheet](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/CSSStyleSheet). Load external text with your language's libraries. Use the window that owns the target document to create the sheet. Call window.getComputedStyle for resolved properties. Keep fonts consistent when comparing text metrics.
 - **Notifications** run automatically in Python. In synchronous code window.batch() groups edits. With asyncio the adapter can schedule delivery on the loop. A callback executes on the engine thread. See [host integration](HOST.md) for C and C++.
-- **Lifetime** follows Python references. C callers retain borrowed handles they keep and release owned values. C++ examples use smart pointers. Calls from host threads share one engine queue. See [ownership](OWNERSHIP.md).
+- **Lifetime** follows Python references. C callers retain borrowed handles they keep and release owned values. C++ wrappers keep their page alive automatically. C examples use scoped cleanup on GCC and Clang. Calls from host threads share one engine queue. See [ownership](OWNERSHIP.md).
 
 ## Find an API
 

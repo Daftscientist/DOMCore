@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.0
+- Add generated C11 and C++17 SDKs with scoped C handles, C++ object ownership and Window constructors.
 
 - Dispatch native calls from host threads to a shared WebCore thread. Layout remains serialized within a process.
 - Add XPath, box coordinate conversion, SVG geometry, event paths, observer updates and Python animation awaitables. See [limits](docs/SUPPORT.md).

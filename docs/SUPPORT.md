@@ -40,7 +40,7 @@ To find a specific property, search the inventory for its declaring interface an
 - XPath uses a libxml2 mirror of connected nodes with a depth limit. Namespace axes and adjacent text can differ from browser behavior. Box quads have limited support for fragmented inline boxes. Device pixel sizes round scaled CSS dimensions. Observing a device pixel box directly remains unsupported. Animation awaitables sample on demand. File drag data remains unsupported. Synthetic onclick handlers support assignment, replacement, cancellation and removal. Browser-generated event timing remains unverified.
 - WebCore disables anchor attributionSourceNonce, input alpha and switch, and template shadowRootCustomElementRegistry and shadowRootReferenceTarget in this build.
 - DOMParser creates a detached document without a viewport. DOMCore has no page JavaScript, autonomous frame loop, navigation, browser UI, physical input or painting API. Physical interaction belongs to future rendering work.
-- The shared tests check generated signatures and run the same assertions through Python and compiled C11 and C++17 forwarding functions. Custom host calls bypass the forwarders. Standalone examples check each client directly. Full behavioral coverage and Web Platform Tests compliance remain unverified. Use trusted input.
+- The shared tests check generated signatures and run the same assertions through Python and compiled C11 and C++17 forwarding functions. Custom host calls bypass the forwarders. Standalone examples and the [shared threading workload](../sdk/tests/clients) check each public SDK directly. Full behavioral coverage and Web Platform Tests compliance remain unverified. Use trusted input.
 
 ## Reproduce
 
