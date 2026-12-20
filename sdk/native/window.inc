@@ -43,7 +43,7 @@ class Window : public Object {
         return {page, page};
     }
 public:
-    const Document document;
+    const domcore::Document document;
     explicit Window(std::string_view html = "", int width = 1280, int height = 720,
                     double devicePixelRatio = 1, const char* contentType = "text/html",
                     const char* baseURL = "about:blank", bool print = false, bool dark = false)

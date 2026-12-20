@@ -33,7 +33,7 @@ for value, owner, name in constants:
 
 def typ(t, plus):
     if t in names:
-        return ('' if plus else 'DOM_') + names[t]
+        return ('domcore::' if plus else 'DOM_') + names[t]
     if t == 'margen_str':
         return 'std::string_view' if plus else 'const char*'
     if t == 'margen_string':
@@ -66,7 +66,12 @@ for owner, name, role, symbol, status, out, optional, variadic, implicit in memb
     assert cname not in used, cname
     used.add(cname)
     params = [f'{typ(t, False)} a{i}' for i,t in enumerate(args)]
+    if name == 'constructor':
+        cname = 'Window_' + owner
+        params = ['DOM_Window window'] + params[1 if implicit else 0:]
     values = [f'margen_str_from_cstr(a{i})' if t == 'margen_str' else f'a{i}' for i,t in enumerate(args)]
+    if name == 'constructor' and implicit:
+        values[0] = 'doc'
     if out:
         values.append('&value')
     call = f'{symbol}({", ".join(values)})'
@@ -74,17 +79,25 @@ for owner, name, role, symbol, status, out, optional, variadic, implicit in memb
     if ret == 'void' and status:
         ret = 'margen_status'
     c.append(f'static inline {ret} {cname}({", ".join(params) or "void"}) {{')
+    if name == 'constructor':
+        if implicit:
+            c.append('    DOM_Document doc = dc_window_document(window);')
+        else:
+            c.append('    (void)window;')
     if out:
         c += [f'    {result} value = {{0}};', f'    DOM_status = {call};', '    return value;']
     elif status:
         c.append(f'    return DOM_status = {call};')
     else:
         c += ['    DOM_status = 0;', '    ' + ('return ' if ret != 'void' else '') + call + ';']
+    if name == 'constructor' and implicit:
+        assert out
+        c.insert(-1, '    margen_document_release(doc);')
     c.append('}')
 
     cls = 'Window' if static else owner
     if static:
-        method = 'new' + owner if name == 'constructor' else owner + '_' + method
+        method = owner if name == 'constructor' else owner + '_' + method
     prefix = []
     values = []
     if implicit:
@@ -103,7 +116,8 @@ for owner, name, role, symbol, status, out, optional, variadic, implicit in memb
         expr = f'a{i}'
         if t in names:
             p = 'const ' + p + '&'
-            prefix.append(f'requireSameWindow(a{i});')
+            if owner != 'Document' or name != 'importNode':
+                prefix.append(f'requireSameWindow(a{i});')
             expr += f'.getNullable<{t[:-1]}>()'
         if t == 'margen_str':
             expr = f'detail::view(a{i})'
@@ -112,7 +126,7 @@ for owner, name, role, symbol, status, out, optional, variadic, implicit in memb
         if optional[i] and all(optional[i:len(args)]):
             v = defaults.get(f'{symbol}:{i}')
             if t in names:
-                default = f' = detail::empty<{names[t]}>()'
+                default = f' = detail::empty<domcore::{names[t]}>()'
             elif t.endswith('*'):
                 default = ' = nullptr'
             elif isinstance(v, str) and t != 'margen_str':
