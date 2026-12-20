@@ -17,6 +17,12 @@ int dc_end_turn(dc_window*);
 void dc_checkpoint(dc_window*);
 int dc_document_hidden(void* document);
 int dc_scroll_offset(dc_window*, int vertical);
+// Geometry nodes are Document, Element or Text handles. A null relative node
+// means the viewport. Boxes are 0 border, 1 padding, 2 content, 3 margin.
+typedef struct dc_quad { double xy[8]; } dc_quad;
+// Returns total count. Supply capacity zero to query required storage.
+size_t dc_box_quads(void* node, int box, void* relative, dc_quad* output, size_t capacity);
+int dc_convert_quad(void* source, int from_box, void* target, int to_box, dc_quad* inout);
 // scope is a Document or ShadowRoot handle. Sheet handles use StyleSheet roots.
 size_t dc_sheet_count(void* scope);
 void* dc_sheet_at(void* scope, size_t index);

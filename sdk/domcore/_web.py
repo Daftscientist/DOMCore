@@ -316,7 +316,7 @@ def _invoke(ctx, obj, owner, name, values, role):
             result = ffi.new(signature.args[-1])
             args.append(result)
         value = fn(*args)
-        if name == "observe" and owner in ("MutationObserver", "ResizeObserver"):
+        if name == "observe" and owner in ("MutationObserver", "ResizeObserver", "IntersectionObserver"):
             ctx.observing = True
         error = getattr(ctx, "filter_error", None)
         if error is not None:

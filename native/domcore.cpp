@@ -132,7 +132,7 @@ int dc_end_turn(dc_window* context)
     auto& doc = *context->document;
     auto& loop = doc.windowEventLoop();
     if (loop.activeMutationObservers().isEmpty() && loop.signalSlotList().isEmpty()
-        && !doc.numberOfResizeObservers())
+        && !doc.numberOfResizeObservers() && !doc.numberOfIntersectionObservers())
         return 0;
     context->posted = true;
     return 1;
@@ -188,6 +188,10 @@ void dc_checkpoint(dc_window* context)
     if (auto* page = doc.page()) {
         doc.updateLayoutIgnorePendingStylesheets();
         doc.updateResizeObservations(*page);
+        if (doc.numberOfIntersectionObservers()) {
+            doc.updateLayoutIgnorePendingStylesheets();
+            doc.updateIntersectionObservers();
+        }
         MutationObserver::notifyMutationObservers(doc.windowEventLoop());
     }
     context->delivering = false;
@@ -280,3 +284,5 @@ const char* dc_media(dc_window* context, const char* query, int* matches)
     buffer = list->media().utf8().data();
     return buffer.c_str();
 }
+
+#include "geometry.inc"
