@@ -17,15 +17,15 @@ The native client had the lowest median for editing a detached tree. Chrome had 
 - DOM uses detached DOMParser documents or a fresh jsdom window with close included. Layout uses a fresh DOMCore document or setContent on a reused Playwright page. It also reads every rectangle in a four-column grid at 1280 × 720 and verifies the widths sum to 160,000 CSS pixels. jsdom has no layout engine.
 - Each client runs five discarded warmups and 50 timed samples per workload. p95 is the 48th sorted value. Node 18.19.1 runs both JS clients. Playwright uses one evaluate for the loop, including protocol overhead. DOMCore clients create and release documents per sample. Engine startup, browser launch, file reads and screenshots are excluded. Garbage collection and OS scheduling can affect individual samples. This is a single run per combination without isolation or randomized ordering.
 
-## Reproduce
+## Run the current workloads
 
-Use an empty working directory with the three workload files, Chrome, the extracted native SDK and an environment containing the matching wheel.
+The current scripts use the Window API. For historical results use the scripts and binaries from the referenced revision. Use an empty working directory with the three workload files, Chrome, the extracted native SDK and an environment containing the matching wheel.
 
 ```sh
 npm install --ignore-scripts jsdom@26.1.0 playwright-core@1.55.1
 python workload.py
 node workload.cjs
-sdk="$PWD/domcore-0.4.0-ubuntu24.04-x86_64"
+sdk="$PWD/domcore-0.5.0-ubuntu24.04-x86_64"
 c++ -std=c++17 -O2 workload.cpp -I"$sdk/include" -L"$sdk/lib" -Wl,-rpath,"$sdk/lib" -ldomcore -o workload
 ./workload
 ```

@@ -15,7 +15,7 @@ The shared library owns the notification queues, coalescing flag, reentrancy gua
 
 | Host | Delivery strategy |
 | --- | --- |
-| Python (implemented) | Use asyncio call_soon when running. Otherwise deliver inline. Use document.batch() to group synchronous edits. |
+| Python (implemented) | Use asyncio call_soon when running. Otherwise deliver inline. Use window.batch() to group synchronous edits. |
 | JS / TypeScript (future) | Post a microtask on the owning JS loop. Keep native references reachable until it runs. |
 | C / C++ | Post to the host's main queue. Use a retained owner or RAII, or deliver inline at a scope boundary. |
 | Rust (future) | Use a main-thread local executor and a non-Send page owner. |

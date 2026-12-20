@@ -1,10 +1,10 @@
 # Document lifetime
 
-A document can share its process with other documents. All WebCore calls run on the process main thread. Each document has its own page, viewport and native object graph. To process unrelated documents in parallel, use worker processes with the spawn start method and create documents inside each worker.
+A document can share its process with other documents. All WebCore calls run on the process main thread. Each Window owns a page, viewport and active document. Detached documents share the creating environment without a viewport. To process unrelated documents in parallel, use worker processes with the spawn start method and create documents inside each worker.
 
 ## Python
 
-A wrapper holds one native reference. Elements, ranges, styles and other derived wrappers retain the Python document, which keeps the page alive. The document caches wrappers weakly. Repeated queries return the same Python object while it remains reachable. Removing a node from the tree does not invalidate its handle.
+A wrapper holds one native reference. Elements, ranges, styles and other derived wrappers retain the Python document, which keeps the page alive. The window context caches wrappers weakly. The active document and Window retain each other until Python collects the cycle. Repeated queries return the same Python object while it remains reachable. Removing a node from the tree does not invalidate its handle.
 
 Python finalizers release handles automatically. They each retain a page lease so the page closes after the last native handle. If another thread triggers collection, the finalizer puts its release on a queue. The next main-thread call drains that queue. No per-document thread, polling timer or manual close call is required.
 

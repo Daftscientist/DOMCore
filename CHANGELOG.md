@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+Breaking change across Python, C and C++. Rebuild native clients against the matching SDK.
+
+- Create a headless environment with `Window(html, ...)`. Read `window.document`, resize with `window.resizeTo(width, height)` and use `window.batch()` for optional grouping.
+- Construct web objects through the owning window. `window.Document()` creates detached XML. `window.DOMParser()` parses detached markup.
+- Replace `dc_open` with `dc_window_open`, `dc_document_handle` with `dc_window_document`, `dc_set_viewport` with `dc_window_resize_to` and `dc_close` with `dc_window_close`. Detached parsing uses `dc_window_parse`.
+
 ## 0.4.0
 
 - Connect synthetic handler properties to native event targets and release removed listener callbacks. Expose document visibility and namespace resolver identity.

@@ -39,7 +39,7 @@ size_t dc_sheet_count(void* scope);
 void* dc_sheet_at(void* scope, size_t index);
 int dc_set_sheets(void* scope, void** sheets, size_t count);
 // Returned interface pointers own one reference. Release via margen_*_release.
-margen_document* dc_window_document(dc_window*); // margen_document*
+margen_document* dc_window_document(dc_window*);
 void* dc_computed_style(void* element, const char* pseudo); // margen_css_style_declaration*
 void* dc_effect(void* element); // margen_keyframe_effect*
 void* dc_animation(void* document, void* effect); // margen_animation*
