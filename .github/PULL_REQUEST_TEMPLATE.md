@@ -10,4 +10,4 @@
 
 - [ ] Public names match the specification.
 - [ ] Native changes have matching headers and cross-language tests.
-- [ ] `the relevant language guide` matches the new behaviour.
+- [ ] The relevant language guide matches the new behaviour.

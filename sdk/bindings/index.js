@@ -24,6 +24,15 @@ function wrap(type, handle) {
     if (prior) return prior;
     const obj = Object.create(types[type].prototype);
     raw.set(obj, handle);
+    if (type === "Window") {
+        // Both new window.DOMParser() and window.DOMParser() bind to this realm.
+        for (const name of ["DOMParser","DOMPoint","DOMMatrix","CSSStyleSheet","Document"]) {
+            const create = obj[name];
+            const factory = function(...args) { return create.apply(obj, args); };
+            factory.prototype = types[name].prototype;
+            Object.defineProperty(obj, name, {value: factory});
+        }
+    }
     cache.set(key, new WeakRef(obj));
     clean.register(obj, key);
     return obj;
@@ -33,6 +42,8 @@ schema.forEach(([cls, name, kind, result, inputs], op) => {
     const proto = types[cls].prototype;
     const fn = function(...args) {
         if (!raw.has(this)) throw new TypeError('Illegal invocation');
+        if (name === "DOMPoint") args = [args[0] ?? 0, args[1] ?? 0];
+        if (name === "getAttribute" && args.length && !this.hasAttribute(args[0])) return null;
         const params = inputs.map((t,i) => {
             if (i >= args.length) throw new TypeError('Missing argument to ' + name);
             if (types[t]) {

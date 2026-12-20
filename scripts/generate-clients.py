@@ -118,11 +118,14 @@ for cls in classes:
         nullable=name in ('querySelector','getElementById','closest','item','snapshotItem','asElement',
             'firstChild','lastChild','parentNode','parentElement','previousSibling','nextSibling',
             'firstElementChild','lastElementChild','nextElementSibling','previousElementSibling','ownerDocument') and ret in classes
-        if idx and role!='setter':
+        if cls=='Window' and name in ('DOMPoint','DOMParser','DOMMatrix','CSSStyleSheet','Document'):
+            params='x?:number,y?:number' if name=='DOMPoint' else ''
+            ts.append(f'readonly {name}: {{new({params}):{name}; ({params}):{name}}};')
+        elif idx and role!='setter':
             field = name if role else name+'('+','.join(f'a{i}:{tt.get(t,t)}' for i,t in enumerate(args))+')'
             if role and (cls,name,'setter') not in ops: field='readonly '+field
             result='Node | Element' if ret=='Node' else tt.get(ret,ret)
-            ts.append(field+':'+result+(' | null' if nullable else '')+';')
+            ts.append(field+':'+result+(' | null' if nullable or name=='getAttribute' else '')+';')
         meth = ('set'+upper(name) if role=='setter' else name)
         if name=='Document' and cls=='Window': meth='newDocument'
         rn=snake(meth) if idx else 'with_viewport'
