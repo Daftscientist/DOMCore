@@ -10,13 +10,13 @@
  * are met:
  *
  * 1.  Redistributions of source code must retain the above copyright
- *     notice, this list of conditions and the following disclaimer. 
+ *     notice, this list of conditions and the following disclaimer.
  * 2.  Redistributions in binary form must reproduce the above copyright
  *     notice, this list of conditions and the following disclaimer in the
- *     documentation and/or other materials provided with the distribution. 
+ *     documentation and/or other materials provided with the distribution.
  * 3.  Neither the name of Apple Inc. ("Apple") nor the names of
  *     its contributors may be used to endorse or promote products derived
- *     from this software without specific prior written permission. 
+ *     from this software without specific prior written permission.
  *
  * THIS SOFTWARE IS PROVIDED BY APPLE AND ITS CONTRIBUTORS "AS IS" AND ANY
  * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
@@ -209,32 +209,6 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
 #if !OS(DARWIN)
     globalSemaphoreForSuspendResume.construct(0);
 
-    // Signal handlers are process global configuration.
-    // Intentionally block sigThreadSuspendResume in the handler.
-    // sigThreadSuspendResume will be allowed in the handler by sigsuspend.
-    auto attemptToSetSignal = [](int signal) -> bool {
-        struct sigaction action;
-        sigemptyset(&action.sa_mask);
-        sigaddset(&action.sa_mask, signal);
-
-        action.sa_sigaction = &signalHandlerSuspendResume;
-        action.sa_flags = SA_RESTART | SA_SIGINFO;
-
-        // Theoretically, this can have race conditions but currently, there is no way to deal with it,
-        // plus, we do not expect that this initialization is executed concurrently with the other
-        // initialization which also installs specific signals. If this is the problem, applications should
-        // change how to initialize things.
-        struct sigaction oldAction;
-        if (sigaction(signal, nullptr, &oldAction))
-            return false;
-        // It has signal already.
-        if (oldAction.sa_handler != SIG_DFL || std::bit_cast<void*>(oldAction.sa_sigaction) != std::bit_cast<void*>(SIG_DFL))
-            WTFLogAlways("Overriding existing handler for signal %d. Set JSC_SIGNAL_FOR_GC if you want WebKit to use a different signal", signal);
-        return !sigaction(signal, &action, 0);
-    };
-
-    bool signalIsInstalled = attemptToSetSignal(g_wtfConfig.sigThreadSuspendResume);
-    RELEASE_ASSERT(signalIsInstalled);
 #endif
 }
 
@@ -581,6 +555,37 @@ auto Thread::suspend(const ThreadSuspendLocker&) -> Expected<void, PlatformSuspe
         return makeUnexpected(result);
     return { };
 #else
+    // DOMCore: Node and Go own their signal handlers. Document work never
+    // suspends threads. Defer process-wide registration until it is needed,
+    // under the existing ThreadSuspendLocker.
+    static const bool installed = [] {
+        // Signal handlers are process global configuration.
+        // Intentionally block sigThreadSuspendResume in the handler.
+        // sigThreadSuspendResume will be allowed in the handler by sigsuspend.
+        auto attemptToSetSignal = [](int signal) -> bool {
+            struct sigaction action;
+            sigemptyset(&action.sa_mask);
+            sigaddset(&action.sa_mask, signal);
+
+            action.sa_sigaction = &signalHandlerSuspendResume;
+            action.sa_flags = SA_RESTART | SA_SIGINFO;
+
+            // Theoretically, this can have race conditions but currently, there is no way to deal with it,
+            // plus, we do not expect that this initialization is executed concurrently with the other
+            // initialization which also installs specific signals. If this is the problem, applications should
+            // change how to initialize things.
+            struct sigaction oldAction;
+            if (sigaction(signal, nullptr, &oldAction))
+                return false;
+            // It has signal already.
+            if (oldAction.sa_handler != SIG_DFL || std::bit_cast<void*>(oldAction.sa_sigaction) != std::bit_cast<void*>(SIG_DFL))
+                WTFLogAlways("Overriding existing handler for signal %d. Set JSC_SIGNAL_FOR_GC if you want WebKit to use a different signal", signal);
+            return !sigaction(signal, &action, 0);
+        };
+
+        return attemptToSetSignal(g_wtfConfig.sigThreadSuspendResume);
+    }();
+    RELEASE_ASSERT(installed);
     if (!m_suspendCount) {
         targetThread.store(this);
 
@@ -768,7 +773,7 @@ ThreadCondition::~ThreadCondition()
 {
     pthread_cond_destroy(&m_condition);
 }
-    
+
 void ThreadCondition::wait(Mutex& mutex)
 {
     int result = pthread_cond_wait(&m_condition, &mutex.impl());

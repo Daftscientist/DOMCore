@@ -35,7 +35,7 @@ static napi_value invoke(napi_env env, napi_callback_info info) {
         } else if (type == napi_number) napi_get_value_double(env, value, &values[i].number);
         else values[i].object = box(env, value);
     }
-    auto result = dc_call(op, box(env, args[1]), values);
+    auto result = dc_call(op, op ? box(env, args[1]) : nullptr, values);
     if (result.failed) {
         napi_throw_error(env, nullptr, result.text);
         dc_free_text(result.text);
