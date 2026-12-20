@@ -1,14 +1,16 @@
-# DOMCore 0.3.0 support
+# DOMCore 0.4.0 support
 
-Use `Document(html)` for a live layout tree. Read styles with `doc.defaultView.getComputedStyle(element)`. Reads reflect edits immediately. Only code using observers needs to [schedule callback delivery](SDK.md#deliver-notifications). Keep all documents on the [process main thread](OWNERSHIP.md). See [native SDK tests](NATIVE.md) for C and C++ coverage.
+Use `Document(html)` for a live layout tree. Read styles with `doc.defaultView.getComputedStyle(element)`. Reads reflect edits immediately. Python [delivers observer callbacks automatically](SDK.md#deliver-notifications). Keep all documents on the [process main thread](OWNERSHIP.md). See [native SDK tests](NATIVE.md) for C and C++ coverage.
 
 **The support commitment covers the scenarios below.** The [test directory](../sdk/tests/) contains the exact inputs and assertions. Other exposed operations are experimental. A working member name alone doesn't establish browser compatibility.
 
 | Area | Tested behavior | Evidence |
 | --- | --- | --- |
+| Document surface | UTF-8 metadata, title, URL, collections, hit testing, attributes, events and XML factories | [Document tests](../sdk/tests/test_document_surface.py) |
+| Host turns | Synchronous and asyncio callbacks, nested batches, live viewport resize, document and shadow root adopted sheets, initial scroll offsets | [Turn tests](../sdk/tests/test_turns.py) |
 | Documents | HTML parsing, viewport validation, print styles, width and dark mode media queries, detached HTML and XML parsing | [Documents](../sdk/tests/test_document.py), [environment](../sdk/tests/test_environment.py) |
 | DOM | Selectors, invalid selectors, static lists, live class collections, node creation, cloning, fragment insertion, hierarchy errors, sibling traversal, text replacement, serialization | [Documents](../sdk/tests/test_document.py), [bindings](../sdk/tests/test_web_api.py), [tree edits](../sdk/tests/test_contract.py) |
-| Cross-document copies | Shallow and deep importNode, independent edits, ownerDocument on descendants. Direct cross-document append is rejected | [Import](../sdk/tests/test_context.py) |
+| Cross-document transfers | Shallow and deep importNode, adoptNode with cached descendants, attributes and a listener, detached parseHTMLUnsafe on ordinary markup. Direct cross-document append is rejected | [Import](../sdk/tests/test_context.py) |
 | Traversal | TreeWalker and NodeIterator with Python accept/skip filters and exception propagation | [Filters](../sdk/tests/test_context.py) |
 | HTML | String and boolean attribute reflection, classList, dataset, input state, select value and form reset | [Explicit cases](../sdk/tests/test_contract.py), [IDL cases](../sdk/tests/test_reflected_idl.py), [bindings](../sdk/tests/test_web_api.py), [dataset](../sdk/tests/test_environment.py) |
 | Tree boundaries | Open shadow root and selector isolation, SVG namespaced attributes | [Shadow and namespace](../sdk/tests/test_contract.py) |
@@ -22,14 +24,14 @@ Use `Document(html)` for a live layout tree. Read styles with `doc.defaultView.g
 
 ## Reading the numbers
 
-The [binding inventory](binding-tests.csv) lists 1,843 distinct generated interface/member/accessor combinations. Of these, 497 returned successfully in the 242 passing wheel tests on Ubuntu 24.04 x86-64 with Python 3.12. Overloads share a row. A blank test cell means no successful call through the generated Python dispatcher was recorded. Host methods, custom adapters, constants and error-only checks can bypass that measurement. A recorded call can be incidental. These numbers measure exercise of the bindings, not standards conformance.
+The [binding inventory](binding-tests.csv) lists 1,843 distinct generated interface/member/accessor combinations. Of these, 561 returned successfully in the 252 passing wheel tests on Ubuntu 24.04 x86-64 with Python 3.12. Overloads share a row. A blank test cell means no successful call through the generated Python dispatcher was recorded. Host methods, custom adapters, constants and error-only checks can bypass that measurement. A recorded call can be incidental. These numbers measure exercise of the bindings, not standards conformance.
 
 To find a specific property, search the inventory for its declaring interface and check getter and setter separately. Follow the test names to the assertions. For example, search for HTMLInputElement and placeholder. The [WebRef comparison](audit/README.md) is a historical name inventory for 0.2.0. Its observer, filter and import limitations have changed.
 
 ## Boundaries
 
-- Use one observer per document. Top-level observers bind on first observation. Window constructors bind to their window. Cross-document adoptNode and arbitrary mixing of handles remain unsupported.
-- XPath evaluation, adoptedStyleSheets, getBoxQuads, devicePixelContentBoxSize, animation promises and file drag data remain gaps. Use addEventListener for tested synthetic events.
+- Use one observer per document. Top-level observers bind on first observation. Window constructors bind to their window. Use explicit importNode or adoptNode. Previously acquired live collections, ranges and observers across adoption remain unverified.
+- XPath evaluation, getBoxQuads, devicePixelContentBoxSize, animation promises and file drag data remain gaps. Use addEventListener for tested synthetic events.
 - WebCore disables anchor attributionSourceNonce, input alpha and switch, and template shadowRootCustomElementRegistry and shadowRootReferenceTarget in this build.
 - DOMParser creates a detached document without a viewport. DOMCore has no page JavaScript, autonomous frame loop, navigation, browser UI, physical input or painting API. Physical interaction belongs to future rendering work.
 - The wheel tests target Python. They do not certify other language bindings, every C ABI function, or full Web Platform Tests compliance. Use trusted input.

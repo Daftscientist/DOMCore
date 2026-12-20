@@ -44,9 +44,7 @@ The [interface index](INTERFACES.md) lists generated members. Constructors that 
 
 ## Deliver notifications
 
-**Skip this step unless you use observers.** Changes take effect immediately. You can edit a style and read the new size on the next line.
-
-A browser schedules observer callbacks during its event loop. DOMCore lets you batch edits and choose when callbacks run. Calling `doc.checkpoint()` runs pending mutation callbacks, updates layout on a live page and checks for resize notifications before returning. It does not start a timer or background thread.
+Python delivers mutation and resize callbacks automatically. In a normal script, callbacks run before the editing call returns. Inside a running asyncio loop, edits coalesce until the loop runs the scheduled callback. This differs from browser microtask ordering. No background thread or manual checkpoint is required.
 
 ```python
 changes = []
@@ -54,14 +52,28 @@ observer = doc.defaultView.MutationObserver(
     lambda records, source: changes.extend(records)
 )
 observer.observe(item, {"attributes": True})
-item.id = "author"
-assert item.id == "author" and changes == []
-doc.checkpoint()
-print(changes[0].attributeName)
+with doc.batch():
+    item.id = "author"
+    item.title = "Ada"
+    assert item.id == "author"
+# In asyncio, yield to the loop with await asyncio.sleep(0) here.
+print([record.attributeName for record in changes])
 observer.disconnect()
 ```
 
-Mutation observers also provide `takeRecords()` for manual consumption. Calling `takeRecords()` consumes queued mutation records without calling the callback.
+Use `takeRecords()` inside a batch to consume pending mutations directly. The older `checkpoint()` remains available for an explicit flush. Existing synchronous users who relied on delayed callbacks should group edits with `batch()`.
+
+## Resize and reuse styles
+
+```python
+sheet = doc.defaultView.CSSStyleSheet()
+sheet.replaceSync("article { width: 50vw }")
+doc.adoptedStyleSheets = [sheet]
+doc.setViewport(640, 480)
+print(item.offsetWidth)  # 320
+```
+
+A constructed sheet can also be shared with shadow roots in its document. Assigning a sheet from another document raises NotAllowedError.
 
 ## Threads
 
@@ -78,7 +90,7 @@ print(doc.defaultView.getComputedStyle(item).opacity)
 
 ## Limits
 
-Web IDL generation covers a subset of the platform. Browser conformance is unverified. Cross-document handle arguments except importNode, JavaScript promises, physical input, OS drag sessions, autonomous frame updates, asynchronous resource loading and all browser window services are outside this implementation. Conversion of some overloaded methods, callback types, union values, timeline offsets and animation options remains incomplete. System fonts can change geometry between machines.
+Web IDL generation covers a subset of the platform. Browser conformance is unverified. Cross-document handle arguments except importNode and adoptNode, JavaScript promises, physical input, OS drag sessions, autonomous frame updates, asynchronous resource loading and all browser window services are outside this implementation. Conversion of some overloaded methods, callback types, union values, timeline offsets and animation options remains incomplete. System fonts can change geometry between machines.
 
 The core profile disables the interaction layer, GPU backend and image encoders. The SDK excludes the page painting and snapshot entry points. WebCore still links graphics code including Skia and uses its internal page lifecycle for style and layout.
 

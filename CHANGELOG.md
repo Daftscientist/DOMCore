@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Python now delivers observers automatically. Synchronous callbacks can run before an edit returns. Use `with doc.batch():` for grouped edits and manual takeRecords. Running asyncio loops coalesce callbacks with call_soon.
+- Add [native host turns](docs/HOST.md), live viewport resizing, adopted stylesheets for documents and shadow roots, and window scroll offsets.
+- Support explicit cross-document adoption and detached parseHTMLUnsafe on ordinary HTML. Report UTF-8 for host input.
+- Cache Python read signatures, package the binding manifest and add [benchmarks](benchmarks/README.md).
+
 ## 0.3.0
 
 - Copy nodes between documents with importNode and filter traversal with Python callbacks.

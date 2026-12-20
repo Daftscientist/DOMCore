@@ -2,7 +2,7 @@
 <h1 align="center">DOMCore</h1>
 <p align="center"><strong>Query HTML, change CSS, and measure the result from Python, C or C++.</strong></p>
 <p align="center">
-  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.3.0-4ed8b2" alt="Download 0.3.0"></a>
+  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.4.0-4ed8b2" alt="Download 0.4.0"></a>
   <img src="https://img.shields.io/badge/Python-3.12-8baeff" alt="Python 3.12">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-LGPL--2.1+-8baeff" alt="License"></a>
 </p>
@@ -13,6 +13,8 @@
 DOMCore brings WebCore’s HTML parser, CSS cascade and layout engine into your process. Give a document a viewport, edit its elements, then read their positions in CSS pixels. Your program controls the document. There’s no browser process or JavaScript engine.
 
 Use it to measure a responsive layout, inspect stylesheet rules, or edit a document before handing it to another tool. [Explore the interfaces](docs/INTERFACES.md) or read about [ownership and threading](docs/OWNERSHIP.md).
+
+[Measured performance](benchmarks/README.md) · [Tested behaviors](docs/SUPPORT.md) · [Host integration](docs/HOST.md)
 
 ## Language support
 
@@ -48,13 +50,13 @@ print(doc.defaultView.getComputedStyle(card).color)
 print(card.outerHTML)
 ```
 
-The same element stays live across edits. Use `DOMParser` when you only need a detached HTML document for queries and serialization.
+The same element stays live across edits. Resize the document with `doc.setViewport(640, 480)`. Python delivers observer callbacks automatically, using asyncio when available. Use `DOMParser` when you only need a detached HTML document for queries and serialization.
 
 ## Build and install
 
 For C or C++, follow the [native SDK instructions](docs/NATIVE.md). No Python installation is required to use the shared library.
 
-Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.3.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
+Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.4.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
 
 ```sh
 sudo apt-get install python3-venv libicu74 libxml2 libepoxy0 liblcms2-2 libwebpdemux2 libharfbuzz-icu0 libjpeg-turbo8 libcairo2 libfontconfig1 libtasn1-6 libatomic1 fonts-dejavu-core
@@ -93,7 +95,7 @@ Running `pip install .` builds the WebCore package. The [earlier prototype](lega
 | Element geometry and viewport sizing | Screenshots and drawing commands |
 | Selection, observers and animation timing | Autonomous browser event loops |
 
-See [tested behaviors and known gaps](docs/SUPPORT.md) for the 0.3.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
+See [tested behaviors and known gaps](docs/SUPPORT.md) for the 0.4.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
 
 ## Contributing
 
