@@ -1,0 +1,20 @@
+layout 392.0
+cssFloat 'left'
+computed '392px'
+importNode DOMException WrongDocumentError
+adoptNode DOMException WrongDocumentError
+adoptedStyleSheets AttributeError 'HTMLDocument' object has no attribute 'adoptedStyleSheets'
+xpath AttributeError 'HTMLDocument' object has no attribute 'evaluate'
+onattribute AttributeError 'HTMLElement' object has no attribute 'onclick'
+treewalker TypeError Expected NodeFilter
+boxQuads AttributeError 'HTMLElement' object has no attribute 'getBoxQuads'
+window.scrollX AttributeError scrollX
+detached None
+records before checkpoint 0
+records after checkpoint 1
+drag AttributeError 'DataTransfer' object has no attribute 'files'
+animation ready AttributeError 'Animation' object has no attribute 'ready'
+getSelection 0
+multi-document observer RuntimeError Create a Document first or use a constructor on its defaultView
+DOMException WrongDocumentError
+records 1

@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@webref/idl": "3.88.3",
+    "webidl2": "24.5.0"
+  }
+}

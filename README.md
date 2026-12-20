@@ -80,7 +80,7 @@ Running `pip install .` builds the WebCore package. The [earlier prototype](lega
 | Element geometry and viewport sizing | Screenshots and drawing commands |
 | Selection, observers and animation timing | Autonomous browser event loops |
 
-The binding covers a subset of the Web APIs. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
+See [what works and what is missing](docs/audit/README.md) for the 0.2.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
 
 ## Contributing
 
