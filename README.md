@@ -2,7 +2,7 @@
 <h1 align="center">DOMCore</h1>
 <p align="center"><strong>Find out what fits before you ship the HTML.</strong></p>
 <p align="center">
-  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.6.0-4ed8b2" alt="Download 0.6.0"></a>
+  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.7.0-4ed8b2" alt="Download 0.7.0"></a>
   <img src="https://img.shields.io/badge/Python-3.12-8baeff" alt="Python 3.12">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-LGPL--2.1+-8baeff" alt="License"></a>
 </p>
@@ -37,8 +37,8 @@ All three languages have Web API bindings generated from the same interface defi
 | C11 | [C functions](docs/NATIVE.md#use-the-c11-sdk) | [C/C++ SDK][native] | [Card](examples/c/card.c) |
 | C++17 | [C++ classes](docs/NATIVE.md#use-the-c17-sdk) | [C/C++ SDK][native] | [Card](examples/cpp/card.cpp) |
 
-[wheel]: https://github.com/Daftscientist/DOMCore/releases/download/v0.6.0/domcore-0.6.0-py3-none-linux_x86_64.whl
-[native]: https://github.com/Daftscientist/DOMCore/releases/download/v0.6.0/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz
+[wheel]: https://github.com/Daftscientist/DOMCore/releases/download/v0.7.0/domcore-0.7.0-py3-none-linux_x86_64.whl
+[native]: https://github.com/Daftscientist/DOMCore/releases/download/v0.7.0/domcore-0.7.0-ubuntu24.04-x86_64.tar.gz
 
 [Language differences](docs/NATIVE.md#coverage-and-tradeoffs) · [Tested behavior](docs/SUPPORT.md)
 
@@ -95,7 +95,7 @@ The same element stays live across edits. Resize the document with `window.resiz
 
 For C or C++, follow the [native SDK instructions](docs/NATIVE.md). No Python installation is required to use the shared library.
 
-Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.6.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
+Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.7.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
 
 ```sh
 sudo apt-get install python3-venv libicu74 libxml2 libepoxy0 liblcms2-2 libwebpdemux2 libharfbuzz-icu0 libjpeg-turbo8 libcairo2 libfontconfig1 libtasn1-6 libatomic1 fonts-dejavu-core
@@ -134,7 +134,7 @@ Running `pip install .` builds the WebCore package. The [earlier prototype](lega
 | Element geometry and viewport sizing | Screenshots and drawing commands |
 | Selection, observers and animation timing | Autonomous browser event loops |
 
-See [tested behaviors and known gaps](docs/SUPPORT.md) for the 0.6.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
+See [tested behaviors and known gaps](docs/SUPPORT.md) for the 0.7.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
 
 ## Contributing
 

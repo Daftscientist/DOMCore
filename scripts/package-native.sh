@@ -9,10 +9,10 @@ trap 'rm -rf "$stage"' EXIT
 sdk="$stage/$name"
 mkdir -p "$sdk/include/margen" "$sdk/lib" dist
 cp native/domcore.h "$sdk/include/"
-python3 scripts/generate-native.py "$sdk/include/domcore"
 cp sdk/domcore/handlers.json sdk/domcore/webapi.json "$sdk/"
 cp native/margen/include/margen/abi.h native/margen/generated/margen/*.h "$sdk/include/margen/"
 cp build/profile-core/sdk/libdomcore.so "$sdk/lib/"
+scripts/build-clients.sh "$sdk"
 cp LICENSE.md NOTICE.md THIRD_PARTY_NOTICES.md COPYING.LGPL-2.1 docs/OWNERSHIP.md "$sdk/"
 mkdir -p "$sdk/licenses"
 find webkit/Source -type f \( -name "LICENSE*" -o -name "COPYING*" \) -exec cp --parents -t "$sdk/licenses" {} +

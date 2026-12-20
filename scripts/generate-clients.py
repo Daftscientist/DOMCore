@@ -76,3 +76,85 @@ for (cls,name,role),(idx,ret,args,call) in ops.items():
 (out/'calls.inc').write_text('\n'.join(calls))
 (out/'clients.json').write_text(json.dumps(schema,indent=None).replace('], ["','],\n["'))
 print(len(ops),'shared operations')
+
+js,go,rs= (out/k for k in ('node','go','rust'))
+for d in (js,go,rs/'src'):d.mkdir(parents=True,exist_ok=True)
+shutil.copy(src/'index.js',js)
+shutil.copy(out/'clients.json',js)
+shutil.copy(src/'bridge.h',go)
+version=re.search(r'^version = "(.*?)"',(root/'pyproject.toml').read_text(),re.M)[1]
+(js/'package.json').write_text(json.dumps(dict(name='domcore',version=version,main='index.js',types='index.d.ts',os=['linux'],cpu=['x64'],private=True)))
+(go/'go.mod').write_text('module github.com/Daftscientist/DOMCore/go\n\ngo 1.22\n')
+(rs/'Cargo.toml').write_text(f'[package]\nname="domcore"\nversion="{version}"\nedition="2021"\npublish=false\n')
+(rs/'build.rs').write_text('fn main(){println!("cargo:rustc-link-search=native={}",env!("CARGO_MANIFEST_DIR"));println!("cargo:rustc-link-lib=clients");}\n')
+css = {re.sub('-([a-z])', lambda m:m[1].upper(),k):k for k in data['css']['properties']
+       if re.fullmatch('[a-z][a-z0-9-]*',k) and k!='float'}
+(js/'css.json').write_text(json.dumps(css))
+rust = [(src/'lib.rs').read_text()]
+golang = [(src/'dom.go').read_text()]
+ts = []
+def snake(s):
+    s=re.sub('([A-Z]+)([A-Z][a-z])',r'\1_\2',s)
+    v=re.sub('([a-z0-9])([A-Z])',r'\1_\2',s).lower()
+    return v+'_' if v in ('type','match','as','loop','move','ref','box','self') else v
+def upper(s):return s[0].upper()+s[1:]
+rt={'string':'String','bool':'bool','int':'i32','uint':'u32','number':'f64','void':'()'}
+gt={'string':'string','bool':'bool','int':'int32','uint':'uint32','number':'float64'}
+tt={'string':'string','bool':'boolean','int':'number','uint':'number','number':'number','void':'void'}
+for cls in classes:
+    rust.append(f'#[derive(Clone,Debug,PartialEq)] pub struct {cls}(Arc<Handle>);\nimpl {cls} {{')
+    golang.append(f'type {cls} struct {{h *handle}}\nfunc(o *{cls}) Equal(v *{cls})bool{{return o!=nil && v!=nil && o.h.identity()==v.h.identity()}}')
+    ts.append(f'export {"class" if cls=="Window" else "interface"} {cls} {{')
+    if cls=='Window':
+        ts.append('constructor(html?:string,options?:{width?:number;height?:number;devicePixelRatio?:number});')
+        rust.append('pub fn new(html:&str)->Result<Self,String>{Self::with_viewport(html,1280,720,1.)}')
+        golang.append('func NewWindow(html string)(*Window,error){return NewWindowWithViewport(html,1280,720,1)}')
+    if cls=='CSSStyleDeclaration':
+        ts.extend(f'{key}:string;' for key in css if (cls,key,'getter') not in ops)
+    if cls in ('NodeList','HTMLCollection','DOMRectList','CSSRuleList','StyleSheetList'):
+        ts.append('[Symbol.iterator](): IterableIterator<'+('Element | Node' if cls=='NodeList' else ops[cls,'item',''][1])+'>;')
+    for idx,(owner,name,role,ret,args) in enumerate(schema):
+        if cls!=owner:continue
+        nullable=name in ('querySelector','getElementById','closest','item','snapshotItem','asElement',
+            'firstChild','lastChild','parentNode','parentElement','previousSibling','nextSibling',
+            'firstElementChild','lastElementChild','nextElementSibling','previousElementSibling','ownerDocument') and ret in classes
+        if idx and role!='setter':
+            field = name if role else name+'('+','.join(f'a{i}:{tt.get(t,t)}' for i,t in enumerate(args))+')'
+            if role and (cls,name,'setter') not in ops: field='readonly '+field
+            result='Node | Element' if ret=='Node' else tt.get(ret,ret)
+            ts.append(field+':'+result+(' | null' if nullable else '')+';')
+        meth = ('set'+upper(name) if role=='setter' else name)
+        rn=snake(meth) if idx else 'with_viewport'
+        gn=upper(meth) if idx else 'NewWindowWithViewport'
+        rp=['&self'] if idx else []
+        gp=[]
+        ra=[];ga=[]
+        for i,t in enumerate(args):
+            a=f'a{i}'
+            rp.append(f'{a}: '+('&str' if t=='string' else rt.get(t,'&'+t)))
+            gp.append(f'{a} '+gt.get(t,'*'+t))
+            ra.append(f'Arg::handle(&{a}.0)' if t in classes else f'Arg::string({a})' if t=='string' else f'Arg::num({a} as u8 as f64)' if t=='bool' else f'Arg::num({a} as f64)')
+            ga.append(a+'.h' if t in classes else a if t in ('bool','string') else 'float64('+a+')')
+        rtype=rt.get(ret,ret)
+        if nullable:rtype='Option<'+rtype+'>'
+        gtype=gt.get(ret,'*'+ret)
+        rbody=f'let v=invoke({idx},'+('self.0.0' if idx else 'ptr::null_mut()')+',&['+','.join(ra)+'])?;'
+        gcall=f'invoke({idx},'+','.join((['o.h'] if idx else ['nil'])+ga)+')'
+        if ret in classes:
+            rexpr=f'{ret}(v.handle()?)'
+            if nullable:rexpr='if v.object.is_null(){None}else{Some('+rexpr+')}'
+            gbody=f'v,e:={gcall};if e!=nil || v.object==nil {{return nil,e}};return &{ret}{{own(v.object)}},nil'
+        elif ret=='void':
+            rexpr='()';rbody=rbody.replace('let v=','')
+            gbody=f'_,e:={gcall};return e'
+        else:
+            rexpr='v.string()' if ret=='string' else 'v.number!=0.' if ret=='bool' else 'v.number as '+rtype
+            gexpr='take(v)' if ret=='string' else 'v.number!=0' if ret=='bool' else gtype+'(v.number)'
+            gbody=f'v,e:={gcall};if e!=nil {{var zero {gtype};return zero,e}}; return {gexpr},nil'
+        rust.append(f'pub fn {rn}({",".join(rp)})->Result<{rtype},String>{{{rbody}Ok({rexpr})}}')
+        golang.append('func '+(f'(o *{cls}) ' if idx else '')+gn+'('+','.join(gp)+')'+('error' if ret=='void' else f'({gtype},error)')+'{'+gbody+'}')
+    ts.append('}')
+    rust.append('}')
+(js/'index.d.ts').write_text('\n'.join(ts))
+(go/'domcore.go').write_text('\n'.join(golang))
+(rs/'src/lib.rs').write_text('\n'.join(rust))

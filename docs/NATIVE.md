@@ -1,12 +1,12 @@
 # Using DOMCore from C and C++
 
-Download the [0.6.0 C and C++ SDK](https://github.com/Daftscientist/DOMCore/releases/download/v0.6.0/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz) for Ubuntu 24.04 x86-64. The archive contains headers and a shared library. Both languages call the same C ABI. Choose the C11 functions in `<domcore/dom.h>` or the C++17 classes in `<domcore/dom.hpp>`. Neither needs Python.
+Download the [0.7.0 C and C++ SDK](https://github.com/Daftscientist/DOMCore/releases/download/v0.7.0/domcore-0.7.0-ubuntu24.04-x86_64.tar.gz) for Ubuntu 24.04 x86-64. The archive contains headers and a shared library. Both languages call the same C ABI. Choose the C11 functions in `<domcore/dom.h>` or the C++17 classes in `<domcore/dom.hpp>`. Neither needs Python.
 
 From the repository root, with the downloaded archive in this directory and the [runtime libraries](../README.md#build-and-install) installed, run
 
 ```sh
-tar -xzf domcore-0.6.0-ubuntu24.04-x86_64.tar.gz
-sdk="$PWD/domcore-0.6.0-ubuntu24.04-x86_64"
+tar -xzf domcore-0.7.0-ubuntu24.04-x86_64.tar.gz
+sdk="$PWD/domcore-0.7.0-ubuntu24.04-x86_64"
 cc -std=c11 examples/c/card.c -I"$sdk/include" -L"$sdk/lib" -Wl,-rpath,"$sdk/lib" -ldomcore -o card-c
 c++ -std=c++17 examples/cpp/card.cpp -I"$sdk/include" -L"$sdk/lib" -Wl,-rpath,"$sdk/lib" -ldomcore -o card-cpp
 ./card-c
@@ -76,7 +76,7 @@ On Ubuntu 24.04 x86-64 install the [build dependencies](../scripts/ubuntu-packag
 ```sh
 scripts/build.sh
 scripts/package-native.sh
-scripts/test-native.sh dist/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz
+scripts/test-native.sh dist/domcore-0.7.0-ubuntu24.04-x86_64.tar.gz
 ```
 
 Keep headers and library from the same build. The ABI is experimental.

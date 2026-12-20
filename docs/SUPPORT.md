@@ -1,4 +1,4 @@
-# DOMCore 0.6.0 support
+# DOMCore 0.7.0 support
 
 Use `window = Window(html)` and `doc = window.document` for a live layout tree. Read styles with `window.getComputedStyle(element)`. Reads reflect edits immediately. Python [delivers observer callbacks automatically](SDK.md#deliver-notifications). See [threading and ownership](OWNERSHIP.md) before sharing objects. See [native SDK tests](NATIVE.md) for C and C++ coverage.
 
@@ -47,7 +47,7 @@ To find a specific property, search the inventory for its declaring interface an
 With the matching wheel installed and pytest available, run the shared suite from the repository root.
 
 ```sh
-python scripts/test-bindings.py dist/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz --check
+python scripts/test-bindings.py dist/domcore-0.7.0-ubuntu24.04-x86_64.tar.gz --check
 ```
 
 Install the wheel and pytest in a clean environment. From the checkout run the following commands.

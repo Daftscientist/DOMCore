@@ -9,7 +9,7 @@ Each column uses the same inputs and expected output. Run these from the reposit
 | Find articles outside a mobile viewport | [overflow.py](python/overflow.py) | [overflow.c](c/overflow.c) | [overflow.cpp](cpp/overflow.cpp) |
 
 ```sh
-sdk="$PWD/domcore-0.6.0-ubuntu24.04-x86_64"
+sdk="$PWD/domcore-0.7.0-ubuntu24.04-x86_64"
 for task in card extract overflow; do
     cc -std=c11 "examples/c/$task.c" -I"$sdk/include" -L"$sdk/lib" -Wl,-rpath,"$sdk/lib" -ldomcore -o "$task-c"
     c++ -std=c++17 "examples/cpp/$task.cpp" -I"$sdk/include" -L"$sdk/lib" -Wl,-rpath,"$sdk/lib" -ldomcore -o "$task-cpp"
