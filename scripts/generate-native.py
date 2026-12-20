@@ -3,11 +3,15 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 from collections import defaultdict
 
 root = Path(__file__).resolve().parents[1]
 dest = Path(sys.argv[1])
 dest.mkdir(parents=True, exist_ok=True)
+properties = '--properties' in sys.argv
+if not properties:
+    subprocess.run([sys.executable, __file__, str(dest), '--properties'], check=True)
 handles, members, constants, _, defaults, statics = json.loads((root/'sdk/domcore/webapi.json').read_text())
 headers = sorted((root/'native/margen/generated/margen').glob('*.h'))
 text = re.sub(r'/\*.*?\*/', '', '\n'.join(p.read_text() for p in headers), flags=re.S)
@@ -48,6 +52,12 @@ def method_name(owner, name, role):
         return 'set' + name[0].upper() + name[1:]
     return name + '_' if name in ('delete', 'switch') else name
 
+
+setters = {(owner, name) for owner, name, role, *_ in members if role == 'setter'}
+
+def attribute(owner, name, t, writable=False):
+    put = f', put=write_{name}' if writable else ''
+    methods[owner].append(f'__declspec(property(get=read_{name}{put})) {t} {name};')
 
 used = set()
 cpp_used = set()
@@ -98,6 +108,11 @@ for owner, name, role, symbol, status, out, optional, variadic, implicit in memb
     cls = 'Window' if static else owner
     if static:
         method = owner if name == 'constructor' else owner + '_' + method
+    if properties and role:
+        field = 'switch_' if name == 'switch' else name
+        method = ('read_' if role == 'getter' else 'write_') + field
+        if role == 'getter':
+            attribute(owner, field, typ(result, True), (owner, name) in setters)
     prefix = []
     values = []
     if implicit:
@@ -160,6 +175,26 @@ for owner, name, role, symbol, status, out, optional, variadic, implicit in memb
         body.append('return ' + ('value' if result == ret else ret+'(value, page_)') + ';')
     definitions.append(f'inline {ret} {cls}::{method}({", ".join(plain)}) const {{\n    ' + '\n    '.join(body) + '\n}')
 
+if properties:
+    attribute('Element', 'style', 'CSSStyleProperties')
+    for scope in ('Document', 'ShadowRoot'):
+        attribute(scope, 'adoptedStyleSheets', 'std::vector<CSSStyleSheet>', True)
+    # WebCore supplies CSS names dynamically in Python. C++ needs declarations.
+    css = json.loads((root/'webkit/Source/WebCore/css/CSSProperties.json').read_text())
+    for key, rule in css['properties'].items():
+        if not re.fullmatch('[a-z][a-z0-9-]*', key) or key in ('float', 'continue'):
+            continue
+        if rule.get('status') in ('unimplemented', 'removed', 'internal'):
+            continue
+        field = re.sub('-([a-z])', lambda m: m[1].upper(), key)
+        if any(m[0] == 'CSSStyleDeclaration' and m[1] == field for m in members):
+            continue
+        attribute('CSSStyleDeclaration', field, 'std::string', True)
+        methods['CSSStyleDeclaration'].extend([
+            f'std::string read_{field}() const {{ return getPropertyValue("{key}"); }}',
+            f'void write_{field}(std::string_view v) const {{ setProperty("{key}", v); }}'
+        ])
+
 done = set()
 def emit(k):
     if k in done:
@@ -211,6 +246,18 @@ cpp.append((root/'sdk/native/window.inc').read_text())
 cpp.extend('    '+m for m in methods['Window'])
 cpp += ['};', *definitions, '} // namespace domcore']
 c.append((root/'sdk/native/window-c.inc').read_text())
+if properties:
+    source = '\n'.join(cpp)
+    source = source.replace('namespace domcore {', 'namespace domcore { inline namespace web {')
+    source = re.sub(r'namespace web \{ class (\w+); \}', r'namespace web { class \1; } }', source)
+    source = source.replace('style() const', 'read_style() const')
+    source = source.replace('setAdoptedStyleSheets(', 'write_adoptedStyleSheets(')
+    source = source.replace(' adoptedStyleSheets() const', ' read_adoptedStyleSheets() const')
+    source = source.replace('::adoptedStyleSheets() const', '::read_adoptedStyleSheets() const')
+    source = source.replace('(*this, length())', '(*this, read_length())')
+    source = source.replace('size_t snapshotLength() const', '__declspec(property(get=read_snapshotLength)) size_t snapshotLength;\n    size_t read_snapshotLength() const')
+    (dest/'web.hpp').write_text(source + '\n}\n')
+    sys.exit()
 for filename, lines in [('dom.h', c), ('dom.hpp', cpp)]:
     (dest/filename).write_text('\n'.join(lines)+'\n')
 print(f'Generated {len(used)} operations for C and C++')

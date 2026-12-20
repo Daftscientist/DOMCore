@@ -16,7 +16,7 @@ for op in open document parse resize_to close; do
 done
 flags=(-Wall -Wextra -Werror -Iinclude -Llib -Wl,-rpath,"$PWD/lib")
 "${CC:-cc}" -std=c11 "${flags[@]}" "$examples/c/card.c" -ldomcore -o card-c
-"${CXX:-c++}" -std=c++17 "${flags[@]}" "$examples/cpp/card.cpp" -ldomcore -o card-cpp
+"${DOMCORE_CLANGXX:-clang++-19}" -std=c++17 -fdeclspec "${flags[@]}" "$examples/cpp/card.cpp" -ldomcore -o card-cpp
 "${CC:-cc}" -std=c11 "${flags[@]}" "$examples/c/turn.c" -ldomcore -o turn-c
 ./turn-c
 ./card-c

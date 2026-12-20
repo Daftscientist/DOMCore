@@ -9,8 +9,8 @@ int main()
         for (auto node : articles) {
             auto article = node.asElement();
             auto box = article.getBoundingClientRect();
-            if (box.left() < 0 || box.right() > width)
-                std::cout << width << "px: #" << article.id() << " overflows\n";
+            if (box.left < 0 || box.right > width)
+                std::cout << width << "px: #" << article.id << " overflows\n";
         }
     }
 }

@@ -1,4 +1,4 @@
-#include <domcore/dom.hpp>
+#include <domcore/web.hpp>
 #include <iostream>
 
 int main()
@@ -8,7 +8,7 @@ int main()
         <article>Hello</article>)");
     auto card = window.document.querySelector("article");
     if (!card) return 1;
-    auto before = card.getBoundingClientRect().width();
-    card.style().setProperty("width", "320px");
-    std::cout << before << "px -> " << card.getBoundingClientRect().width() << "px\n";
+    auto before = card.getBoundingClientRect().width;
+    card.style.width = "320px";
+    std::cout << before << "px -> " << card.getBoundingClientRect().width << "px\n";
 }

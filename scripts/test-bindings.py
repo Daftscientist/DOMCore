@@ -64,14 +64,14 @@ with tempfile.TemporaryDirectory() as tmp:
     fixture = (sdk / "examples/fixtures/catalog.html").read_bytes()
     for task, answer in expected.items():
         for lang, ext, compiler, std in [("python", "py", None, None), ("c", "c", os.getenv("CC", "cc"), "c11"),
-                                        ("cpp", "cpp", os.getenv("CXX", "c++"), "c++17")]:
+                                        ("cpp", "cpp", os.getenv("DOMCORE_CLANGXX", "clang++-19"), "c++17")]:
             example = sdk / "examples" / lang / f"{task}.{ext}"
             if task == "share":
                 example = root / "sdk/tests/clients" / f"share.{ext}"
             run = [sys.executable, str(example)]
             if compiler:
                 exe = Path(tmp) / f"{task}-{lang}"
-                subprocess.run([compiler, "-std=" + std, "-pthread", "-I" + str(sdk / "include"), str(example),
+                subprocess.run([compiler, "-std=" + std, "-pthread", *(["-fdeclspec"] if lang == "cpp" else []), "-I" + str(sdk / "include"), str(example),
                                 "-L" + str(sdk / "lib"), "-Wl,-rpath," + str(sdk / "lib"),
                                 "-ldomcore", "-o", str(exe)], check=True)
                 run = [str(exe)]

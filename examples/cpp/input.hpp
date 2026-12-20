@@ -1,5 +1,5 @@
 #pragma once
-#include <domcore/dom.hpp>
+#include <domcore/web.hpp>
 #include <iostream>
 #include <iterator>
 
