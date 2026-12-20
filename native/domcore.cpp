@@ -314,3 +314,12 @@ void dc_sample_animation(dc_window* window, void* handle)
     }
     animation.tick();
 }
+
+#include <WebCore/Event.h>
+void dc_composed_path(void* event, void (*emit)(void*))
+{
+    if (!event || !emit)
+        return;
+    for (auto& target : static_cast<Event*>(event)->composedPath())
+        emit(target.ptr());
+}

@@ -566,3 +566,17 @@ def _handler_property(event):
 for _owner, _names in json.loads((base / "handlers.json").read_text()).items():
     for _name in _names:
         setattr(types[handles[_owner]], _name, _handler_property(_name[2:]))
+
+
+def composed_path(self):
+    targets = []
+
+    @ffi.callback("void(margen_event_target*)")
+    def collect(target):
+        targets.append(wrap(self._ctx, target, borrowed=True))
+
+    lib.dc_composed_path(self._ptr, collect)
+    return targets
+
+
+types["margen_event"].composedPath = composed_path

@@ -77,6 +77,8 @@ int dc_set_frames(void* effect, const dc_frame*, size_t);
 void dc_frames(void* effect, void (*emit)(double, double, const char*, const char*));
 // Media query text remains valid until the next call on this thread.
 const char* dc_media(dc_window*, const char* query, int* matches);
+// Emits borrowed EventTarget handles synchronously during dispatch.
+void dc_composed_path(void* event, void (*emit)(void*));
 #pragma GCC visibility pop
 #ifdef __cplusplus
 }
