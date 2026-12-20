@@ -2,7 +2,9 @@
 import csv
 import inspect
 from pathlib import Path
-from domcore import Document
+from domcore import Document, Window
+
+window = Window()
 
 docs = Path(__file__).resolve().parents[1] / "docs"
 with (docs / "audit/document-apis.csv").open() as source:
@@ -15,9 +17,10 @@ with (docs / "document-surface.csv").open("w", newline="") as dest:
         name, kind = row["Name"], row["Kind"]
         attr = inspect.getattr_static(Document, name, None)
         if kind == "constructor":
-            matches = callable(Document)
+            matches = callable(window.Document)
         elif kind == "operation":
-            matches = callable(getattr(Document, name, None))
+            owner = window.Document if row["Declaration"].startswith("static ") else Document
+            matches = callable(getattr(owner, name, None))
         else:
             matches = isinstance(attr, property) and attr.fget and (kind == "readonly" or attr.fset)
         status = "matched" if matches else "missing" if attr is None else "different kind"

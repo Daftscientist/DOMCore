@@ -67,3 +67,15 @@ def test_retained_element_keeps_window_identity():
     del el
     gc.collect()
     assert ref() is None
+
+
+def test_detached_observer_uses_owning_window():
+    w = Window(baseURL="https://example.org/page")
+    parsed = w.DOMParser().parseFromString("<main></main>", "text/html")
+    seen = []
+    observer = w.MutationObserver(lambda records, _: seen.extend(records))
+    observer.observe(parsed, {"childList": True})
+    parsed.appendChild(parsed.createComment("added"))
+    assert parsed.URL == w.document.URL
+    assert len(seen) == 1 and seen[0].target is parsed
+    assert parsed.defaultView is None

@@ -15,6 +15,8 @@
 #include <WebCore/ElementInlines.h>
 #include <WebCore/NodeInlines.h>
 #include <cmath>
+#include <string_view>
+#include <WebCore/SecurityOriginPolicy.h>
 #include <WebCore/ShadowRoot.h>
 #include <WebCore/CSSStyleSheet.h>
 
@@ -28,10 +30,16 @@ struct dc_window {
     bool delivering { false };
 };
 
+static bool supportedMarkup(std::string_view mime)
+{
+    return mime == "text/html" || mime == "application/xhtml+xml" || mime == "image/svg+xml"
+        || mime == "application/xml" || mime == "text/xml";
+}
+
 dc_window* dc_window_open(const char* html, size_t size, const char* mime, int width, int height,
     double scale, const char* url, int printMedia, int dark)
 {
-    if (!html || !mime || !url || width < 1 || height < 1 || !std::isfinite(scale) || scale <= 0)
+    if (!html || !mime || !supportedMarkup(mime) || !url || width < 1 || height < 1 || !std::isfinite(scale) || scale < 0.001 || scale > 1000)
         return nullptr;
     // WebCore initializes once per process. Only the host owns pages.
     static auto* engine = Margen::Engine::create().release();
@@ -61,10 +69,13 @@ dc_window* dc_window_open(const char* html, size_t size, const char* mime, int w
 
 margen_document* dc_window_parse(dc_window* window, const char* source, size_t size, const char* mime)
 {
-    if (!window || !window->page || !source || !mime)
+    if (!window || !window->page || !source || !mime || !supportedMarkup(mime))
         return nullptr;
     auto doc = DOMImplementation::createDocument(String::fromUTF8(mime), nullptr,
         window->document->settings(), window->document->url());
+    // Share the caller's event loop without giving the parsed document a frame.
+    doc->setContextDocument(*window->document);
+    doc->setSecurityOriginPolicy(window->document->securityOriginPolicy());
     doc->setMarkupUnsafe(String::fromUTF8(std::span(source, size)), { });
     return reinterpret_cast<margen_document*>(static_cast<EventTarget*>(&doc.leakRef()));
 }
