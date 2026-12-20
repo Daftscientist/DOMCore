@@ -17,4 +17,6 @@ cp LICENSE.md NOTICE.md THIRD_PARTY_NOTICES.md COPYING.LGPL-2.1 docs/OWNERSHIP.m
 mkdir -p "$sdk/licenses"
 find webkit/Source -type f \( -name "LICENSE*" -o -name "COPYING*" \) -exec cp --parents -t "$sdk/licenses" {} +
 cp -r examples "$sdk/"
+mkdir -p "$sdk/tests"
+cp -r sdk/tests/abi "$sdk/tests/"
 tar -czf "dist/$name.tar.gz" -C "$stage" "$name"

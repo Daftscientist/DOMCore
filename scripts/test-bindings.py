@@ -59,13 +59,15 @@ with tempfile.TemporaryDirectory() as tmp:
                             "-o", str(relay)], check=True)
             cmd += ["--native-relay", str(relay)]
         subprocess.run(cmd, cwd=tmp, check=True)
-    expected = {"share": "Hello 19 64\n", "card": "640px -> 320px\n", "overflow": "375px: #chart overflows\n",
-                "extract": "Atlas\t/atlas\nCafé guide\t/cafe\n"}
+    expected = {p.stem:p.read_text() for p in (sdk / "examples/fixtures").glob("*.txt")}
+    expected["share"] = "Hello 19 64\n"
     fixture = (sdk / "examples/fixtures/catalog.html").read_bytes()
     for task, answer in expected.items():
         for lang, ext, compiler, std in [("python", "py", None, None), ("c", "c", os.getenv("CC", "cc"), "c11"),
                                         ("cpp", "cpp", os.getenv("DOMCORE_CLANGXX", "clang++-19"), "c++17")]:
             example = sdk / "examples" / lang / f"{task}.{ext}"
+            if lang == "c":
+                example = sdk / "tests/abi" / f"{task}.c"
             if task == "share":
                 example = root / "sdk/tests/clients" / f"share.{ext}"
             run = [sys.executable, str(example)]

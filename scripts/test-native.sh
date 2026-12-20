@@ -15,9 +15,9 @@ for op in open document parse resize_to close; do
     grep -Fxq "dc_window_$op" symbols
 done
 flags=(-Wall -Wextra -Werror -Iinclude -Llib -Wl,-rpath,"$PWD/lib")
-"${CC:-cc}" -std=c11 "${flags[@]}" "$examples/c/card.c" -ldomcore -o card-c
+"${CC:-cc}" -std=c11 "${flags[@]}" "$PWD/tests/abi/card.c" -ldomcore -o card-c
 "${DOMCORE_CLANGXX:-clang++-19}" -std=c++17 -fdeclspec "${flags[@]}" "$examples/cpp/card.cpp" -ldomcore -o card-cpp
-"${CC:-cc}" -std=c11 "${flags[@]}" "$examples/c/turn.c" -ldomcore -o turn-c
+"${CC:-cc}" -std=c11 "${flags[@]}" "$PWD/tests/abi/turn.c" -ldomcore -o turn-c
 ./turn-c
 ./card-c
 ./card-cpp

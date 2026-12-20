@@ -1,0 +1,2 @@
+Atlas	/atlas
+Café guide	/cafe
