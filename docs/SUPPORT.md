@@ -1,6 +1,8 @@
 # DOMCore 0.7.0 support
 
-Use `window = Window(html)` and `doc = window.document` for a live layout tree. Read styles with `window.getComputedStyle(element)`. Reads reflect edits immediately. Python [delivers observer callbacks automatically](SDK.md#deliver-notifications). See [threading and ownership](OWNERSHIP.md) before sharing objects. See [native SDK tests](NATIVE.md) for C and C++ coverage.
+Start with [your language guide](../README.md#start-with-your-language). The [examples](../examples/README.md) run against matching input in C++, Go, JavaScript, Python, Rust and TypeScript. They check CSS edits, text, XPath results and responsive layout.
+
+The scenarios below describe engine and Python tests. A passing engine test alone does not establish coverage in every binding. The Node, Go and Rust adapters currently expose synchronous operations on 27 interfaces through a shared generated map in the download's clients.json. TypeScript uses the Node implementation. Constructors and operations that need complex dictionaries, callbacks or promises have limited coverage. Native XPath helpers currently return ordered node snapshots. A missing string attribute can read as an empty string in native clients. Use hasAttribute to distinguish it.
 
 **The support commitment covers the scenarios below.** The [test directory](../sdk/tests/) contains the exact inputs and assertions. Other exposed operations are experimental. A working member name alone doesn't establish browser compatibility.
 

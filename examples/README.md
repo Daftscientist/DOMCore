@@ -1,22 +1,35 @@
-# Three document tasks
+# Examples
 
-Each column uses the same inputs and expected output. Run these from the repository root after installing the [wheel](../README.md#build-and-install) and unpacking the [SDK](../docs/NATIVE.md).
+All six languages use the same markup and expected results. Start with your language guide for the installation commands.
 
-| Task | Python | C11 | C++17 |
+| Guide | Measure a card | Extract links | Check overflow |
 | --- | --- | --- | --- |
-| Measure a card before and after editing CSS | [card.py](python/card.py) | [card.c](c/card.c) | [card.cpp](cpp/card.cpp) |
-| Turn article links into tab-separated text | [extract.py](python/extract.py) | [extract.c](c/extract.c) | [extract.cpp](cpp/extract.cpp) |
-| Find articles outside a mobile viewport | [overflow.py](python/overflow.py) | [overflow.c](c/overflow.c) | [overflow.cpp](cpp/overflow.cpp) |
+| [C++](../docs/cpp.md) | [card.cpp](cpp/card.cpp) | [extract.cpp](cpp/extract.cpp) | [overflow.cpp](cpp/overflow.cpp) |
+| [Go](../docs/go.md) | [card.go](go/card.go) | [extract.go](go/extract.go) | [overflow.go](go/overflow.go) |
+| [JavaScript](../docs/javascript.md) | [card.js](javascript/card.js) | [extract.js](javascript/extract.js) | [overflow.js](javascript/overflow.js) |
+| [TypeScript](../docs/typescript.md) | [card.ts](typescript/card.ts) | [extract.ts](typescript/extract.ts) | [overflow.ts](typescript/overflow.ts) |
+| [Python](../docs/python.md) | [card.py](python/card.py) | [extract.py](python/extract.py) | [overflow.py](python/overflow.py) |
+| [Rust](../docs/rust.md) | [card.rs](rust/card.rs) | [extract.rs](rust/extract.rs) | [overflow.rs](rust/overflow.rs) |
 
-```sh
-sdk="$PWD/domcore-0.7.0-ubuntu24.04-x86_64"
-for task in card extract overflow; do
-    cc -std=c11 "examples/c/$task.c" -I"$sdk/include" -L"$sdk/lib" -Wl,-rpath,"$sdk/lib" -ldomcore -o "$task-c"
-    c++ -std=c++17 "examples/cpp/$task.cpp" -I"$sdk/include" -L"$sdk/lib" -Wl,-rpath,"$sdk/lib" -ldomcore -o "$task-cpp"
-    python "examples/python/$task.py" < examples/fixtures/catalog.html
-    "./$task-c" < examples/fixtures/catalog.html
-    "./$task-cpp" < examples/fixtures/catalog.html
-done
+## Measure a card
+
+The example includes its own HTML. Each language prints `640px -> 320px`.
+
+## Extract catalog links
+
+Use [catalog.html](fixtures/catalog.html) as standard input. The XPath expression selects article links and skips the navigation bar. The output contains tab-separated titles and relative links.
+
+```text
+Atlas	/atlas
+Café guide	/cafe
 ```
 
-The card uses built-in markup and prints `640px -> 320px`. The [catalog](fixtures/catalog.html) yields Atlas and Café guide with their relative links. The overflow check flags only `375px: #chart overflows`. Replace the fixture with your own HTML to check article elements at 375, 768 and 1280 CSS pixels.
+## Check responsive overflow
+
+Pass the same catalog on standard input. The example keeps the article references while resizing to 375, 768 and 1280 CSS pixels. Only the smallest viewport clips a chart.
+
+```text
+375px: #chart overflows
+```
+
+Change the chart's minimum width in the fixture from 420px to 320px and run it again. No article should extend beyond the viewport.

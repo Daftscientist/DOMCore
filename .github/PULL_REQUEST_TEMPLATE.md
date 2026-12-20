@@ -10,4 +10,4 @@
 
 - [ ] Public names match the specification.
 - [ ] Native changes have matching headers and cross-language tests.
-- [ ] `docs/SDK.md` matches the new behaviour.
+- [ ] `the relevant language guide` matches the new behaviour.

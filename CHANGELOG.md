@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Add JavaScript, TypeScript, Rust and Go bindings for synchronous document operations.
+- Use live attributes in C++ through Clang 19 with `-fdeclspec`. Replace `element.setTextContent(value)` with `element.textContent = value`.
+- Add [language guides](README.md#start-with-your-language) and matching examples for all six languages.
+- Defer WebCore thread suspension signal registration until thread suspension is requested.
+
 ## 0.6.0
 - Add generated C11 and C++17 SDKs with scoped C handles, C++ object ownership and Window constructors.
 

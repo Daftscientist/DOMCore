@@ -19,3 +19,5 @@ The Web IDL bridge is imported from [Margen ea5834e](https://github.com/Daftscie
 The Python wheel installs a replaceable `domcore/libdomcore.so`. Check out the source revision of the wheel, build with `scripts/build.sh`, then replace that file with `build/profile-core/sdk/libdomcore.so` before importing the module in a new process. Keep the matching ABI metadata with the library.
 
 The 0.6 SDK generates native dispatch wrappers from the C headers. The engine thread owns WebCore execution. XPath uses libxml2 over a mirror built from the native DOM. The Python, C and C++ clients use the same shared library.
+
+In 0.7, DOMCore changed WTF's ThreadingPOSIX.cpp to delay signal handler installation until a thread suspension request, so loading a document leaves host signal handlers intact.

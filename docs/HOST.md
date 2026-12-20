@@ -2,7 +2,7 @@
 
 A DOM edit is synchronous. Reading text, computed style or geometry requires no pump. Observers are different because a callback can perform more edits.
 
-The shared library owns the notification queues, coalescing flag, reentrancy guard, layout and WebCore callbacks. The adapter owns scheduling on its chosen host loop. Native calls dispatch internally. Callbacks run synchronously on the engine thread and can reenter the library. Avoid waiting on a host thread that is waiting for the engine. See the [executable C example](../examples/c/turn.c) and [Python tests](../sdk/tests/test_turns.py).
+The shared library owns the notification queues, coalescing flag, reentrancy guard, layout and WebCore callbacks. The adapter owns scheduling on its chosen host loop. Native calls dispatch internally. Callbacks run synchronously on the engine thread and can reenter the library. Avoid waiting on a host thread that is waiting for the engine. See the [executable C example](../sdk/tests/abi/turn.c) and [Python tests](../sdk/tests/test_turns.py).
 
 ## Binding contract
 
@@ -16,10 +16,10 @@ The shared library owns the notification queues, coalescing flag, reentrancy gua
 | Host | Delivery strategy |
 | --- | --- |
 | Python (implemented) | Use asyncio call_soon when running. Otherwise deliver inline. Use window.batch() to group synchronous edits. |
-| JS / TypeScript (future) | Post a microtask on the owning JS loop. Keep native references reachable until it runs. |
+| Node.js (observer delivery pending) | Post a microtask on the owning JS loop. Keep native references reachable until it runs. |
 | C / C++ | Post to the host's main queue. Use a retained owner or RAII, or deliver inline at a scope boundary. |
-| Rust (future) | Tie scheduled work to a retained page owner. |
-| Go (future) | Keep the page reachable through each call and posted delivery. |
+| Rust (observer delivery pending) | Tie scheduled work to a retained page owner. |
+| Go (observer delivery pending) | Keep the page reachable through each call and posted delivery. |
 
 These are host scheduling points. Browser frame progression, timers and exact browser microtask order are outside this contract. The adapter must handle callback errors without unwinding across C.
 

@@ -1,44 +1,26 @@
-# Your first layout check
+# Working with documents
 
-Start with the [Python wheel](../README.md#build-and-install) or [C and C++ SDK](NATIVE.md) for Ubuntu 24.04 x86-64. Use the same version for headers and binaries. The [example gallery](../examples/README.md) includes all three clients.
+[Choose your language](../README.md#start-with-your-language) · [Run an example](../examples/README.md)
 
-## Find a chart that clips on mobile
+A Window gives HTML a viewport. Get its document, select an element and ask for its bounding rectangle. Change the element, then ask again. The second measurement includes the change. You never need to reload the document or wait for a screenshot.
 
-A report template contains a fixed-width chart. You want to know which viewport widths need a different stylesheet. Save this as `check.py` and run `python check.py`.
+| When you want to… | Start with | What to expect |
+| --- | --- | --- |
+| Find one card | document.querySelector | The first match or an empty result |
+| Find every card | document.querySelectorAll | A snapshot of matching nodes |
+| Change the label | textContent | Text replaces the existing children |
+| Read the cascade | window.getComputedStyle | Resolved CSS values including units |
+| Check a breakpoint | window.resizeTo | Media queries use the new viewport |
+| Measure the result | getBoundingClientRect | A viewport-relative rectangle in CSS pixels |
 
-```python
-from domcore import Window
+## What owns what?
 
-window = Window("""
-<!doctype html>
-<style>body { margin: 0 } #chart { width: 640px }</style>
-<article id="chart">Monthly sales</article>
-""")
-doc = window.document
-chart = doc.querySelector("#chart")
+- **Window** creates the environment without opening a UI. Start another window for a different document.
+- **Document** owns the tree. DOMParser creates a detached document for queries and serialization. Detached documents have no viewport.
+- **Elements** stay live across edits. A rectangle describes a measurement taken at one moment.
+- **CSS** can come from style tags and inline properties. Load external CSS with your own file or HTTP libraries. Keep system fonts consistent for repeatable text measurements.
 
-for width in (375, 768, 1280):
-    window.resizeTo(width, 720)
-    box = chart.getBoundingClientRect()
-    if box.right > width:
-        print(f"{width}px viewport clips {box.right - width:g}px")
-
-sheet = window.CSSStyleSheet()
-sheet.replaceSync("#chart { max-width: 100% }")
-doc.adoptedStyleSheets = [sheet]
-window.resizeTo(375, 720)
-assert chart.getBoundingClientRect().width == 375
-```
-
-The first pass reports 265 pixels clipped at 375px. The last assertion checks the fix. The element reference stays live. Read a fresh rectangle after each edit because a rectangle records one measurement. The check measures the border box. A child, shadow or transformed descendant may still extend beyond it.
-
-## Where each operation belongs
-
-- **Window** sets up an environment without opening a UI. This constructor is DOMCore's entry point. It supplies the initial HTML, viewport, base URL and media settings that a browser normally provides. Create another Window to compare two layouts side by side. Its constructors work without a global current document.
-- **Document** is the object at `window.document`. It owns the tree. Its [defaultView](https://developer.mozilla.org/en-US/docs/Web/API/Document/defaultView) points back to the window. Use [DOMParser](https://developer.mozilla.org/en-US/docs/Web/API/DOMParser) for detached markup without an active viewport. Use importNode or adoptNode to transfer nodes.
-- **CSS** can come from style tags, inline properties or a [constructed stylesheet](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/CSSStyleSheet). Load external text with your language's libraries. Use the window that owns the target document to create the sheet. Call window.getComputedStyle for resolved properties. Keep fonts consistent when comparing text metrics.
-- **Notifications** run automatically in Python. In synchronous code window.batch() groups edits. With asyncio the adapter can schedule delivery on the loop. A callback executes on the engine thread. See [host integration](HOST.md) for C and C++.
-- **Lifetime** follows Python references. C callers retain borrowed handles they keep and release owned values. C++ wrappers keep their page alive automatically. C examples use scoped cleanup on GCC and Clang. Calls from host threads share one engine queue. See [ownership](OWNERSHIP.md).
+The language guides explain syntax, object lifetimes and thread behavior. DOMCore implements a subset of the APIs below. Start with [tested scenarios](SUPPORT.md) if you rely on a specific feature.
 
 ## Find an API
 
