@@ -2,14 +2,14 @@
 
 A DOM edit is synchronous. Reading text, computed style or geometry requires no pump. Observers are different because a callback can perform more edits.
 
-The shared library owns the notification queues, coalescing flag, reentrancy guard, layout and WebCore callbacks. The adapter owns scheduling on its process main thread. See the [executable C example](../examples/c/turn.c) and [Python tests](../sdk/tests/test_turns.py).
+The shared library owns the notification queues, coalescing flag, reentrancy guard, layout and WebCore callbacks. The adapter owns scheduling on its chosen host loop. Native calls dispatch internally. Callbacks run synchronously on the engine thread and can reenter the library. Avoid waiting on a host thread that is waiting for the engine. See the [executable C example](../examples/c/turn.c) and [Python tests](../sdk/tests/test_turns.py).
 
 ## Binding contract
 
 1. Hold a strong page owner through each call and any posted task. Track nesting at the binding boundary. After the outermost potentially mutating operation, call `dc_end_turn(page)`. A binding can skip this when it knows no observer is installed. For cross-document changes check both pages.
 2. A zero result requires no action. A one reserves one delivery. Post one task to the owning main loop, or immediately call `dc_checkpoint(page)` in a synchronous host. Do not schedule a poll or a permanent timer. A registered resize observer can require a layout check even if its size ultimately stays unchanged.
-3. Run `dc_checkpoint` from that task. It clears the reservation, delivers mutation records, updates layout on a live page, processes resize observations and delivers mutations caused by resize callbacks. It guards nested delivery. Do not call `dc_end_turn` in a loop after draining. A later edit starts the next turn.
-4. Never close a page inside a delivery. A queued task must finish or be cancelled before releasing its owner. If scheduling fails, drain on the main thread before returning to the host. Never retain borrowed callback arguments without acquiring a reference. See [ownership](OWNERSHIP.md).
+3. Run `dc_checkpoint` from that task. It clears the reservation, delivers mutation records, updates layout on a live page, processes resize and intersection observations and delivers mutations caused by resize callbacks. It guards nested delivery. Do not call `dc_end_turn` in a loop after draining. A later edit starts the next turn.
+4. Never close a page inside a delivery. A queued task must finish or be cancelled before releasing its owner. If scheduling fails, drain synchronously before returning to the host. Never retain borrowed callback arguments without acquiring a reference. See [ownership](OWNERSHIP.md).
 
 ## Adapter choices
 
@@ -18,8 +18,8 @@ The shared library owns the notification queues, coalescing flag, reentrancy gua
 | Python (implemented) | Use asyncio call_soon when running. Otherwise deliver inline. Use window.batch() to group synchronous edits. |
 | JS / TypeScript (future) | Post a microtask on the owning JS loop. Keep native references reachable until it runs. |
 | C / C++ | Post to the host's main queue. Use a retained owner or RAII, or deliver inline at a scope boundary. |
-| Rust (future) | Use a main-thread local executor and a non-Send page owner. |
-| Go (future) | Route calls to a main goroutine pinned to the initial OS thread. Queue releases there too. |
+| Rust (future) | Tie scheduled work to a retained page owner. |
+| Go (future) | Keep the page reachable through each call and posted delivery. |
 
 These are host scheduling points. Browser frame progression, timers and exact browser microtask order are outside this contract. The adapter must handle callback errors without unwinding across C.
 

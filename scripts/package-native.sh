@@ -13,5 +13,7 @@ cp sdk/domcore/handlers.json sdk/domcore/webapi.json "$sdk/"
 cp native/margen/include/margen/abi.h native/margen/generated/margen/*.h "$sdk/include/margen/"
 cp build/profile-core/sdk/libdomcore.so "$sdk/lib/"
 cp LICENSE.md NOTICE.md THIRD_PARTY_NOTICES.md COPYING.LGPL-2.1 docs/OWNERSHIP.md "$sdk/"
+mkdir -p "$sdk/licenses"
+find webkit/Source -type f \( -name "LICENSE*" -o -name "COPYING*" \) -exec cp --parents -t "$sdk/licenses" {} +
 cp -r examples "$sdk/"
 tar -czf "dist/$name.tar.gz" -C "$stage" "$name"

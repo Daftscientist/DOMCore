@@ -1,8 +1,8 @@
 <p align="center"><img src="docs/assets/domcore.svg" width="108" alt=""></p>
 <h1 align="center">DOMCore</h1>
-<p align="center"><strong>Query HTML, change CSS, and measure the result from Python, C or C++.</strong></p>
+<p align="center"><strong>Find out what fits before you ship the HTML.</strong></p>
 <p align="center">
-  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.5.0-4ed8b2" alt="Download 0.5.0"></a>
+  <a href="https://github.com/Daftscientist/DOMCore/releases"><img src="https://img.shields.io/badge/download-v0.6.0-4ed8b2" alt="Download 0.6.0"></a>
   <img src="https://img.shields.io/badge/Python-3.12-8baeff" alt="Python 3.12">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-LGPL--2.1+-8baeff" alt="License"></a>
 </p>
@@ -12,11 +12,20 @@
 
 DOMCore provides the web platform's document and layout APIs as an embeddable native library, without requiring a browser or JavaScript runtime.
 
+[Get started](docs/GETTING_STARTED.md) · [Run the examples](examples/README.md) · [Compare performance](benchmarks/suite/results.md)
+
 A headless Window owns a viewport and one active document. WebCore parses the HTML, applies CSS and computes layout. Create independent windows to compare the same markup at different sizes.
 
-Use it to measure a responsive layout, inspect stylesheet rules, or edit a document before handing it to another tool. [Explore the interfaces](docs/INTERFACES.md) or read about [ownership and threading](docs/OWNERSHIP.md).
+Catch a chart that spills off a phone screen, extract links from a catalog or check how a CSS change affects a card. The same native engine handles all three tasks in Python, C and C++.
 
-[Measured performance](benchmarks/README.md) · [Tested behaviors](docs/SUPPORT.md) · [Host integration](docs/HOST.md)
+| Try it | Python | C11 | C++17 |
+| --- | --- | --- | --- |
+| Check overflow at three widths | [Python](examples/python/overflow.py) | [C](examples/c/overflow.c) | [C++](examples/cpp/overflow.cpp) |
+| Extract article links with XPath | [Python](examples/python/extract.py) | [C](examples/c/extract.c) | [C++](examples/cpp/extract.cpp) |
+
+[Explore the interfaces](docs/INTERFACES.md) or read about [ownership and threading](docs/OWNERSHIP.md).
+
+[Measured performance](benchmarks/suite/README.md) · [Tested behaviors](docs/SUPPORT.md) · [Host integration](docs/HOST.md)
 
 ## Language support
 
@@ -59,7 +68,7 @@ The same element stays live across edits. Resize the document with `window.resiz
 
 For C or C++, follow the [native SDK instructions](docs/NATIVE.md). No Python installation is required to use the shared library.
 
-Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.5.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
+Download the [Python wheel](https://github.com/Daftscientist/DOMCore/releases/tag/v0.6.0) for **Ubuntu 24.04 x86-64**. We test with Python 3.12. Install from the download directory in a fresh environment.
 
 ```sh
 sudo apt-get install python3-venv libicu74 libxml2 libepoxy0 liblcms2-2 libwebpdemux2 libharfbuzz-icu0 libjpeg-turbo8 libcairo2 libfontconfig1 libtasn1-6 libatomic1 fonts-dejavu-core
@@ -98,7 +107,7 @@ Running `pip install .` builds the WebCore package. The [earlier prototype](lega
 | Element geometry and viewport sizing | Screenshots and drawing commands |
 | Selection, observers and animation timing | Autonomous browser event loops |
 
-See [tested behaviors and known gaps](docs/SUPPORT.md) for the 0.5.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
+See [tested behaviors and known gaps](docs/SUPPORT.md) for the 0.6.0 wheel. See [API notes and limitations](docs/SDK.md) before using it. Please use trusted markup while the native interface is experimental.
 
 ## Contributing
 

@@ -32,3 +32,7 @@ This repository is initially private. Review all applicable obligations before s
 - [ ] Choose the distribution form that satisfies relinking (shared library) and document how to swap it in each language package.
 - [ ] Legal review.
 - [ ] Tag the release; ensure recipients have the corresponding source and required notices.
+
+## Replacing the shared library
+
+Build a compatible revision from the corresponding tag with scripts/build-sdk.sh. For native applications, replace lib/libdomcore.so in the unpacked SDK or relink using the replacement library directory. For Python, locate the package with `python -c 'import domcore; print(domcore.__file__)'`. With the interpreter stopped, back up and replace libdomcore.so in that directory with build/profile-core/sdk/libdomcore.so. Restart the process and run the binding tests. Keep ABI signatures and ownership conventions compatible. The public distribution review above remains open.

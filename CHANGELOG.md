@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Dispatch native calls from host threads to a shared WebCore thread. Layout remains serialized within a process.
+- Add XPath, box coordinate conversion, SVG geometry, event paths, observer updates and Python animation awaitables. See [limits](docs/SUPPORT.md).
+- Compare Python, C11 and C++17 through a shared test suite and matching examples. Publish [benchmark samples](benchmarks/suite/results.md).
+
 ## 0.5.0
 
 Breaking change across Python, C and C++. Rebuild native clients against the matching SDK.

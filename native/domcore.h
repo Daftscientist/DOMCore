@@ -28,7 +28,7 @@ dc_window* dc_window_open(const char* html, size_t size, const char* mime, int w
 margen_document* dc_window_parse(dc_window*, const char* source, size_t size, const char* mime);
 void dc_window_close(dc_window*);
 int dc_window_resize_to(dc_window*, int width, int height);
-// After host calls, post one main-thread dc_checkpoint when this returns 1.
+// After host calls, post one dc_checkpoint when this returns 1.
 // Calling it synchronously is also valid. Never post a raw unowned page.
 int dc_end_turn(dc_window*);
 void dc_checkpoint(dc_window*);

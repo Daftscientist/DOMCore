@@ -93,7 +93,7 @@ A constructed sheet can also be shared with shadow roots in its document. Assign
 
 ## Threads
 
-Create, read and edit all documents on the thread where Python started. You can keep multiple documents open there. WebCore shares process-wide state and requires main-thread access. A lock around a worker thread does not change its identity. For parallel layout use separate spawned processes, each creating its own documents. Pass HTML and results between processes instead of live handles.
+Pass ordinary Python objects to host threads. Each native operation runs on a shared engine thread. Group related edits with your own synchronization if other writers might intervene. Listeners can call DOM APIs directly on the engine thread. Use loop.call_soon_threadsafe to post work back to an asyncio loop. See [ownership](OWNERSHIP.md) for lifetime and parallelism.
 
 ## Inspect an animation
 

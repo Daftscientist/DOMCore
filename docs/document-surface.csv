@@ -3,10 +3,10 @@ cssom-view,elementFromPoint,operation,matched,"Element? elementFromPoint(double 
 cssom-view,elementsFromPoint,operation,matched,"sequence<Element> elementsFromPoint(double x, double y);"
 cssom-view,caretPositionFromPoint,operation,matched,"CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {});"
 cssom-view,scrollingElement,readonly,matched,readonly attribute Element? scrollingElement;
-cssom-view,getBoxQuads,operation,missing,sequence<DOMQuad> getBoxQuads(optional BoxQuadOptions options = {});
-cssom-view,convertQuadFromNode,operation,missing,"DOMQuad convertQuadFromNode(DOMQuadInit quad, GeometryNode from, optional ConvertCoordinateOptions options = {});"
-cssom-view,convertRectFromNode,operation,missing,"DOMQuad convertRectFromNode(DOMRectReadOnly rect, GeometryNode from, optional ConvertCoordinateOptions options = {});"
-cssom-view,convertPointFromNode,operation,missing,"DOMPoint convertPointFromNode(DOMPointInit point, GeometryNode from, optional ConvertCoordinateOptions options = {});"
+cssom-view,getBoxQuads,operation,matched,sequence<DOMQuad> getBoxQuads(optional BoxQuadOptions options = {});
+cssom-view,convertQuadFromNode,operation,matched,"DOMQuad convertQuadFromNode(DOMQuadInit quad, GeometryNode from, optional ConvertCoordinateOptions options = {});"
+cssom-view,convertRectFromNode,operation,matched,"DOMQuad convertRectFromNode(DOMRectReadOnly rect, GeometryNode from, optional ConvertCoordinateOptions options = {});"
+cssom-view,convertPointFromNode,operation,matched,"DOMPoint convertPointFromNode(DOMPointInit point, GeometryNode from, optional ConvertCoordinateOptions options = {});"
 cssom,styleSheets,readonly,matched,[SameObject] readonly attribute StyleSheetList styleSheets;
 cssom,adoptedStyleSheets,writable,matched,attribute ObservableArray<CSSStyleSheet> adoptedStyleSheets;
 dom,getElementById,operation,matched,Element? getElementById(DOMString elementId);
@@ -50,9 +50,9 @@ dom,createEvent,operation,matched,[NewObject] Event createEvent(DOMString interf
 dom,createRange,operation,matched,[NewObject] Range createRange();
 dom,createNodeIterator,operation,matched,"[NewObject] NodeIterator createNodeIterator(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null);"
 dom,createTreeWalker,operation,matched,"[NewObject] TreeWalker createTreeWalker(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null);"
-dom,createExpression,operation,missing,"[NewObject] XPathExpression createExpression(DOMString expression, optional XPathNSResolver? resolver = null);"
+dom,createExpression,operation,matched,"[NewObject] XPathExpression createExpression(DOMString expression, optional XPathNSResolver? resolver = null);"
 dom,createNSResolver,operation,matched,Node createNSResolver(Node nodeResolver);
-dom,evaluate,operation,missing,"XPathResult evaluate(DOMString expression, Node contextNode, optional XPathNSResolver? resolver = null, optional unsigned short type = 0, optional XPathResult? result = null);"
+dom,evaluate,operation,matched,"XPathResult evaluate(DOMString expression, Node contextNode, optional XPathNSResolver? resolver = null, optional unsigned short type = 0, optional XPathResult? result = null);"
 html,parseHTMLUnsafe,operation,matched,"static Document parseHTMLUnsafe((TrustedHTML or DOMString) html, optional (ParseHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {});"
 html,parseHTML,operation,missing,"static Document parseHTML(DOMString html, optional SetHTMLOptions options = {});"
 html,location,readonly,missing,"[PutForwards=href, LegacyUnforgeable] readonly attribute Location? location;"

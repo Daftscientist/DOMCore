@@ -1,3 +1,5 @@
+> For the current comparison, see the [multi-language benchmark suite](suite/README.md). The measurements below describe an earlier release.
+
 # DOMCore 0.4.0 workload measurements
 
 Benchmarked the 0.4.0 development build at 9d69afc before the final event listener and visibility changes. Median and p95 elapsed milliseconds per document, lower is faster. [Raw samples](samples.json) use suffix 0 for DOM and 1 for layout. These are warm-process measurements on one Ubuntu 24.04 x86-64 VM with an Intel Xeon E-2276G.

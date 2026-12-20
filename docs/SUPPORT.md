@@ -1,6 +1,6 @@
-# DOMCore 0.5.0 support
+# DOMCore 0.6.0 support
 
-Use `window = Window(html)` and `doc = window.document` for a live layout tree. Read styles with `window.getComputedStyle(element)`. Reads reflect edits immediately. Python [delivers observer callbacks automatically](SDK.md#deliver-notifications). Keep all documents on the [process main thread](OWNERSHIP.md). See [native SDK tests](NATIVE.md) for C and C++ coverage.
+Use `window = Window(html)` and `doc = window.document` for a live layout tree. Read styles with `window.getComputedStyle(element)`. Reads reflect edits immediately. Python [delivers observer callbacks automatically](SDK.md#deliver-notifications). See [threading and ownership](OWNERSHIP.md) before sharing objects. See [native SDK tests](NATIVE.md) for C and C++ coverage.
 
 **The support commitment covers the scenarios below.** The [test directory](../sdk/tests/) contains the exact inputs and assertions. Other exposed operations are experimental. A working member name alone doesn't establish browser compatibility.
 
@@ -21,26 +21,34 @@ Use `window = Window(html)` and `doc = window.document` for a live layout tree. 
 | Selection and Range | Programmatic selection, collapse, clearing, range cloning and deletion across split text nodes | [Selection](../sdk/tests/test_web_api.py), [range edits](../sdk/tests/test_contract.py) |
 | Web Animations | Inspect a paused CSS animation, animate opacity, inspect keyframes, pause, seek and cancel | [Timing](../sdk/tests/test_web_api.py) |
 | Synthetic events and drag data | Synthetic onclick replacement and cancellation, bubbling, listener removal, DataTransfer text storage, replacement, clearing and synthetic drop | [Handlers](../sdk/tests/test_turns.py), [events](../sdk/tests/test_contract.py), [drop](../sdk/tests/test_web_api.py) |
-| Ownership | Identity, retained nodes, collecting cycles, worker access rejection, deferred releases and 100 sequential layout documents | [Lifetime](../sdk/tests/test_lifetime.py) |
+| Ownership | Identity, retained nodes, collecting cycles, worker access and releases and 100 sequential layout documents | [Lifetime](../sdk/tests/test_lifetime.py) |
+| Geometry and SVG | Coordinate conversion, box quads, SVG lengths, points and bounds | [Compatibility tests](../sdk/tests/test_compat.py) |
+| XPath and events | XPath queries, shadow slot assignment and event propagation | [Compatibility tests](../sdk/tests/test_compat.py) |
 
 ## Reading the numbers
 
-The [Document surface](document-surface.csv) compares the installed Python class with the historical WebRef input. 173 of 185 declarations matched. It checks attribute access and callability only. Inherited descriptors, synthetic event handlers and repeated overloads count here. A match does not verify argument types, return values, timing or full behavior. Recreate it with `python scripts/document-surface.py` after installing the wheel.
+The [Document surface](document-surface.csv) compares the installed Python class with the pinned WebRef input. Of 185 declarations, 179 match. The six absent declarations cover customElementRegistry, parseHTML, location, two open overloads and the legacy all collection. It checks attribute access and callability only. Inherited descriptors, synthetic event handlers and repeated overloads count here. A match does not verify argument types, return values, timing or full behavior. Recreate it with `python scripts/document-surface.py` after installing the wheel.
 
 
-The [binding inventory](binding-tests.csv) lists 1,843 distinct generated interface/member/accessor combinations. Of these, 593 returned successfully in the 260 passing wheel tests on Ubuntu 24.04 x86-64 with Python 3.12. Overloads share a row. A blank test cell means no successful call through the generated Python dispatcher was recorded. Host methods, custom adapters, constants and error-only checks can bypass that measurement. A recorded call can be incidental. These numbers measure exercise of the bindings, not standards conformance.
+The [binding inventory](binding-tests.csv) lists 1,843 distinct generated interface/member/accessor combinations. 627 combinations returned successfully. The test column records successful calls on Ubuntu 24.04 x86-64 with Python 3.12. Overloads share a row. A blank test cell means no successful call through the generated Python dispatcher was recorded. Host methods, custom adapters, constants and error-only checks can bypass that measurement. A recorded call can be incidental. These numbers measure exercise of the bindings, not standards conformance.
 
-To find a specific property, search the inventory for its declaring interface and check getter and setter separately. Follow the test names to the assertions. For example, search for HTMLInputElement and placeholder. The [WebRef comparison](audit/README.md) is a historical name inventory for 0.2.0. Its observer, filter and import limitations have changed.
+To find a specific property, search the inventory for its declaring interface and check getter and setter separately. Follow the test names to the assertions. For example, search for HTMLInputElement and placeholder. The [WebRef comparison](audit/README.md) covers the installed Python surface.
 
 ## Boundaries
 
 - Use one observer per document. Window constructors bind to their window. Use explicit importNode or adoptNode. Previously acquired live collections, ranges and observers across adoption remain unverified.
-- XPath evaluation, getBoxQuads, devicePixelContentBoxSize, animation promises and file drag data remain gaps. Synthetic onclick handlers support assignment, replacement, cancellation and removal. Browser-generated event timing remains unverified.
+- XPath uses a libxml2 mirror of connected nodes with a depth limit. Namespace axes and adjacent text can differ from browser behavior. Box quads have limited support for fragmented inline boxes. Device pixel sizes round scaled CSS dimensions. Observing a device pixel box directly remains unsupported. Animation awaitables sample on demand. File drag data remains unsupported. Synthetic onclick handlers support assignment, replacement, cancellation and removal. Browser-generated event timing remains unverified.
 - WebCore disables anchor attributionSourceNonce, input alpha and switch, and template shadowRootCustomElementRegistry and shadowRootReferenceTarget in this build.
 - DOMParser creates a detached document without a viewport. DOMCore has no page JavaScript, autonomous frame loop, navigation, browser UI, physical input or painting API. Physical interaction belongs to future rendering work.
-- The wheel tests target Python. They do not certify other language bindings, every C ABI function, or full Web Platform Tests compliance. Use trusted input.
+- The shared tests check generated signatures and run the same assertions through Python and compiled C11 and C++17 forwarding functions. Custom host calls bypass the forwarders. Standalone examples check each client directly. Full behavioral coverage and Web Platform Tests compliance remain unverified. Use trusted input.
 
 ## Reproduce
+
+With the matching wheel installed and pytest available, run the shared suite from the repository root.
+
+```sh
+python scripts/test-bindings.py dist/domcore-0.6.0-ubuntu24.04-x86_64.tar.gz --check
+```
 
 Install the wheel and pytest in a clean environment. From the checkout run the following commands.
 

@@ -1,10 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="DOMCore">
-  <rect x="4" y="4" width="136" height="136" rx="34" fill="#101723" stroke="#354357" stroke-width="2"/>
-  <g fill="none" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M35 40 18 72l17 32M109 40l17 32-17 32" stroke="#edf6ff"/>
-    <path d="M72 47v23m-21 22V70h42v22" stroke="#4ed8b2"/>
-  </g>
-  <rect x="58" y="26" width="28" height="26" rx="7" fill="#4ed8b2"/>
-  <rect x="40" y="87" width="22" height="23" rx="6" fill="#8baeff"/>
-  <rect x="82" y="87" width="22" height="23" rx="6" fill="#8baeff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 840" width="4096" height="4096" role="img" aria-labelledby="title">
+  <title id="title">DOMCore</title>
+  <defs>
+    <linearGradient id="ember" x2="0" y2="1">
+      <stop stop-color="#e84a2e"/>
+      <stop offset="1" stop-color="#e24023"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ember)" d="
+    M832 374H736V130Q736 102 708 102H132Q104 102 104 130V714Q104 742 132 742H708Q736 742 736 714V470H832V754A78 78 0 0 1 754 832H86A78 78 0 0 1 8 754V86A78 78 0 0 1 86 8H754A78 78 0 0 1 832 86Z
+    M674 374H584V274Q584 254 564 254H268Q248 254 248 274V572Q248 592 268 592H564Q584 592 584 572V470H674V610A66 66 0 0 1 608 676H226A66 66 0 0 1 160 610V230A66 66 0 0 1 226 164H608A66 66 0 0 1 674 230Z
+    M324 328H516V520H324Z"/>
 </svg>

@@ -17,3 +17,5 @@ The manifest is a starting point for auditing changes; it is not a substitute fo
 The Web IDL bridge is imported from [Margen ea5834e](https://github.com/Daftscientist/margen/tree/ea5834e8ed71496080ecaf7936ca3ee7a6171003/crates). DOMCore adds the animation timing include to the generated C++ and generates the Python metadata with `scripts/generate-bindings.py`. The WebCore KeyframeEffect source and header expose a native keyframe input method that delegates offset interpolation to WebCore.
 
 The Python wheel installs a replaceable `domcore/libdomcore.so`. Check out the source revision of the wheel, build with `scripts/build.sh`, then replace that file with `build/profile-core/sdk/libdomcore.so` before importing the module in a new process. Keep the matching ABI metadata with the library.
+
+The 0.6 SDK generates native dispatch wrappers from the C headers. The engine thread owns WebCore execution. XPath uses libxml2 over a mirror built from the native DOM. The Python, C and C++ clients use the same shared library.
