@@ -296,7 +296,11 @@ def _namespace_resolver(self, nodeResolver):
 Document.hidden = property(_hidden)
 Document.visibilityState = property(lambda self: "hidden" if self.hidden else "visible")
 Document.createNSResolver = _namespace_resolver
-from . import _geometry
+from ._geometry import SVGElement, SVGGraphicsElement, SVGGeometryElement
+_web.svg_classes = (Element, SVGElement, SVGGraphicsElement, SVGGeometryElement)
+Window.SVGElement = SVGElement
+Window.SVGGraphicsElement = SVGGraphicsElement
+Window.SVGGeometryElement = SVGGeometryElement
 from ._xpath import XPathExpression, XPathResult
 
 
@@ -306,3 +310,15 @@ async def _replace(self, text):
 
 
 CSSStyleSheet.replace = _replace
+
+
+def _device_size(self):
+    _web.main_thread()
+    if not hasattr(self, "_device_pixels"):
+        ptr = lib.dc_device_size(self._ptr, self._ctx.viewport[2])
+        size = _web.wrap(self._ctx, ffi.cast("margen_resize_observer_size*", ptr))
+        self._device_pixels = (size,) if size else ()
+    return self._device_pixels
+
+
+ResizeObserverEntry.devicePixelContentBoxSize = property(_device_size)

@@ -64,3 +64,25 @@ def test_async_sheet():
     w.document.adoptedStyleSheets = [sheet]
     assert asyncio.run(sheet.replace("p {width:91px}")) is sheet
     assert w.document.querySelector("p").offsetWidth == 91
+
+
+def test_svg():
+    w = Window('<svg width="120" height="100"><path transform="translate(10 20)" d="M0 0 L30 40"/></svg>')
+    path = w.document.querySelector("path")
+    assert isinstance(path, w.SVGGeometryElement)
+    assert path.getTotalLength() == 50
+    assert path.getPointAtLength(25).y == 20
+    assert path.getBBox().width == 30
+    assert path.getCTM().e == 10
+    assert path.getScreenCTM().f == 28
+
+
+def test_device_pixels():
+    w = Window('<div style="width:55px;height:10px"></div>', devicePixelRatio=2)
+    entries = []
+    observer = w.ResizeObserver(lambda records, _: entries.extend(records))
+    observer.observe(w.document.querySelector("div"))
+    entry = entries[-1]
+    assert entry.devicePixelContentBoxSize[0].inlineSize == 110
+    assert entry.devicePixelContentBoxSize[0].blockSize == 20
+    assert entry.contentBoxSize[0].inlineSize == 55

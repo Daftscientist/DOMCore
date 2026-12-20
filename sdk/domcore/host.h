@@ -38,6 +38,12 @@ typedef struct dc_quad { double xy[8]; } dc_quad;
 // Returns total count. Supply capacity zero to query required storage.
 size_t dc_box_quads(void* node, int box, void* relative, dc_quad* output, size_t capacity);
 int dc_convert_quad(void* source, int from_box, void* target, int to_box, dc_quad* inout);
+// SVG graphics and path geometry. kind is 0 non-SVG, 1 SVG, 2 graphics, 3 geometry.
+int dc_svg_kind(void* element);
+// Op 0 bbox (x,y,width,height), 1 CTM, 2 screen CTM (a..f), 3 length, 4 point at distance.
+int dc_svg_measure(void* element, int op, double distance, double* six_values);
+// Return a retained ResizeObserverSize using integral device pixels.
+void* dc_device_size(void* entry, double scale);
 // scope is a Document or ShadowRoot handle. Sheet handles use StyleSheet roots.
 size_t dc_sheet_count(void* scope);
 void* dc_sheet_at(void* scope, size_t index);

@@ -103,3 +103,56 @@ int dc_convert_quad(void* source, int from, void* target, int to, dc_quad* data)
     storeQuad(quad, *data);
     return 1;
 }
+
+#include "SVGGeometryElement.h"
+#include "SVGPoint.h"
+#include "ResizeObserverEntry.h"
+
+int dc_svg_kind(void* handle)
+{
+    if (!handle || !geometryNode(handle).isSVGElement())
+        return 0;
+    auto& svg = static_cast<SVGElement&>(geometryNode(handle));
+    if (is<SVGGeometryElement>(svg))
+        return 3;
+    return is<SVGGraphicsElement>(svg) ? 2 : 1;
+}
+
+int dc_svg_measure(void* handle, int op, double distance, double* out)
+{
+    int kind = dc_svg_kind(handle);
+    if (kind < 2 || !out)
+        return 0;
+    auto& el = static_cast<SVGGraphicsElement&>(geometryNode(handle));
+    el.document().updateLayoutIgnorePendingStylesheets();
+    if (!op) {
+        auto r = el.getBBox();
+        out[0] = r.x(); out[1] = r.y(); out[2] = r.width(); out[3] = r.height();
+    } else if (op == 1 || op == 2) {
+        auto matrix = op == 1 ? el.getCTM() : el.getScreenCTM();
+        out[0] = matrix.a(); out[1] = matrix.b(); out[2] = matrix.c();
+        out[3] = matrix.d(); out[4] = matrix.e(); out[5] = matrix.f();
+    } else if (kind == 3 && op == 3)
+        out[0] = static_cast<SVGGeometryElement&>(el).getTotalLength();
+    else if (kind == 3 && op == 4 && std::isfinite(distance)) {
+        auto point = static_cast<SVGGeometryElement&>(el).getPointAtLength(distance);
+        if (point.hasException())
+            return 0;
+        auto value = point.releaseReturnValue();
+        out[0] = value->x(); out[1] = value->y();
+    } else
+        return 0;
+    return 1;
+}
+
+void* dc_device_size(void* entry, double scale)
+{
+    if (!entry || !std::isfinite(scale) || scale <= 0)
+        return nullptr;
+    auto& sizes = static_cast<ResizeObserverEntry*>(entry)->contentBoxSize();
+    if (sizes.isEmpty())
+        return nullptr;
+    auto& size = sizes.first();
+    return &ResizeObserverSize::create(std::round(size->inlineSize() * scale),
+        std::round(size->blockSize() * scale)).leakRef();
+}

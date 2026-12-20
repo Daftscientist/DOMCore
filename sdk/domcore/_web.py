@@ -88,7 +88,10 @@ def wrap(context, ptr, borrowed=False):
     if borrowed:
         ptr = getattr(lib, key + "_retain")(ptr)
     key = keys[lib.dc_resolve(indices[key], ptr)]
-    obj = object.__new__(types[key])
+    cls = types[key]
+    if key == "margen_element":
+        cls = svg_classes[lib.dc_svg_kind(ptr)]
+    obj = object.__new__(cls)
     obj._ctx = context
     if context.owner is not None:
         obj._owner = context.owner()
@@ -189,7 +192,7 @@ def argument(ctx, t, value, keep):
             dest.value = argument(ctx, fields["value"].type, value, keep)
     elif "tag" in fields:
         for index, (k, field) in enumerate(fields["value"].type.fields):
-            if field.type.cname == "margen_str" and not isinstance(value, str):
+            if field.type.cname.removeprefix("struct ") == "margen_str" and not isinstance(value, str):
                 continue
             if field.type.kind == "primitive" and not isinstance(value, (float, int)):
                 continue

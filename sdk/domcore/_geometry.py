@@ -76,3 +76,33 @@ for cls in Document, Element, Text:
     cls.convertPointFromNode = point_from
     cls.convertQuadFromNode = quad_from
     cls.convertRectFromNode = rect_from
+
+
+class SVGElement(Element):
+    pass
+
+
+class SVGGraphicsElement(SVGElement):
+    def _measure(self, operation, distance=0):
+        main_thread()
+        out = ffi.new("double[6]")
+        if not lib.dc_svg_measure(self._ptr, operation, distance, out):
+            raise DOMException("InvalidStateError")
+        return list(out)
+
+    def getBBox(self):
+        return self._ctx.window.DOMRect(*self._measure(0)[:4])
+
+    def getCTM(self):
+        return self._ctx.window.DOMMatrix(self._measure(1))
+
+    def getScreenCTM(self):
+        return self._ctx.window.DOMMatrix(self._measure(2))
+
+
+class SVGGeometryElement(SVGGraphicsElement):
+    def getTotalLength(self):
+        return self._measure(3)[0]
+
+    def getPointAtLength(self, distance):
+        return self._ctx.window.DOMPoint(*self._measure(4, distance)[:2])
