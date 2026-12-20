@@ -169,3 +169,36 @@ dc_rect dc_bounds(dc_node* handle)
     auto rect = element(handle).getBoundingClientRect();
     return { rect->x(), rect->y(), rect->width(), rect->height() };
 }
+
+// Generated handles address the root interface subobject, not the Node subobject.
+#include <WebCore/MutationObserver.h>
+#include <WebCore/WindowEventLoop.h>
+#include <WebCore/Page.h>
+
+extern "C" {
+#pragma GCC visibility push(default)
+void* dc_document_handle(dc_document* context)
+{
+    EventTarget* target = context->document.get();
+    target->ref();
+    return target;
+}
+
+void* dc_computed_style(void* handle, const char* pseudo)
+{
+    auto& el = static_cast<Element&>(*static_cast<EventTarget*>(handle));
+    auto* window = el.document().window();
+    return window ? &window->getComputedStyle(el, String::fromUTF8(pseudo)).leakRef() : nullptr;
+}
+
+void dc_checkpoint(dc_document* context)
+{
+    auto& doc = *context->document;
+    MutationObserver::notifyMutationObservers(doc.windowEventLoop());
+    if (auto* page = doc.page()) {
+        doc.updateLayoutIgnorePendingStylesheets();
+        doc.updateResizeObservations(*page);
+    }
+}
+#pragma GCC visibility pop
+}

@@ -139,7 +139,11 @@ if (MARGEN_PROFILE_CORE)
     set(domcore_LIBRARY_TYPE SHARED)
     set(domcore_FRAMEWORKS ${margen_FRAMEWORKS})
     set(domcore_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
-    set(domcore_SOURCES Engine.cpp MargenClients.cpp MargenLoaderStrategy.cpp
+    set(bridge ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/margen)
+    list(APPEND domcore_PRIVATE_INCLUDE_DIRECTORIES ${bridge}/generated
+        ${bridge}/generated/glue ${bridge}/include)
+    file(GLOB webapi_sources CONFIGURE_DEPENDS "${bridge}/generated/glue/*.cpp")
+    set(domcore_SOURCES ${webapi_sources} ${bridge}/cxx/abi.cpp Engine.cpp MargenClients.cpp MargenLoaderStrategy.cpp
         MargenPlatformStrategies.cpp WebKitDefaults.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../native/domcore.cpp)
     WEBKIT_LIBRARY_DECLARE(domcore)

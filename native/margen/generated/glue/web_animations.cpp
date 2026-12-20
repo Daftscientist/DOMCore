@@ -6,6 +6,7 @@
  */
 
 #include "config.h"
+#include <wtf/ReducedResolutionSeconds.h>
 #include "glue/web_animations.h"
 
 using namespace margen::glue;
