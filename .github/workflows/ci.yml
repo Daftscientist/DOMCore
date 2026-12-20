@@ -1,26 +1,31 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
-
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.9", "3.12"]
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      CC: clang-18
+      CXX: clang++-18
+      LLVM_BIN: /usr/lib/llvm-18/bin
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
-      - name: Install compiler and pytest
-        run: |
+          python-version: '3.12'
+      - run: |
           sudo apt-get update
-          sudo apt-get install -y g++ cmake ninja-build
-          python -m pip install pytest
-      - name: Build and test
-        run: CXX=g++ ./scripts/test.sh
+          sudo apt-get install -y $(cat scripts/ubuntu-packages.txt)
+          python -m pip install build pytest
+      - run: scripts/configure.sh --profile core
+      - run: cmake --build build/profile-core --target margen_smoke

@@ -1,19 +1,16 @@
 # Licensing
 
-DOMCore is licensed under the GNU Lesser General Public License, version 2.1 or (at your option) any later version. The license text is [`COPYING.LGPL-2.1`](COPYING.LGPL-2.1).
+DOMCore (originally Margen) contains code under several licences. Each source file keeps its own licence header; this file is a map, not a substitute for them.
 
-Source written for this library (`src/`, `include/domcore.h`, `python/domcore/`, tests, scripts, and docs) carries `SPDX-License-Identifier: LGPL-2.1-or-later` and is copyright the DOMCore contributors.
+| Part | Licence |
+|---|---|
+| Code written for Margen (`webkit/Source/Margen`, build scripts, tests, tools) | GNU Lesser General Public License, version 2.1 or (at your option) any later version. Files carry `SPDX-License-Identifier: LGPL-2.1-or-later`. Copyright (c) 2026 Margen contributors. |
+| WebCore, WTF, bmalloc and JavaScriptCore files taken from WebKit | Per file: mostly the GNU Library General Public License, version 2 or later (text in `webkit/Source/WebCore/LICENSE-LGPL-2`, `LICENSE-LGPL-2.1`), and the 2-clause BSD licence used by Apple (`webkit/Source/WebCore/LICENSE-APPLE`) |
+| Skia (`webkit/Source/ThirdParty/skia`) | BSD 3-clause (`LICENSE` in that directory) |
+| Other bundled libraries (`webkit/Source/ThirdParty/*`, `webkit/Source/WTF/` third-party code such as ICU data, dragonbox, libc++ and LLVM pieces, simde) | Their own licences, in the files named `LICENSE*` or `COPYING*` next to them |
 
-## WebKit sources are not in this revision
+The full LGPL 2.1 text is in `COPYING.LGPL-2.1`.
 
-An earlier revision imported WebKitGTK 2.54.3 and the Margen embedding layer built on it. Those files were WebCore, WTF, bmalloc, and vendored third-party code (including Skia), under the licenses in their own headers: mostly the GNU Library General Public License version 2 or later, the GNU Lesser General Public License version 2.1 or later, and the 2-clause BSD license used by Apple and by Skia.
+The applicable obligations depend on the source and distribution form. Review the licences and relinking requirements before distributing a combined library or applications linked to it (see `docs/LICENSING.md`).
 
-That tree was removed. The DOM in WebCore is not separable from style, layout, and painting, and this project is a DOM library rather than a renderer. No WebKit, Skia, or other vendored-engine source remains in the tree, and the shared library does not link those components.
-
-If you build an older revision, the WebKit licenses in that revision still apply to the files that were present there. This revision does not relicense anyone else's code; it no longer contains it.
-
-## Distribution
-
-The LGPL obligations depend on how you ship a combined work. Read `COPYING.LGPL-2.1` before distributing binaries, especially if you link statically. This file is a map, not legal advice.
-
-See also [`NOTICE.md`](NOTICE.md).
+This is not legal advice. See `NOTICE.md` for attribution and the trademark statement.
