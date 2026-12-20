@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Package the output of scripts/build.sh without building a Python wheel.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+name="domcore-$version-ubuntu24.04-x86_64"
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+sdk="$stage/$name"
+mkdir -p "$sdk/include/margen" "$sdk/lib" dist
+cp native/domcore.h "$sdk/include/"
+cp native/margen/include/margen/abi.h native/margen/generated/margen/*.h "$sdk/include/margen/"
+cp build/profile-core/sdk/libdomcore.so "$sdk/lib/"
+cp LICENSE.md NOTICE.md THIRD_PARTY_NOTICES.md COPYING.LGPL-2.1 docs/OWNERSHIP.md "$sdk/"
+cp -r examples "$sdk/"
+tar -czf "dist/$name.tar.gz" -C "$stage" "$name"
