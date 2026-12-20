@@ -10,6 +10,9 @@
 
 DOMCore provides the web platform’s document and layout APIs as an embeddable native library, without requiring a browser or JavaScript runtime. It uses WebCore to parse HTML, apply CSS and calculate geometry.
 
+> [!NOTE]
+> DOMCore is a proof of concept built on a monolithic WebCore, ahead of the WebCore modularisation work in [Margen](https://github.com/Daftscientist/margen). Margen splits the engine into small crates you link only as needed; DOMCore packages the whole trimmed engine as one library to prove out the APIs, bindings and performance first. Expect the implementation to move onto Margen as that work completes.
+
 ## Start with your language
 
 Pick a guide to install DOMCore and measure your first responsive card. The current downloads target **Ubuntu 24.04 on x86-64**.
