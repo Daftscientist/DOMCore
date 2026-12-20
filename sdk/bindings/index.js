@@ -39,7 +39,7 @@ schema.forEach(([cls, name, kind, result, inputs], op) => {
                 if (!(args[i] instanceof types[t])) throw new TypeError('Expected ' + t);
                 return raw.get(args[i]);
             }
-            if (t === 'string') return String(args[i]);
+            if (t === "string") return String(args[i]);
             if (t === 'bool') return +!!args[i];
             return Number(args[i]);
         });

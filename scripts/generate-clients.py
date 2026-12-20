@@ -124,6 +124,7 @@ for cls in classes:
             result='Node | Element' if ret=='Node' else tt.get(ret,ret)
             ts.append(field+':'+result+(' | null' if nullable else '')+';')
         meth = ('set'+upper(name) if role=='setter' else name)
+        if name=='Document' and cls=='Window': meth='newDocument'
         rn=snake(meth) if idx else 'with_viewport'
         gn=upper(meth) if idx else 'NewWindowWithViewport'
         rp=['&self'] if idx else []
