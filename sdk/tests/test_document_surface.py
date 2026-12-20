@@ -66,3 +66,13 @@ def test_hit_testing():
     assert doc.elementFromPoint(10, 10) is p
     assert doc.elementsFromPoint(10, 10)[0] is p
     assert doc.elementFromPoint(-1, -1) is None
+
+
+def test_visibility_and_namespace_resolution():
+    doc = Document()
+    assert doc.visibilityState == ("hidden" if doc.hidden else "visible")
+    xml = DOMParser().parseFromString('<root xmlns:a="urn:sample"/>', "application/xml")
+    assert xml.hidden and xml.visibilityState == "hidden"
+    resolver = xml.createNSResolver(xml.documentElement)
+    assert resolver is xml.documentElement
+    assert resolver.lookupNamespaceURI("a") == "urn:sample"

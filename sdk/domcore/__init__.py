@@ -259,3 +259,20 @@ def _set_viewport(self, width, height, devicePixelRatio=None):
 
 
 Document.setViewport = _set_viewport
+
+
+def _hidden(self):
+    _web.main_thread()
+    return bool(lib.dc_document_hidden(self._ptr))
+
+
+def _namespace_resolver(self, nodeResolver):
+    _web.main_thread()
+    if not isinstance(nodeResolver, Node):
+        raise TypeError("Expected Node")
+    return nodeResolver
+
+
+Document.hidden = property(_hidden)
+Document.visibilityState = property(lambda self: "hidden" if self.hidden else "visible")
+Document.createNSResolver = _namespace_resolver

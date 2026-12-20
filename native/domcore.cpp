@@ -122,6 +122,11 @@ int dc_end_turn(dc_document* context)
     return 1;
 }
 
+int dc_document_hidden(void* document)
+{
+    return static_cast<Document&>(*static_cast<EventTarget*>(document)).hidden();
+}
+
 int dc_scroll_offset(dc_document* context, int vertical)
 {
     auto* window = context->document->window();

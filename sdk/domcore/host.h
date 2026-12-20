@@ -10,6 +10,7 @@ int dc_animation_time(margen_animation*, int, double*);
 // Calling it synchronously is also valid. Never post a raw unowned page.
 int dc_end_turn(dc_document*);
 void dc_checkpoint(dc_document*);
+int dc_document_hidden(void* document);
 int dc_scroll_offset(dc_document*, int vertical);
 // scope is a Document or ShadowRoot handle. Sheet handles use StyleSheet roots.
 size_t dc_sheet_count(void* scope);
