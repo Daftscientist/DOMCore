@@ -10,6 +10,7 @@ calls = {key: set() for key in _web.operations}
 
 
 def pytest_addoption(parser):
+    parser.addoption("--native-relay")
     parser.addoption("--binding-report", choices=["check", "write"])
 
 
@@ -45,3 +46,28 @@ def pytest_sessionfinish(session, exitstatus):
         if rows != expected:
             print("Binding coverage changed. Review the diff after running --binding-report=write.")
             session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+def pytest_configure(config):
+    path = config.getoption("--native-relay")
+    if not path:
+        return
+    import ctypes
+    import sys
+    from types import SimpleNamespace
+
+    # Preserve CFFI's exact generated types (including structs returned by
+    # value). Every generated operation now crosses a C or C++ call site.
+    native = ctypes.CDLL(path)
+    original = _web.lib
+    class Relay(SimpleNamespace):
+        def __getattr__(self, name):
+            return getattr(original, name)
+    relay = Relay(keepalive=native)
+    for _, _, _, name, *_ in _web.members:
+        address = ctypes.cast(getattr(native, "test_" + name), ctypes.c_void_p).value
+        setattr(relay, name, _web.ffi.cast(_web.ffi.typeof(getattr(original, name)), address))
+    for name, module in list(sys.modules.items()):
+        if name == "domcore" or name.startswith("domcore."):
+            if getattr(module, "lib", None) is original:
+                module.lib = relay
