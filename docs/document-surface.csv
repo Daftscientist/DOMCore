@@ -1,0 +1,186 @@
+Spec,Member,Kind,Python declaration,WebRef declaration
+cssom-view,elementFromPoint,operation,matched,"Element? elementFromPoint(double x, double y);"
+cssom-view,elementsFromPoint,operation,matched,"sequence<Element> elementsFromPoint(double x, double y);"
+cssom-view,caretPositionFromPoint,operation,matched,"CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {});"
+cssom-view,scrollingElement,readonly,matched,readonly attribute Element? scrollingElement;
+cssom-view,getBoxQuads,operation,missing,sequence<DOMQuad> getBoxQuads(optional BoxQuadOptions options = {});
+cssom-view,convertQuadFromNode,operation,missing,"DOMQuad convertQuadFromNode(DOMQuadInit quad, GeometryNode from, optional ConvertCoordinateOptions options = {});"
+cssom-view,convertRectFromNode,operation,missing,"DOMQuad convertRectFromNode(DOMRectReadOnly rect, GeometryNode from, optional ConvertCoordinateOptions options = {});"
+cssom-view,convertPointFromNode,operation,missing,"DOMPoint convertPointFromNode(DOMPointInit point, GeometryNode from, optional ConvertCoordinateOptions options = {});"
+cssom,styleSheets,readonly,matched,[SameObject] readonly attribute StyleSheetList styleSheets;
+cssom,adoptedStyleSheets,writable,matched,attribute ObservableArray<CSSStyleSheet> adoptedStyleSheets;
+dom,getElementById,operation,matched,Element? getElementById(DOMString elementId);
+dom,customElementRegistry,readonly,missing,readonly attribute CustomElementRegistry? customElementRegistry;
+dom,children,readonly,matched,[SameObject] readonly attribute HTMLCollection children;
+dom,firstElementChild,readonly,matched,readonly attribute Element? firstElementChild;
+dom,lastElementChild,readonly,matched,readonly attribute Element? lastElementChild;
+dom,childElementCount,readonly,matched,readonly attribute unsigned long childElementCount;
+dom,prepend,operation,matched,"[CEReactions, Unscopable] undefined prepend((Node or DOMString)... nodes);"
+dom,append,operation,matched,"[CEReactions, Unscopable] undefined append((Node or DOMString)... nodes);"
+dom,replaceChildren,operation,matched,"[CEReactions, Unscopable] undefined replaceChildren((Node or DOMString)... nodes);"
+dom,moveBefore,operation,matched,"[CEReactions] undefined moveBefore(Node node, Node? child);"
+dom,querySelector,operation,matched,Element? querySelector(DOMString selectors);
+dom,querySelectorAll,operation,matched,[NewObject] NodeList querySelectorAll(DOMString selectors);
+dom,constructor,constructor,matched,constructor();
+dom,implementation,readonly,matched,[SameObject] readonly attribute DOMImplementation implementation;
+dom,URL,readonly,matched,readonly attribute USVString URL;
+dom,documentURI,readonly,matched,readonly attribute USVString documentURI;
+dom,compatMode,readonly,matched,readonly attribute DOMString compatMode;
+dom,characterSet,readonly,matched,readonly attribute DOMString characterSet;
+dom,charset,readonly,matched,readonly attribute DOMString charset;
+dom,inputEncoding,readonly,matched,readonly attribute DOMString inputEncoding;
+dom,contentType,readonly,matched,readonly attribute DOMString contentType;
+dom,doctype,readonly,matched,readonly attribute DocumentType? doctype;
+dom,documentElement,readonly,matched,readonly attribute Element? documentElement;
+dom,getElementsByTagName,operation,matched,HTMLCollection getElementsByTagName(DOMString qualifiedName);
+dom,getElementsByTagNameNS,operation,matched,"HTMLCollection getElementsByTagNameNS(DOMString? namespace, DOMString localName);"
+dom,getElementsByClassName,operation,matched,HTMLCollection getElementsByClassName(DOMString classNames);
+dom,createElement,operation,matched,"[CEReactions, NewObject] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {});"
+dom,createElementNS,operation,matched,"[CEReactions, NewObject] Element createElementNS(DOMString? namespace, DOMString qualifiedName, optional (DOMString or ElementCreationOptions) options = {});"
+dom,createDocumentFragment,operation,matched,[NewObject] DocumentFragment createDocumentFragment();
+dom,createTextNode,operation,matched,[NewObject] Text createTextNode(DOMString data);
+dom,createCDATASection,operation,matched,[NewObject] CDATASection createCDATASection(DOMString data);
+dom,createComment,operation,matched,[NewObject] Comment createComment(DOMString data);
+dom,createProcessingInstruction,operation,matched,"[NewObject] ProcessingInstruction createProcessingInstruction(DOMString target, DOMString data);"
+dom,importNode,operation,matched,"[CEReactions, NewObject] Node importNode(Node node, optional (boolean or ImportNodeOptions) options = false);"
+dom,adoptNode,operation,matched,[CEReactions] Node adoptNode(Node node);
+dom,createAttribute,operation,matched,[NewObject] Attr createAttribute(DOMString localName);
+dom,createAttributeNS,operation,matched,"[NewObject] Attr createAttributeNS(DOMString? namespace, DOMString qualifiedName);"
+dom,createEvent,operation,matched,[NewObject] Event createEvent(DOMString interface);
+dom,createRange,operation,matched,[NewObject] Range createRange();
+dom,createNodeIterator,operation,matched,"[NewObject] NodeIterator createNodeIterator(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null);"
+dom,createTreeWalker,operation,matched,"[NewObject] TreeWalker createTreeWalker(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null);"
+dom,createExpression,operation,missing,"[NewObject] XPathExpression createExpression(DOMString expression, optional XPathNSResolver? resolver = null);"
+dom,createNSResolver,operation,matched,Node createNSResolver(Node nodeResolver);
+dom,evaluate,operation,missing,"XPathResult evaluate(DOMString expression, Node contextNode, optional XPathNSResolver? resolver = null, optional unsigned short type = 0, optional XPathResult? result = null);"
+html,parseHTMLUnsafe,operation,matched,"static Document parseHTMLUnsafe((TrustedHTML or DOMString) html, optional (ParseHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {});"
+html,parseHTML,operation,missing,"static Document parseHTML(DOMString html, optional SetHTMLOptions options = {});"
+html,location,readonly,missing,"[PutForwards=href, LegacyUnforgeable] readonly attribute Location? location;"
+html,domain,writable,matched,attribute USVString domain;
+html,referrer,readonly,matched,readonly attribute USVString referrer;
+html,cookie,writable,matched,attribute USVString cookie;
+html,lastModified,readonly,matched,readonly attribute DOMString lastModified;
+html,readyState,readonly,matched,readonly attribute DocumentReadyState readyState;
+html,title,writable,matched,[CEReactions] attribute DOMString title;
+html,dir,writable,matched,[CEReactions] attribute DOMString dir;
+html,body,writable,matched,[CEReactions] attribute HTMLElement? body;
+html,head,readonly,matched,readonly attribute HTMLHeadElement? head;
+html,images,readonly,matched,[SameObject] readonly attribute HTMLCollection images;
+html,embeds,readonly,matched,[SameObject] readonly attribute HTMLCollection embeds;
+html,plugins,readonly,matched,[SameObject] readonly attribute HTMLCollection plugins;
+html,links,readonly,matched,[SameObject] readonly attribute HTMLCollection links;
+html,forms,readonly,matched,[SameObject] readonly attribute HTMLCollection forms;
+html,scripts,readonly,matched,[SameObject] readonly attribute HTMLCollection scripts;
+html,getElementsByName,operation,matched,NodeList getElementsByName(DOMString elementName);
+html,currentScript,readonly,matched,readonly attribute HTMLOrSVGScriptElement? currentScript;
+html,open,operation,missing,"[CEReactions] Document open(optional DOMString unused1, optional DOMString unused2);"
+html,open,operation,missing,"WindowProxy? open(USVString url, DOMString name, DOMString features);"
+html,close,operation,matched,[CEReactions] undefined close();
+html,write,operation,matched,[CEReactions] undefined write((TrustedHTML or DOMString)... text);
+html,writeln,operation,matched,[CEReactions] undefined writeln((TrustedHTML or DOMString)... text);
+html,defaultView,readonly,matched,readonly attribute WindowProxy? defaultView;
+html,hasFocus,operation,matched,boolean hasFocus();
+html,designMode,writable,matched,[CEReactions] attribute DOMString designMode;
+html,execCommand,operation,matched,"[CEReactions] boolean execCommand(DOMString commandId, optional boolean showUI = false, optional DOMString value = """");"
+html,queryCommandEnabled,operation,matched,boolean queryCommandEnabled(DOMString commandId);
+html,queryCommandIndeterm,operation,matched,boolean queryCommandIndeterm(DOMString commandId);
+html,queryCommandState,operation,matched,boolean queryCommandState(DOMString commandId);
+html,queryCommandSupported,operation,matched,boolean queryCommandSupported(DOMString commandId);
+html,queryCommandValue,operation,matched,DOMString queryCommandValue(DOMString commandId);
+html,hidden,readonly,matched,readonly attribute boolean hidden;
+html,visibilityState,readonly,matched,readonly attribute DocumentVisibilityState visibilityState;
+html,onreadystatechange,writable,matched,[LegacyLenientThis] attribute EventHandler onreadystatechange;
+html,onvisibilitychange,writable,matched,attribute EventHandler onvisibilitychange;
+html,activeElement,readonly,matched,readonly attribute Element? activeElement;
+html,onabort,writable,matched,attribute EventHandler onabort;
+html,onauxclick,writable,matched,attribute EventHandler onauxclick;
+html,onbeforeinput,writable,matched,attribute EventHandler onbeforeinput;
+html,onbeforematch,writable,matched,attribute EventHandler onbeforematch;
+html,onbeforetoggle,writable,matched,attribute EventHandler onbeforetoggle;
+html,onblur,writable,matched,attribute EventHandler onblur;
+html,oncancel,writable,matched,attribute EventHandler oncancel;
+html,oncanplay,writable,matched,attribute EventHandler oncanplay;
+html,oncanplaythrough,writable,matched,attribute EventHandler oncanplaythrough;
+html,onchange,writable,matched,attribute EventHandler onchange;
+html,onclick,writable,matched,attribute EventHandler onclick;
+html,onclose,writable,matched,attribute EventHandler onclose;
+html,oncommand,writable,matched,attribute EventHandler oncommand;
+html,oncontextlost,writable,matched,attribute EventHandler oncontextlost;
+html,oncontextmenu,writable,matched,attribute EventHandler oncontextmenu;
+html,oncontextrestored,writable,matched,attribute EventHandler oncontextrestored;
+html,oncopy,writable,matched,attribute EventHandler oncopy;
+html,oncuechange,writable,matched,attribute EventHandler oncuechange;
+html,oncut,writable,matched,attribute EventHandler oncut;
+html,ondblclick,writable,matched,attribute EventHandler ondblclick;
+html,ondrag,writable,matched,attribute EventHandler ondrag;
+html,ondragend,writable,matched,attribute EventHandler ondragend;
+html,ondragenter,writable,matched,attribute EventHandler ondragenter;
+html,ondragleave,writable,matched,attribute EventHandler ondragleave;
+html,ondragover,writable,matched,attribute EventHandler ondragover;
+html,ondragstart,writable,matched,attribute EventHandler ondragstart;
+html,ondrop,writable,matched,attribute EventHandler ondrop;
+html,ondurationchange,writable,matched,attribute EventHandler ondurationchange;
+html,onemptied,writable,matched,attribute EventHandler onemptied;
+html,onended,writable,matched,attribute EventHandler onended;
+html,onerror,writable,matched,attribute OnErrorEventHandler onerror;
+html,onfocus,writable,matched,attribute EventHandler onfocus;
+html,onformdata,writable,matched,attribute EventHandler onformdata;
+html,oninput,writable,matched,attribute EventHandler oninput;
+html,oninvalid,writable,matched,attribute EventHandler oninvalid;
+html,onkeydown,writable,matched,attribute EventHandler onkeydown;
+html,onkeypress,writable,matched,attribute EventHandler onkeypress;
+html,onkeyup,writable,matched,attribute EventHandler onkeyup;
+html,onload,writable,matched,attribute EventHandler onload;
+html,onloadeddata,writable,matched,attribute EventHandler onloadeddata;
+html,onloadedmetadata,writable,matched,attribute EventHandler onloadedmetadata;
+html,onloadstart,writable,matched,attribute EventHandler onloadstart;
+html,onmousedown,writable,matched,attribute EventHandler onmousedown;
+html,onmouseenter,writable,matched,[LegacyLenientThis] attribute EventHandler onmouseenter;
+html,onmouseleave,writable,matched,[LegacyLenientThis] attribute EventHandler onmouseleave;
+html,onmousemove,writable,matched,attribute EventHandler onmousemove;
+html,onmouseout,writable,matched,attribute EventHandler onmouseout;
+html,onmouseover,writable,matched,attribute EventHandler onmouseover;
+html,onmouseup,writable,matched,attribute EventHandler onmouseup;
+html,onpaste,writable,matched,attribute EventHandler onpaste;
+html,onpause,writable,matched,attribute EventHandler onpause;
+html,onplay,writable,matched,attribute EventHandler onplay;
+html,onplaying,writable,matched,attribute EventHandler onplaying;
+html,onprogress,writable,matched,attribute EventHandler onprogress;
+html,onratechange,writable,matched,attribute EventHandler onratechange;
+html,onreset,writable,matched,attribute EventHandler onreset;
+html,onresize,writable,matched,attribute EventHandler onresize;
+html,onscroll,writable,matched,attribute EventHandler onscroll;
+html,onscrollend,writable,matched,attribute EventHandler onscrollend;
+html,onsecuritypolicyviolation,writable,matched,attribute EventHandler onsecuritypolicyviolation;
+html,onseeked,writable,matched,attribute EventHandler onseeked;
+html,onseeking,writable,matched,attribute EventHandler onseeking;
+html,onselect,writable,matched,attribute EventHandler onselect;
+html,onslotchange,writable,matched,attribute EventHandler onslotchange;
+html,onstalled,writable,matched,attribute EventHandler onstalled;
+html,onsubmit,writable,matched,attribute EventHandler onsubmit;
+html,onsuspend,writable,matched,attribute EventHandler onsuspend;
+html,ontimeupdate,writable,matched,attribute EventHandler ontimeupdate;
+html,ontoggle,writable,matched,attribute EventHandler ontoggle;
+html,onvolumechange,writable,matched,attribute EventHandler onvolumechange;
+html,onwaiting,writable,matched,attribute EventHandler onwaiting;
+html,onwebkitanimationend,writable,matched,attribute EventHandler onwebkitanimationend;
+html,onwebkitanimationiteration,writable,matched,attribute EventHandler onwebkitanimationiteration;
+html,onwebkitanimationstart,writable,matched,attribute EventHandler onwebkitanimationstart;
+html,onwebkittransitionend,writable,matched,attribute EventHandler onwebkittransitionend;
+html,onwheel,writable,matched,attribute EventHandler onwheel;
+html,fgColor,writable,matched,[CEReactions] attribute [LegacyNullToEmptyString] DOMString fgColor;
+html,linkColor,writable,matched,[CEReactions] attribute [LegacyNullToEmptyString] DOMString linkColor;
+html,vlinkColor,writable,matched,[CEReactions] attribute [LegacyNullToEmptyString] DOMString vlinkColor;
+html,alinkColor,writable,matched,[CEReactions] attribute [LegacyNullToEmptyString] DOMString alinkColor;
+html,bgColor,writable,matched,[CEReactions] attribute [LegacyNullToEmptyString] DOMString bgColor;
+html,anchors,readonly,matched,[SameObject] readonly attribute HTMLCollection anchors;
+html,applets,readonly,matched,[SameObject] readonly attribute HTMLCollection applets;
+html,clear,operation,matched,undefined clear();
+html,captureEvents,operation,matched,undefined captureEvents();
+html,releaseEvents,operation,matched,undefined releaseEvents();
+html,all,readonly,missing,[SameObject] readonly attribute HTMLAllCollection all;
+selection-api,getSelection,operation,matched,Selection? getSelection();
+selection-api,onselectstart,writable,matched,attribute EventHandler onselectstart;
+selection-api,onselectionchange,writable,matched,attribute EventHandler onselectionchange;
+web-animations,timeline,readonly,matched,readonly attribute DocumentTimeline timeline;
+web-animations,getAnimations,operation,matched,sequence<Animation> getAnimations();

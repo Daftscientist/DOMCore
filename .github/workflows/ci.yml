@@ -37,6 +37,8 @@ jobs:
           python -m pip install dist/*.whl
           cd "$RUNNER_TEMP"
           python -m pytest -q "$GITHUB_WORKSPACE/sdk/tests" --binding-report=check
+          python "$GITHUB_WORKSPACE/scripts/document-surface.py"
+          git -C "$GITHUB_WORKSPACE" diff --exit-code -- docs/document-surface.csv
       - uses: actions/upload-artifact@v4
         with:
           name: domcore-ubuntu-24.04-x86_64

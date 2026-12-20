@@ -2,6 +2,8 @@
 
 ## 0.4.0
 
+- Connect synthetic handler properties to native event targets and release removed listener callbacks. Expose document visibility and namespace resolver identity.
+
 - Python now delivers observers automatically. Synchronous callbacks can run before an edit returns. Use `with doc.batch():` for grouped edits and manual takeRecords. Running asyncio loops coalesce callbacks with call_soon.
 - Add [native host turns](docs/HOST.md), live viewport resizing, adopted stylesheets for documents and shadow roots, and window scroll offsets.
 - Support explicit cross-document adoption and detached parseHTMLUnsafe on ordinary HTML. Report UTF-8 for host input.

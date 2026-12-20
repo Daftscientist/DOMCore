@@ -359,7 +359,7 @@ Document,applets,getter,
 Document,ariaNotify,,
 Document,bgColor,getter,
 Document,bgColor,setter,
-Document,body,getter,test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_contract.py::test_event_bubbling | test_contract.py::test_inline_style | test_contract.py::test_subtree | test_document.py::test_live_style_and_layout | test_document_surface.py::test_collections | test_document_surface.py::test_factories | test_environment.py::test_queries | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_worker_rejects_access_and_can_drop_last_reference | test_turns.py::test_async_delivery | test_turns.py::test_sync_delivery | test_web_api.py::test_drag_data_and_synthetic_event | test_web_api.py::test_html_live_collections_and_class_list | test_web_api.py::test_mutation_records
+Document,body,getter,test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_contract.py::test_event_bubbling | test_contract.py::test_inline_style | test_contract.py::test_subtree | test_document.py::test_live_style_and_layout | test_document_surface.py::test_collections | test_document_surface.py::test_factories | test_environment.py::test_queries | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_worker_rejects_access_and_can_drop_last_reference | test_turns.py::test_async_delivery | test_turns.py::test_sync_delivery | test_web_api.py::test_drag_data_and_synthetic_event | test_web_api.py::test_html_live_collections_and_class_list | test_web_api.py::test_mutation_records
 Document,body,setter,
 Document,captureEvents,,
 Document,caretPositionFromPoint,,
@@ -394,7 +394,7 @@ Document,designMode,setter,
 Document,dir,getter,
 Document,dir,setter,test_document_surface.py::test_metadata
 Document,doctype,getter,test_document_surface.py::test_metadata
-Document,documentElement,getter,test_document.py::test_live_style_and_layout | test_document_surface.py::test_factories | test_document_surface.py::test_metadata | test_document_surface.py::test_xml_factories | test_environment.py::test_xml
+Document,documentElement,getter,test_document.py::test_live_style_and_layout | test_document_surface.py::test_factories | test_document_surface.py::test_metadata | test_document_surface.py::test_visibility_and_namespace_resolution | test_document_surface.py::test_xml_factories | test_environment.py::test_xml
 Document,documentURI,getter,test_document_surface.py::test_metadata
 Document,domain,getter,
 Document,domain,setter,
@@ -432,7 +432,7 @@ Document,queryCommandIndeterm,,
 Document,queryCommandState,,
 Document,queryCommandSupported,,
 Document,queryCommandValue,,
-Document,querySelector,,test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_context.py::test_target_context[MutationObserver] | test_context.py::test_target_context[ResizeObserver] | test_contract.py::test_cascade | test_contract.py::test_event_bubbling | test_contract.py::test_selection_lifecycle | test_contract.py::test_shadow | test_contract.py::test_subtree | test_contract.py::test_text_range | test_document.py::test_detached | test_document.py::test_live_style_and_layout | test_document.py::test_print_media | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections | test_document_surface.py::test_hit_testing | test_environment.py::test_xml | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_lifetime.py::test_repeated_grid_documents | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_turns.py::test_sheets | test_turns.py::test_viewport | test_web_api.py::test_cssom_rule_and_geometry | test_web_api.py::test_element_animate_and_seek | test_web_api.py::test_resize_observation | test_web_api.py::test_selection | test_web_api.py::test_variadic_nodes_and_traversal
+Document,querySelector,,test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_context.py::test_target_context[MutationObserver] | test_context.py::test_target_context[ResizeObserver] | test_contract.py::test_cascade | test_contract.py::test_event_bubbling | test_contract.py::test_selection_lifecycle | test_contract.py::test_shadow | test_contract.py::test_subtree | test_contract.py::test_text_range | test_document.py::test_detached | test_document.py::test_live_style_and_layout | test_document.py::test_print_media | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections | test_document_surface.py::test_hit_testing | test_environment.py::test_xml | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_lifetime.py::test_repeated_grid_documents | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_turns.py::test_event_properties | test_turns.py::test_sheets | test_turns.py::test_viewport | test_web_api.py::test_cssom_rule_and_geometry | test_web_api.py::test_element_animate_and_seek | test_web_api.py::test_resize_observation | test_web_api.py::test_selection | test_web_api.py::test_variadic_nodes_and_traversal
 Document,querySelectorAll,,test_contract.py::test_grid
 Document,readyState,getter,
 Document,referrer,getter,
@@ -658,25 +658,25 @@ Event,cancelBubble,getter,
 Event,cancelBubble,setter,
 Event,cancelable,getter,test_document_surface.py::test_factories
 Event,composed,getter,
-Event,constructor,,test_context.py::test_adoption | test_contract.py::test_event_bubbling
-Event,currentTarget,getter,test_contract.py::test_event_bubbling
+Event,constructor,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_event_properties
+Event,currentTarget,getter,test_contract.py::test_event_bubbling | test_turns.py::test_event_properties
 Event,defaultPrevented,getter,
 Event,eventPhase,getter,
 Event,initEvent,,test_document_surface.py::test_factories
 Event,isTrusted,getter,
-Event,preventDefault,,test_contract.py::test_event_bubbling
+Event,preventDefault,,test_contract.py::test_event_bubbling | test_turns.py::test_event_properties
 Event,returnValue,getter,
 Event,returnValue,setter,
 Event,srcElement,getter,
 Event,stopImmediatePropagation,,
 Event,stopPropagation,,
-Event,target,getter,test_context.py::test_adoption | test_contract.py::test_event_bubbling
+Event,target,getter,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_event_properties
 Event,timeStamp,getter,
 Event,type,getter,test_document_surface.py::test_factories
-EventTarget,addEventListener,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_listener_cycle_is_collectable | test_web_api.py::test_drag_data_and_synthetic_event
+EventTarget,addEventListener,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_event_properties | test_web_api.py::test_drag_data_and_synthetic_event
 EventTarget,constructor,,
-EventTarget,dispatchEvent,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_web_api.py::test_drag_data_and_synthetic_event
-EventTarget,removeEventListener,,test_context.py::test_adoption | test_contract.py::test_event_bubbling
+EventTarget,dispatchEvent,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_event_properties | test_web_api.py::test_drag_data_and_synthetic_event
+EventTarget,removeEventListener,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_event_properties
 FocusEvent,constructor,,
 FocusEvent,relatedTarget,getter,
 FormData,append,,
@@ -1635,7 +1635,7 @@ Node,baseURI,getter,test_document_surface.py::test_metadata
 Node,childNodes,getter,test_contract.py::test_text_range
 Node,cloneNode,,test_web_api.py::test_variadic_nodes_and_traversal
 Node,compareDocumentPosition,,
-Node,contains,,test_contract.py::test_fragment_and_siblings
+Node,contains,,test_contract.py::test_fragment_and_siblings | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive
 Node,firstChild,getter,test_context.py::test_adoption | test_context.py::test_import | test_contract.py::test_text_range | test_document_surface.py::test_factories | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_web_api.py::test_selection
 Node,getRootNode,,test_contract.py::test_shadow
 Node,hasChildNodes,,test_contract.py::test_fragment_and_siblings
@@ -1645,7 +1645,7 @@ Node,isDefaultNamespace,,
 Node,isEqualNode,,
 Node,isSameNode,,
 Node,lastChild,getter,test_contract.py::test_fragment_and_siblings | test_document_surface.py::test_factories
-Node,lookupNamespaceURI,,
+Node,lookupNamespaceURI,,test_document_surface.py::test_visibility_and_namespace_resolution
 Node,lookupPrefix,,
 Node,nextSibling,getter,
 Node,nodeName,getter,
