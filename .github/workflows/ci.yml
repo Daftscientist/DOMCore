@@ -32,7 +32,7 @@ jobs:
         run: |
           python -m pip install dist/*.whl
           cd "$RUNNER_TEMP"
-          python -m pytest -q "$GITHUB_WORKSPACE/sdk/tests"
+          python -m pytest -q "$GITHUB_WORKSPACE/sdk/tests" --binding-report=check
       - uses: actions/upload-artifact@v4
         with:
           name: domcore-ubuntu-24.04-x86_64
