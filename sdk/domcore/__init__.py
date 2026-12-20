@@ -239,3 +239,22 @@ def _parse_unsafe(html):
 
 
 Document.parseHTMLUnsafe = staticmethod(_parse_unsafe)
+
+
+def _set_viewport(self, width, height, devicePixelRatio=None):
+    _web.main_thread()
+    ctx = self._ctx
+    view = self.defaultView
+    if view is None:
+        raise DOMException("InvalidStateError")
+    if any(type(n) is not int or not 0 < n <= 2147483647 for n in (width, height)):
+        raise ValueError("Viewport dimensions must be positive int32 values")
+    scale = ctx.viewport[2] if devicePixelRatio is None else devicePixelRatio
+    if not lib.dc_set_viewport(ctx.page, width, height, scale):
+        raise ValueError("Invalid viewport")
+    ctx.viewport = (width, height, scale)
+    view.innerWidth, view.innerHeight, view.devicePixelRatio = ctx.viewport
+    ctx.end_turn()
+
+
+Document.setViewport = _set_viewport

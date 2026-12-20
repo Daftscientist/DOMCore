@@ -63,6 +63,16 @@ dc_document* dc_open(const char* html, size_t size, const char* mime, int width,
     return context.release();
 }
 
+int dc_set_viewport(dc_document* context, int width, int height, double scale)
+{
+    if (!context || !context->page || width < 1 || height < 1 || !std::isfinite(scale)
+        || scale < 0.001 || scale > 1000)
+        return 0;
+    context->page->setViewport(width, height, static_cast<float>(scale));
+    context->document->updateLayoutIgnorePendingStylesheets();
+    return 1;
+}
+
 void dc_close(dc_document* context) { delete context; }
 // Generated handles address the root interface subobject, not the Node subobject.
 #include "MutationObserver.h"

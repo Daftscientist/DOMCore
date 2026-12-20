@@ -23,6 +23,7 @@ typedef struct dc_frame {
 dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height,
     double scale, const char* url, int detached, int print_media, int dark);
 void dc_close(dc_document*);
+int dc_set_viewport(dc_document*, int width, int height, double scale);
 // After host calls, post one main-thread dc_checkpoint when this returns 1.
 // Calling it synchronously is also valid. Never post a raw unowned page.
 int dc_end_turn(dc_document*);

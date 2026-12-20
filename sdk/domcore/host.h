@@ -2,6 +2,7 @@
 typedef struct dc_document dc_document;
 dc_document* dc_open(const char*, size_t, const char*, int, int, double, const char*, int, int, int);
 void dc_close(dc_document*);
+int dc_set_viewport(dc_document*, int width, int height, double scale);
 margen_document* dc_document_handle(dc_document*);
 margen_css_style_declaration* dc_computed_style(margen_element*, const char*);
 int dc_animation_time(margen_animation*, int, double*);

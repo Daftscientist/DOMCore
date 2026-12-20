@@ -56,3 +56,23 @@ def test_sheets():
     assert el.offsetWidth != 71 and shadow.querySelector("p").offsetWidth == 71
     with pytest.raises(DOMException):
         Document().adoptedStyleSheets = [sheet]
+
+
+def test_viewport():
+    doc = Document("""<!doctype html><style>body{margin:0}main{width:50vw}
+        @media(max-width:600px){main{height:80px}}</style><main></main>""", width=800)
+    view = doc.defaultView
+    media = view.matchMedia("(max-width:600px)")
+    main = doc.querySelector("main")
+    widths = []
+    resize = ResizeObserver(lambda entries, _: widths.append(entries[0].contentRect.width))
+    resize.observe(main)
+    assert main.offsetWidth == 400 and not media.matches
+    doc.setViewport(500, 300, 2)
+    assert media.matches and main.offsetHeight == 80
+    assert view.innerWidth == 500 and view.innerHeight == 300 and view.devicePixelRatio == 2
+    assert main.offsetWidth == widths[-1] == 250
+    with pytest.raises(ValueError):
+        doc.setViewport(0, 300)
+    with pytest.raises(DOMException):
+        Document.parseHTMLUnsafe("").setViewport(500, 300)
