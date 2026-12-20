@@ -105,7 +105,8 @@ def wrap(context, ptr, borrowed=False):
         obj._owner = context.owner()
     obj._ptr = ffi.cast(key + "*", ptr)
     context.objects[address] = obj
-    weakref.finalize(obj, release, getattr(lib, key + "_release"), obj._ptr, context.lease)
+    obj._leases = [context.lease]
+    weakref.finalize(obj, release, getattr(lib, key + "_release"), obj._ptr, obj._leases)
     return obj
 
 
@@ -266,10 +267,9 @@ def _invoke(ctx, obj, owner, name, values, role):
         keep = []
         for i, t in enumerate(signature.args[start:end]):
             if i < len(supplied):
-                # importNode copies into the receiving document. All other
-                # operations retain the usual single-context check.
+                # WebCore validates document transfers before changing ownership.
                 source = supplied[i]
-                foreign = owner == "Document" and name == "importNode" and i == 0
+                foreign = owner == "Document" and name in ("importNode", "adoptNode") and i == 0
                 scope = source._ctx if foreign and isinstance(source, types["margen_node"]) else ctx
                 args.append(argument(scope, t, source, keep))
             elif f"{symbol}:{i+start}" in defaults and t.kind != "pointer":
@@ -294,11 +294,45 @@ def _invoke(ctx, obj, owner, name, values, role):
             raise error
         if status:
             check(value)
+            if owner == "Document" and name == "adoptNode" and values[0]._ctx is not ctx:
+                _transfer_nodes(values[0]._ctx, ctx, obj)
             converted = output(ctx, result[0], signature.args[-1].item) if out else None
         else:
             converted = output(ctx, value, signature.result)
         return defaults.get(f"{symbol}:return") if converted is None else converted
     raise TypeError(f"No matching signature for {owner}.{name}")
+
+
+def _transfer_nodes(source, target, document):
+    # Consult WebCore after successful adoption. This also finds cached Attr
+    # nodes and shadow descendants, which contains() would miss.
+    moved = set()
+    for address, node in list(source.objects.items()):
+        if not isinstance(node, types["margen_node"]):
+            continue
+        parent = lib.margen_node_owner_document(ffi.cast("margen_node*", node._ptr))
+        if not parent:
+            continue
+        matches = parent == ffi.cast("margen_document*", document._ptr)
+        lib.margen_document_release(parent)
+        if matches:
+            moved.add(address)
+            _move_wrapper(source, target, node, address)
+    for key, listener in list(source.listeners.items()):
+        if key[0] in moved:
+            target.listeners[key] = source.listeners.pop(key)
+            _move_wrapper(source, target, listener, int(ffi.cast("uintptr_t", listener._ptr)))
+            cb = listener._callback
+            cb.ctx = target
+            target.callbacks[id(cb)] = source.callbacks.pop(id(cb))
+    source.end_turn()
+
+
+def _move_wrapper(source, target, obj, address):
+    source.objects.pop(address, None)
+    target.objects[address] = obj
+    obj._ctx, obj._owner = target, target.owner()
+    obj._leases[0] = target.lease
 
 
 def install(owner, name, role):
@@ -408,6 +442,7 @@ def event_listener(self, event, fn, *options, remove=False):
             return
         cb = Callback(ctx, fn)
         listener = wrap(ctx, lib.margen_event_listener_new(_event, cb.token, _forget))
+        listener._callback = cb
         ctx.listeners[key] = listener
     name = "removeEventListener" if remove else "addEventListener"
     invoke(ctx, self, "EventTarget", name, (event, listener, *options))

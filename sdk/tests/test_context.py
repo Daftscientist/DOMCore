@@ -50,3 +50,30 @@ def test_target_context(observer):
     ob.disconnect()
     el.style.width = "90px"
     assert len(seen) == count
+
+
+def test_adoption():
+    import gc
+    source = Document.parseHTMLUnsafe("<main><b id='a'>A</b></main>")
+    target = Document()
+    root = source.querySelector("main")
+    child = root.firstChild
+    text = child.firstChild
+    attr = child.getAttributeNode("id")
+    seen = []
+    def record(event):
+        seen.append(event.target)
+    child.addEventListener("example", record)
+    assert target.adoptNode(root) is root
+    assert source.querySelector("main") is None
+    target.body.appendChild(root)
+    del source
+    gc.collect()
+    assert target.getElementById("a") is child
+    assert child.firstChild is text and text.ownerDocument is target
+    assert attr.ownerDocument is target and attr.ownerElement is child
+    child.dispatchEvent(target.defaultView.Event("example"))
+    child.removeEventListener("example", record)
+    child.dispatchEvent(target.defaultView.Event("example"))
+    assert seen == [child]
+    assert child.getBoundingClientRect().width > 0

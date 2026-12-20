@@ -232,3 +232,10 @@ def _set_sheets(root, values):
 
 Document.batch = _batch
 Document.adoptedStyleSheets = ShadowRoot.adoptedStyleSheets = property(_Sheets, _set_sheets)
+
+
+def _parse_unsafe(html):
+    return DOMParser().parseFromString(html, "text/html")
+
+
+Document.parseHTMLUnsafe = staticmethod(_parse_unsafe)
