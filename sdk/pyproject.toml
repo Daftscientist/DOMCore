@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "domcore"
+version = "0.2.0a1"
+description = "Query and measure HTML with WebCore from Python"
+requires-python = ">=3.10"
+license = {text = "LGPL-2.1-or-later and bundled third-party licenses"}
+authors = [{name = "DOMCore contributors"}]
+classifiers = ["Development Status :: 3 - Alpha", "Operating System :: POSIX :: Linux"]
+
+[project.urls]
+Source = "https://github.com/Daftscientist/DOMCore"
+Issues = "https://github.com/Daftscientist/DOMCore/issues"
+
+[tool.setuptools]
+packages = ["domcore"]

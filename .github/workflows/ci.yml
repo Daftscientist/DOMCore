@@ -14,9 +14,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
-      CC: clang-18
-      CXX: clang++-18
-      LLVM_BIN: /usr/lib/llvm-18/bin
+      CC: clang-19
+      CXX: clang++-19
+      LLVM_BIN: /usr/lib/llvm-19/bin
       CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
       - uses: actions/checkout@v4
@@ -27,5 +27,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y $(cat scripts/ubuntu-packages.txt)
           python -m pip install build pytest
-      - run: scripts/configure.sh --profile core
-      - run: cmake --build build/profile-core --target margen_smoke
+      - run: scripts/build-sdk.sh
+      - name: Install and test the Linux wheel outside the checkout
+        run: |
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          python -m pytest -q "$GITHUB_WORKSPACE/sdk/tests"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: domcore-ubuntu-24.04-x86_64
+          path: dist/*.whl
+          if-no-files-found: error

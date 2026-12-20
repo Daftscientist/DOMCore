@@ -5,6 +5,9 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)"
 export PROJECT_ROOT
 
 # Compiler: clang-20 where installed, plain clang otherwise.
+if ! command -v clang-20 >/dev/null 2>&1 && command -v clang-19 >/dev/null 2>&1; then
+  export CC="${CC:-clang-19}" CXX="${CXX:-clang++-19}" LLVM_BIN="${LLVM_BIN:-/usr/lib/llvm-19/bin}"
+fi
 if command -v clang-20 >/dev/null 2>&1; then
   export CC="${CC:-clang-20}" CXX="${CXX:-clang++-20}" LLVM_BIN="${LLVM_BIN:-/usr/lib/llvm-20/bin}"
 else
