@@ -4,7 +4,7 @@ import math
 import weakref
 
 from . import _web
-from ._web import DOMException, ffi, lib
+from ._web import DOMException, CSS, ffi, lib
 
 globals().update({cls.__name__: cls for cls in _web.types.values()})
 
@@ -97,3 +97,4 @@ class DOMParser:
         if mime != "text/html":
             raise TypeError("The detached parser currently supports text/html")
         return Document(source, contentType=mime, _detached=True)
+from . import _animation

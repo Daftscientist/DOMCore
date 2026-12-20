@@ -247,6 +247,15 @@ static inline void computeMissingKeyframeOffsets(Vector<KeyframeEffect::ParsedKe
     }
 }
 
+// DOMCore supplies Web IDL values without a script execution environment.
+void KeyframeEffect::setNativeKeyframes(Vector<ParsedKeyframe>&& keyframes)
+{
+    computeMissingKeyframeOffsets(keyframes, nullptr, animation());
+    m_parsedKeyframes = WTF::move(keyframes);
+    clearBlendingKeyframes();
+    invalidate();
+}
+
 Ref<KeyframeEffect> KeyframeEffect::create(Ref<KeyframeEffect>&& source)
 {
     auto keyframeEffect = adoptRef(*new KeyframeEffect(nullptr, { }));

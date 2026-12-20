@@ -82,3 +82,25 @@ def test_css_animation_time():
     animation.currentTime = 500
     assert animation.currentTime == 500
     assert animation.playState == "paused"
+
+
+def test_element_animate_and_seek():
+    doc = Document("<!doctype html><main></main>")
+    el = doc.querySelector("main")
+    animation = el.animate([{"opacity": 0}, {"opacity": 1}], {"duration": 1000, "fill": "both"})
+    animation.pause()
+    animation.currentTime = 500
+    assert animation.effect.target is el
+    assert [f["computedOffset"] for f in animation.effect.getKeyframes()] == [0, 1]
+    assert float(doc.defaultView.getComputedStyle(el).opacity) == 0.5
+    animation.cancel()
+
+
+def test_static_members():
+    from domcore import CSS, DOMPoint, DOMRect, Node
+    doc = Document("<!doctype html>")
+    assert doc.nodeType == Node.DOCUMENT_NODE
+    assert DOMPoint().w == 1
+    assert DOMRect.fromRect({"x": 2, "width": 20}).right == 22
+    assert CSS.supports("display", "flex")
+    assert CSS.escape("a b") == r"a\ b"

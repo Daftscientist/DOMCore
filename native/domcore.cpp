@@ -216,3 +216,88 @@ void dc_checkpoint(dc_document* context)
 }
 #pragma GCC visibility pop
 }
+
+#include "KeyframeEffect.h"
+#include "CSSParserContext.h"
+#include "CSSPropertyParserConsumer+Easing.h"
+#include "MutableStyleProperties.h"
+#include "TimingFunction.h"
+
+extern "C" {
+#pragma GCC visibility push(default)
+struct dc_property {
+    const char* name;
+    const char* value;
+};
+
+struct dc_frame {
+    double offset;
+    const char* easing;
+    const dc_property* properties;
+    size_t count;
+};
+
+void* dc_effect(void* target)
+{
+    auto& el = static_cast<Element&>(*static_cast<EventTarget*>(target));
+    return static_cast<AnimationEffect*>(&KeyframeEffect::create(el, std::nullopt).leakRef());
+}
+
+int dc_set_frames(void* handle, const dc_frame* frames, size_t count)
+{
+    auto& effect = static_cast<KeyframeEffect&>(*static_cast<AnimationEffect*>(handle));
+    if (!effect.target())
+        return 0;
+    CSSParserContext context(effect.target()->document());
+    Vector<KeyframeEffect::ParsedKeyframe> parsed;
+    double previous = 0;
+    for (auto& input : std::span(frames, count)) {
+        KeyframeEffect::ParsedKeyframe key;
+        if (!std::isnan(input.offset)) {
+            if (input.offset < previous || input.offset > 1)
+                return 0;
+            key.offset = previous = input.offset;
+        }
+        key.easing = String::fromUTF8(input.easing);
+        key.timingFunction = CSSPropertyParserHelpers::parseEasingFunctionDeprecated(key.easing, context);
+        if (!key.timingFunction)
+            return 0;
+        for (auto& property : std::span(input.properties, input.count)) {
+            auto value = String::fromUTF8(property.value);
+            if (std::string_view(property.name).starts_with("--")) {
+                auto name = AtomString::fromUTF8(property.name);
+                if (key.style->setCustomProperty(name.string(), value, context))
+                    key.customStyleStrings.set(name, value);
+            } else {
+                auto id = findCSSProperty(property.name, std::strlen(property.name));
+                if (id != CSSPropertyInvalid && key.style->setProperty(id, value, context))
+                    key.styleStrings.set(id, value);
+            }
+        }
+        parsed.append(WTF::move(key));
+    }
+    effect.setNativeKeyframes(WTF::move(parsed));
+    return 1;
+}
+
+void* dc_animation(void* document, void* effect)
+{
+    auto& doc = static_cast<Document&>(*static_cast<EventTarget*>(document));
+    return static_cast<EventTarget*>(&WebAnimation::create(doc, static_cast<AnimationEffect*>(effect)).leakRef());
+}
+#pragma GCC visibility pop
+}
+
+extern "C" __attribute__((visibility("default")))
+void dc_frames(void* handle, void (*emit)(double, double, const char*, const char*))
+{
+    auto& effect = static_cast<KeyframeEffect&>(*static_cast<AnimationEffect*>(handle));
+    for (auto& frame : effect.getKeyframes()) {
+        auto* offset = std::get_if<double>(&frame.offset);
+        emit(offset ? *offset : NAN, frame.computedOffset, nullptr, frame.easing.utf8().data());
+        for (auto& entry : frame.styleStrings)
+            emit(0, 0, nameForIDL(entry.key).utf8().data(), entry.value.utf8().data());
+        for (auto& entry : frame.customStyleStrings)
+            emit(0, 0, entry.key.string().utf8().data(), entry.value.utf8().data());
+    }
+}

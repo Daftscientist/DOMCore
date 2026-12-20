@@ -23,14 +23,24 @@ classes = {}
 for name, handle in re.findall(r'/\* (\w+): reference counting.*?\*/\s*MARGEN_API void (margen_\w+)_release\(', text):
     parent = re.search(r'MARGEN_INLINE (margen_\w+)\* '+handle+r'_as_\w+\(', text)
     classes[handle] = [name, parent[1] if parent else None]
+constants = re.findall(r'#define MARGEN_\w+ \(\(\w+\)(\d+)\) /\* (\w+)\.(\w+) \*/', text)
+enums = dict(re.findall(r'(MARGEN_\w+) = \d+,? /\* "([^"]*)" \*/', text))
+defaults = {}
+statics = []
 members = []
 for owner, declaration, role, result, symbol, params in re.findall(
         r'/\* (\w+)\.([^;\n]+);(?: \((getter|setter)\))?[^/]*?\*/\s*MARGEN_API (\w+\*?) (margen_\w+)\((.*?)\);', text):
     name = declaration.split()[-1] if role else re.search(r'(\w+)\(', declaration)[1]
     args = [] if params in ('void','') else re.split(r', (?!default:)',params)
     opts = ['optional' in arg for arg in args]
+    if ' self' not in params and name != 'constructor':
+        statics.append([owner, name])
+    for index, arg in enumerate(args):
+        match = re.search(r'default: (.*?) \*/', arg)
+        if match:
+            defaults[f'{symbol}:{index}'] = json.loads(match[1])
     members.append([owner, name, role, symbol, result=='margen_status',
                     params.endswith('* result'), opts, '...' in declaration,
                     params.startswith('margen_document* document')])
-(out/'webapi.json').write_text(json.dumps([classes,members],indent=None,separators=(',',':')).replace('],[','],\n['))
+(out/'webapi.json').write_text(json.dumps([classes,members,constants,enums,defaults,statics],indent=None,separators=(',',':')).replace('],[','],\n['))
 print(len(classes),'interfaces,',len(members),'members')

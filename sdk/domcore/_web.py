@@ -22,7 +22,7 @@ int dc_animation_time(margen_animation*, int, double*);
 void dc_checkpoint(dc_document*);
 """)
 lib = ffi.dlopen(str(base / "libdomcore.so"))
-specs, members = json.loads((base / "webapi.json").read_text())
+specs, members, constants, enums, defaults, statics = json.loads((base / "webapi.json").read_text())
 handles = {name: key for key, (name, parent) in specs.items()}
 types = {}
 children = defaultdict(list)
@@ -122,7 +122,7 @@ def wrap(context, ptr, borrowed=False):
 
 def enum_values(t):
     prefix = t.cname.split()[-1].upper() + "_"
-    return {n: s.removeprefix(prefix).lower().replace("_", "-") for n, s in t.elements.items()}
+    return {n: enums.get(s, s.removeprefix(prefix).lower().replace("_", "-")) for n, s in t.elements.items()}
 
 
 def output(ctx, value, t, borrowed=False):
@@ -261,6 +261,8 @@ def invoke(ctx, obj, owner, name, values, role=""):
         for i, t in enumerate(signature.args[start:end]):
             if i < len(supplied):
                 args.append(argument(ctx, t, supplied[i], keep))
+            elif f"{symbol}:{i+start}" in defaults and t.kind != "pointer":
+                args.append(argument(ctx, t, defaults[f"{symbol}:{i+start}"], keep))
             else:
                 args.append(ffi.new(ffi.getctype(t, "*"))[0])
         if out:
@@ -401,3 +403,25 @@ def animation_time(obj, start):
 animation = types["margen_animation"]
 animation.currentTime = animation.currentTime.getter(lambda obj: animation_time(obj, False))
 animation.startTime = animation.startTime.getter(lambda obj: animation_time(obj, True))
+
+
+class CSS:
+    """The CSS namespace for the current document."""
+
+
+def static_operation(owner, name):
+    def call(*values):
+        ctx = current and current()
+        if ctx is None:
+            raise RuntimeError("Create a Document first")
+        return invoke(ctx, None, owner, name, values)
+    return staticmethod(call)
+
+
+for owner, name in statics:
+    cls = CSS if owner == "CSS" else types[handles[owner]]
+    setattr(cls, name, static_operation(owner, name))
+
+for value, owner, name in constants:
+    if owner in handles:
+        setattr(types[handles[owner]], name, int(value))
