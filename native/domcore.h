@@ -71,6 +71,8 @@ void* dc_computed_style(void* element, const char* pseudo); // margen_css_style_
 void* dc_effect(void* element); // margen_keyframe_effect*
 void* dc_animation(void* document, void* effect); // margen_animation*
 int dc_animation_time(void* animation, int start, double* value);
+int dc_timeline_time(void* timeline, double* milliseconds);
+void dc_sample_animation(dc_window* window, void* animation);
 int dc_set_frames(void* effect, const dc_frame*, size_t);
 void dc_frames(void* effect, void (*emit)(double, double, const char*, const char*));
 // Media query text remains valid until the next call on this thread.

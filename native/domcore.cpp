@@ -291,3 +291,26 @@ unsigned long long dc_tree_version(void* doc)
 {
     return static_cast<Document&>(*static_cast<EventTarget*>(doc)).domTreeVersion();
 }
+
+#include "AnimationTimeline.h"
+#include "DocumentTimeline.h"
+
+int dc_timeline_time(void* handle, double* milliseconds)
+{
+    auto value = static_cast<AnimationTimeline*>(handle)->currentTime(UseCachedCurrentTime::No);
+    if (!value || !value->time())
+        return 0;
+    *milliseconds = value->time()->milliseconds();
+    return 1;
+}
+
+void dc_sample_animation(dc_window* window, void* handle)
+{
+    auto& animation = static_cast<WebAnimation&>(*static_cast<EventTarget*>(handle));
+    window->document->updateAnimationsAndSendEvents();
+    if (auto* timeline = animation.timeline(); animation.pending() && timeline && is<DocumentTimeline>(*timeline)) {
+        if (auto now = timeline->currentTime(UseCachedCurrentTime::No))
+            animation.setPendingStartTime(*now);
+    }
+    animation.tick();
+}

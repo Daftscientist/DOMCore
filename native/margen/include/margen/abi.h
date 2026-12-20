@@ -300,15 +300,13 @@ typedef void (*margen_free_fn)(void* user_data);
 /* ==== Threads ============================================================================================== */
 
 /*
- * The DOM is single-threaded. The DOCUMENT THREAD is the thread that called margen_init_document_thread()
- * first; every engine function, including every retain and release, must be called on it, and every callback
- * runs on it.
+ * DOMCore dispatches calls to an engine-owned thread. Host threads can share retained handles.
+ * Callbacks and WebCore operations execute on that engine thread. Do not wait on another host thread
+ * that needs the engine while inside a callback.
  */
 
 /*
- * Make the calling thread the document thread, unless one has been chosen already. Call it once, on the
- * thread that will use the engine, before any other engine function. Returns true if the calling thread is
- * the document thread (also on later calls from that thread), false if another thread was chosen earlier.
+ * Optional eager initialization on the engine worker. Opening a window initializes it automatically.
  */
 MARGEN_API bool margen_init_document_thread(void);
 
@@ -324,8 +322,8 @@ MARGEN_API bool margen_is_document_thread(void);
 MARGEN_API void margen_release_later(void* handle, margen_release_fn release);
 
 /*
- * Run every queued release, including releases queued while draining, and return how many ran. Call it on the
- * document thread, from the host's loop; Margen's page runtime calls it as part of running pending work.
+ * Run every queued release, including releases queued while draining, and return how many ran. Normal releases dispatch automatically.
+ * Only use this when explicitly queuing release_later calls.
  */
 MARGEN_API size_t margen_drain_release_queue(void);
 
