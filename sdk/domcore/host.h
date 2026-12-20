@@ -1,5 +1,12 @@
 
 typedef struct dc_document dc_document;
+typedef dc_document dc_window;
+// The window owns a single active document. dc_close releases the window.
+dc_window* dc_window_open(const char* html, size_t size, const char* mime, int width, int height,
+    double scale, const char* url, int print_media, int dark);
+// Return an owned detached Document handle using this window's settings.
+void* dc_window_parse(dc_window*, const char* source, size_t size, const char* mime);
+// Legacy ABI for 0.4 clients.
 dc_document* dc_open(const char*, size_t, const char*, int, int, double, const char*, int, int, int);
 void dc_close(dc_document*);
 int dc_set_viewport(dc_document*, int width, int height, double scale);

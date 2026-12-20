@@ -63,6 +63,22 @@ dc_document* dc_open(const char* html, size_t size, const char* mime, int width,
     return context.release();
 }
 
+dc_window* dc_window_open(const char* html, size_t size, const char* mime, int width, int height,
+    double scale, const char* url, int printMedia, int dark)
+{
+    return dc_open(html, size, mime, width, height, scale, url, 0, printMedia, dark);
+}
+
+void* dc_window_parse(dc_window* window, const char* source, size_t size, const char* mime)
+{
+    if (!window || !window->page || !source || !mime)
+        return nullptr;
+    auto doc = DOMImplementation::createDocument(String::fromUTF8(mime), nullptr,
+        window->document->settings(), window->document->url());
+    doc->setMarkupUnsafe(String::fromUTF8(std::span(source, size)), { });
+    return static_cast<EventTarget*>(&doc.leakRef());
+}
+
 int dc_set_viewport(dc_document* context, int width, int height, double scale)
 {
     if (!context || !context->page || width < 1 || height < 1 || !std::isfinite(scale)

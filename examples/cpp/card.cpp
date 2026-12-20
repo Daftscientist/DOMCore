@@ -16,8 +16,8 @@ int main()
     constexpr std::string_view html =
         "<!doctype html><style>body{margin:0}article{width:50%}</style><article>Hello</article>";
     // Declare the page first so it outlives all derived handles.
-    auto page = own<dc_close>(dc_open(html.data(), html.size(), "text/html", 1280, 720,
-                                     1, "about:blank", 0, 0, 0));
+    auto page = own<dc_close>(dc_window_open(html.data(), html.size(), "text/html", 1280, 720,
+                                     1, "about:blank", 0, 0));
     if (!page) return 1;
     auto doc = own<margen_document_release>(static_cast<margen_document*>(dc_document_handle(page.get())));
     margen_element* element = nullptr;

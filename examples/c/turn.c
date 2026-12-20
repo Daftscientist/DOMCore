@@ -12,7 +12,7 @@ static void changed(void *state, margen_mutation_record_slice records, margen_mu
 int main(void)
 {
     size_t count = 0;
-    dc_document *page = dc_open("<p>", 3, "text/html", 800, 600, 1, "about:blank", 0, 0, 0);
+    dc_window *page = dc_window_open("<p>", 3, "text/html", 800, 600, 1, "about:blank", 0, 0);
     if (!page) return 1;
     margen_document *doc = dc_document_handle(page);
     margen_element *p = NULL;

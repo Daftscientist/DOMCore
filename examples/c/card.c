@@ -8,8 +8,8 @@
 int main(void)
 {
     const char html[] = "<!doctype html><style>body{margin:0}article{width:50%;color:navy}</style><article>Hello</article>";
-    dc_document *page = dc_open(html, sizeof html - 1, "text/html", 1280, 720,
-                                1, "about:blank", 0, 0, 0);
+    dc_window *page = dc_window_open(html, sizeof html - 1, "text/html", 1280, 720,
+                                1, "about:blank", 0, 0);
     if (!page) return 1;
     margen_document *doc = dc_document_handle(page);
     margen_element *card = NULL;
