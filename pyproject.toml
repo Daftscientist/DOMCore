@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "domcore"
-version = "0.2.0"
+version = "0.3.0"
 description = "Query and measure HTML with WebCore from Python"
 requires-python = ">=3.10"
 dependencies = ["cffi>=1.16"]

@@ -62,6 +62,12 @@ def check(status):
 class Interface:
     def __new__(cls, *args):
         main_thread()
+        if cls.__name__ in ("MutationObserver", "ResizeObserver"):
+            if len(args) != 1 or not callable(args[0]):
+                raise TypeError("Expected one callback")
+            obj = object.__new__(cls)
+            obj._pending = args[0]
+            return obj
         context = current and current()
         if not context:
             raise RuntimeError("Create a Document first or use a constructor on its defaultView")
@@ -147,6 +153,13 @@ def argument(ctx, t, value, keep):
         if value is None:
             return ffi.NULL
         item = t.item.cname.removeprefix("struct ")
+        if item == "margen_node_filter" and not isinstance(value, types[item]):
+            fn = getattr(value, "acceptNode", value)
+            if not callable(fn):
+                raise TypeError("Expected a callable or an acceptNode method")
+            cb = Callback(ctx, fn)
+            value = wrap(ctx, lib.margen_node_filter_new(_accept, cb.token, _forget))
+            keep.append(value)
         if item in types:
             if not isinstance(value, types[item]):
                 raise TypeError("Expected " + specs[item][0])
@@ -243,7 +256,12 @@ def invoke(ctx, obj, owner, name, values, role=""):
         keep = []
         for i, t in enumerate(signature.args[start:end]):
             if i < len(supplied):
-                args.append(argument(ctx, t, supplied[i], keep))
+                # importNode copies into the receiving document. All other
+                # operations retain the usual single-context check.
+                source = supplied[i]
+                foreign = owner == "Document" and name == "importNode" and i == 0
+                scope = source._ctx if foreign and isinstance(source, types["margen_node"]) else ctx
+                args.append(argument(scope, t, source, keep))
             elif f"{symbol}:{i+start}" in defaults and t.kind != "pointer":
                 args.append(argument(ctx, t, defaults[f"{symbol}:{i+start}"], keep))
             else:
@@ -252,6 +270,16 @@ def invoke(ctx, obj, owner, name, values, role=""):
             result = ffi.new(signature.args[-1])
             args.append(result)
         value = fn(*args)
+        error = getattr(ctx, "filter_error", None)
+        if error is not None:
+            ctx.filter_error = None
+            if status:
+                check(value)
+                if out:
+                    output(ctx, result[0], signature.args[-1].item)
+            else:
+                output(ctx, value, signature.result)
+            raise error
         if status:
             check(value)
             return output(ctx, result[0], signature.args[-1].item) if out else None
@@ -269,6 +297,24 @@ def install(owner, name, role):
             attr = attr.setter(lambda self, value: invoke(self._ctx, self, owner, name, (value,), role))
     else:
         def attr(self, *values):
+            if owner in ("MutationObserver", "ResizeObserver") and hasattr(self, "_pending"):
+                main_thread()
+                if name == "takeRecords" and not values:
+                    return []
+                if name == "disconnect" and not values:
+                    return
+                if not values or not isinstance(values[0], types["margen_node"]):
+                    raise TypeError("Expected a target node")
+                if name == "unobserve":
+                    return
+                ctx = values[0]._ctx
+                native = invoke(ctx, None, owner, "constructor", (self._pending,))
+                key = handles[owner]
+                self._ptr = getattr(lib, key + "_retain")(native._ptr)
+                self._ctx, self._owner = ctx, ctx.owner()
+                ctx.objects[int(ffi.cast("uintptr_t", self._ptr))] = self
+                weakref.finalize(self, release, getattr(lib, key + "_release"), self._ptr, ctx.lease)
+                del self._pending
             return invoke(self._ctx, self, owner, name, values)
     setattr(cls, name, attr)
 
@@ -301,6 +347,18 @@ def _forget(user_data):
     cb = _callbacks.get(token)
     if cb is not None:
         cb.ctx.callbacks.pop(token, None)
+
+
+@ffi.callback("margen_node_filter_accept_node_fn", error=2)
+def _accept(user_data, node):
+    cb = _callbacks.get(int(ffi.cast("uintptr_t", user_data)))
+    if cb is None or getattr(cb.ctx, "filter_error", None) is not None:
+        return 2
+    try:
+        return int(cb.callback(wrap(cb.ctx, node, True))) & 0xffff
+    except BaseException as exc:
+        cb.ctx.filter_error = exc
+        return 2
 
 
 def _deliver(user_data, records, observer):
