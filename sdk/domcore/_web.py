@@ -282,8 +282,10 @@ def invoke(ctx, obj, owner, name, values, role=""):
             raise error
         if status:
             check(value)
-            return output(ctx, result[0], signature.args[-1].item) if out else None
-        return output(ctx, value, signature.result)
+            converted = output(ctx, result[0], signature.args[-1].item) if out else None
+        else:
+            converted = output(ctx, value, signature.result)
+        return defaults.get(f"{symbol}:return") if converted is None else converted
     raise TypeError(f"No matching signature for {owner}.{name}")
 
 

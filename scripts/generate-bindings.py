@@ -31,6 +31,8 @@ members = []
 for owner, declaration, role, result, symbol, params in re.findall(
         r'/\* (\w+)\.([^;\n]+);(?: \((getter|setter)\))?[^/]*?\*/\s*MARGEN_API (\w+\*?) (margen_\w+)\((.*?)\);', text):
     name = declaration.split()[-1] if role else re.search(r'(\w+)\(', declaration)[1]
+    if role != "setter" and re.search(r'\b(?:DOMString|USVString|ByteString)\s+' + name + r'(?=\(|$)', declaration):
+        defaults[f'{symbol}:return'] = ""
     args = [] if params in ('void','') else re.split(r', (?!default:)',params)
     opts = ['optional' in arg for arg in args]
     if ' self' not in params and name != 'constructor':

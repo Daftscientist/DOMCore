@@ -27,6 +27,7 @@ def test_reflection(tag, prop, attr):
     assert getattr(el, prop) == "beta"
     el.removeAttribute(attr)
     assert getattr(el, prop) == ""
+    assert el.getAttribute(attr) is None
 
 
 @pytest.mark.parametrize("tag,prop", [
