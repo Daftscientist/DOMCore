@@ -232,8 +232,45 @@ for owner, name, role, *entry in members:
     operations[owner, name, role].append(entry)
 
 
+# Cache only immutable ABI metadata, never a document, result or layout.
+_fast_reads = {}
+
+
+def _read_plan(owner, name, role):
+    candidates = operations[owner, name, role]
+    if len(candidates) != 1:
+        return None
+    symbol, status, out, optional, variadic, document = candidates[0]
+    if document or variadic or any(optional):
+        return None
+    fn = getattr(lib, symbol)
+    sig = ffi.typeof(fn)
+    if role == "getter" and not status and len(sig.args) == 1 and sig.result.kind == "primitive":
+        return fn, sig.args[0], None
+    if status and out and sig.args[-1].item.kind == "pointer":
+        if (name == "item" and len(sig.args) == 3 and sig.args[1].kind == "primitive"
+                or name == "getBoundingClientRect" and len(sig.args) == 2):
+            return fn, sig.args[0], sig.args[-1]
+    return None
+
+
 def invoke(ctx, obj, owner, name, values, role=""):
     main_thread()
+    if obj is not None and (role == "getter" and not values
+                            or name == "item" and len(values) == 1
+                            or name == "getBoundingClientRect" and not values):
+        key = owner, name, role
+        if key not in _fast_reads:
+            _fast_reads[key] = _read_plan(*key)
+        plan = _fast_reads[key]
+        if plan:
+            fn, receiver, result_type = plan
+            ptr = ffi.cast(receiver, obj._ptr)
+            if result_type is None:
+                return fn(ptr)
+            result = ffi.new(result_type)
+            check(fn(ptr, *values, result))
+            return wrap(ctx, result[0])
     ctx.depth += 1
     try:
         return _invoke(ctx, obj, owner, name, values, role)
