@@ -305,6 +305,13 @@ void Page::Impl::settleAndLayout()
     RefPtr view = localFrame->view();
     RefPtr document = localFrame->document();
 
+#if defined(BUILDING_domcore)
+    // Synchronous document operations never pump the host event loop.
+    if (document)
+        document->updateLayoutIgnorePendingStylesheets();
+    if (view)
+        view->updateLayoutAndStyleIfNeededRecursive();
+#else
     // Loads are served from the run loop (MargenLoaderStrategy), so wait for them: first what the markup
     // references, then what style and layout discover (fonts, images used by CSS), until nothing is pending.
     auto settleLoads = [&] {
@@ -372,6 +379,7 @@ void Page::Impl::settleAndLayout()
         localFrame->selection().updateAppearanceAfterUpdatingRendering();
     // WebCore is not on the stack here: deliver queued host callbacks (navigation and picker requests).
     flushHostCallbacks();
+#endif
 }
 
 Page::Page() = default;

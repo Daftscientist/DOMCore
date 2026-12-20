@@ -58,3 +58,11 @@ def test_detached():
 def test_invalid_viewport(width):
     with pytest.raises(ValueError):
         Document("", width=width)
+
+
+def test_print_media():
+    doc = Document("""<!doctype html><style>
+        main {width: 100px}
+        @media print {main {width: 240px}}
+        </style><main></main>""", mediaType="print")
+    assert doc.querySelector("main").getBoundingClientRect().width == 240

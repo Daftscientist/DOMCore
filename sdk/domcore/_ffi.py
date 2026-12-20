@@ -42,7 +42,7 @@ def dispose(node, document=None):
                 _pending.put((fn, ptr))
 
 
-open_document = _bind("open", P, S, c.c_size_t, S, I, I, D, S, I)
+open_document = _bind("open", P, S, c.c_size_t, S, I, I, D, S, I, I, I)
 close = _bind("close", None, P)
 root = _bind("root", P, P)
 release = _bind("release", None, P)

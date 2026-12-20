@@ -49,7 +49,7 @@ static const char* result(const String& value)
 }
 
 dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height,
-    double scale, const char* url, int detached)
+    double scale, const char* url, int detached, int printMedia, int dark)
 {
     if (width < 1 || height < 1 || !std::isfinite(scale) || scale <= 0)
         return nullptr;
@@ -63,6 +63,12 @@ dc_document* dc_open(const char* html, size_t size, const char* mime, int width,
     page = engine->createPage(std::to_string(++serial), width, height, scale);
     if (!page)
         return nullptr;
+    Margen::MediaFeatures media;
+    if (printMedia)
+        media.mediaType = Margen::MediaFeatures::MediaType::Print;
+    if (dark)
+        media.colorScheme = Margen::MediaFeatures::ColorScheme::Dark;
+    page->setMediaFeatures(media);
     page->setForceStandardsMode(false);
     if (!page->loadHTML(detached ? "" : std::string(html, size), url, mime) || !page->liveDocument())
         return nullptr;

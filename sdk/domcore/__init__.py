@@ -172,10 +172,13 @@ class Window:
 
 class Document(Node):
     def __init__(self, html="", *, contentType="text/html", width=1280, height=720,
-                 devicePixelRatio=1, baseURL="about:blank"):
-        self._load(html, contentType, width, height, devicePixelRatio, baseURL, False)
+                 devicePixelRatio=1, baseURL="about:blank", mediaType="screen",
+                 colorScheme="light"):
+        if mediaType not in ("screen", "print") or colorScheme not in ("light", "dark"):
+            raise ValueError("Expected screen/print media and light/dark color scheme")
+        self._load(html, contentType, width, height, devicePixelRatio, baseURL, False, mediaType == "print", colorScheme == "dark")
 
-    def _load(self, html, mime, width, height, scale, url, detached):
+    def _load(self, html, mime, width, height, scale, url, detached, print_media=False, dark=False):
         if self._context:
             raise RuntimeError("Document already initialized")
         if mime not in ("text/html", "application/xhtml+xml", "image/svg+xml"):
@@ -187,7 +190,7 @@ class Document(Node):
             raise ValueError("Invalid devicePixelRatio")
         data = html.encode()
         self._context = ffi.open_document(data, len(data), mime.encode(), width, height,
-                                          scale, _encode(url), detached)
+                                          scale, _encode(url), detached, print_media, dark)
         if not self._context:
             raise RuntimeError("WebCore could not load the document")
         self._ptr = ffi.root(self._context)

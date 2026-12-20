@@ -12,7 +12,7 @@ typedef struct dc_node dc_node;
 typedef struct dc_list dc_list;
 typedef struct { double x, y, width, height; } dc_rect;
 #pragma GCC visibility push(default)
-dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height, double scale, const char* url, int detached);
+dc_document* dc_open(const char* html, size_t size, const char* mime, int width, int height, double scale, const char* url, int detached, int print_media, int dark);
 void dc_close(dc_document*);
 dc_node* dc_root(dc_document*);
 void dc_release(dc_node*);

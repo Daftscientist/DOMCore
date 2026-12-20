@@ -14,6 +14,8 @@ doc = Document(
     height=720,
     devicePixelRatio=1,
     baseURL="about:blank",
+    mediaType="screen",
+    colorScheme="light",
 )
 item = doc.createElement("article")
 item.className = "card"
@@ -41,7 +43,7 @@ Keep documents and elements on the Python main thread. Elements retain their own
 
 ## Limits
 
-The initial C ABI and Python bindings are hand-written. Web IDL generation and full API parity remain future work. Cross-document adoption, non-element children in appendChild, detached XML parsing and full exception mapping are missing. The preview has no media emulation controls. System fonts can change geometry between machines.
+The initial C ABI and Python bindings are hand-written. Web IDL generation and full API parity remain future work. Cross-document adoption, non-element children in appendChild, detached XML parsing and full exception mapping are missing. Media types are screen and print. Color schemes are light and dark. External resource loading and asynchronous font resolution are outside the preview. System fonts can change geometry between machines.
 
 The core profile disables the interaction layer, GPU backend and image encoders. The SDK excludes the page painting and snapshot entry points. WebCore still links graphics code including Skia, and internally uses its page lifecycle for style and layout.
 
