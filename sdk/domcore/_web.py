@@ -362,6 +362,11 @@ def _transfer_nodes(source, target, document):
             cb = listener._callback
             cb.ctx = target
             target.callbacks[id(cb)] = source.callbacks.pop(id(cb))
+    for key, cb in list(source.handlers.items()):
+        if key[0] in moved:
+            target.handlers[key] = source.handlers.pop(key)
+            cb.ctx = target
+            target.callbacks[id(cb)] = source.callbacks.pop(id(cb))
     source.end_turn()
 
 
@@ -432,6 +437,8 @@ def _forget(user_data):
     cb = _callbacks.get(token)
     if cb is not None:
         cb.ctx.callbacks.pop(token, None)
+        if hasattr(cb, "handler_key") and cb.ctx.handlers.get(cb.handler_key) is cb:
+            cb.ctx.handlers.pop(cb.handler_key, None)
 
 
 @ffi.callback("margen_node_filter_accept_node_fn", error=2)
@@ -464,7 +471,9 @@ def observer_callback(ctx, name, value):
 def _event(user_data, event):
     cb = _callbacks.get(int(ffi.cast("uintptr_t", user_data)))
     if cb is not None:
-        cb.callback(wrap(cb.ctx, event, True))
+        value = wrap(cb.ctx, event, True)
+        if cb.callback(value) is False and hasattr(cb, "handler_key"):
+            value.preventDefault()
 
 
 def event_listener(self, event, fn, *options, remove=False):
@@ -563,3 +572,42 @@ dataset.__delitem__ = dataset.deleteNamedProperty
 dataset.__getattr__ = lambda obj, key: obj.namedItem(key) if not key.startswith("_") else None
 dataset.__setattr__ = lambda obj, key, value: (object.__setattr__(obj, key, value)
                                               if key.startswith("_") else obj.setNamedItem(key, value))
+
+def _handler_property(event):
+    def key(obj):
+        main_thread()
+        return int(ffi.cast("uintptr_t", obj._ptr)), event
+
+    def get(obj):
+        cb = obj._ctx.handlers.get(key(obj))
+        return cb.callback if cb is not None else None
+
+    def set_handler(obj, fn):
+        ctx = obj._ctx
+        slot = key(obj)
+        cb = ctx.handlers.get(slot)
+        if cb is not None:
+            if callable(fn):
+                cb.callback = fn
+            else:
+                listener = wrap(ctx, cb.listener, borrowed=True)
+                invoke(ctx, obj, "EventTarget", "removeEventListener", (event, listener))
+                ctx.handlers.pop(slot, None)
+            return
+        if not callable(fn):
+            return
+        cb = Callback(ctx, fn)
+        cb.handler_key = slot
+        listener = wrap(ctx, lib.margen_event_listener_new(_event, cb.token, _forget))
+        # WebCore holds the native listener until removal or target destruction.
+        # _forget removes the borrowed pointer from the registry at that point.
+        cb.listener = listener._ptr
+        ctx.handlers[slot] = cb
+        invoke(ctx, obj, "EventTarget", "addEventListener", (event, listener))
+
+    return property(get, set_handler)
+
+
+for _owner, _names in json.loads((base / "handlers.json").read_text()).items():
+    for _name in _names:
+        setattr(types[handles[_owner]], _name, _handler_property(_name[2:]))

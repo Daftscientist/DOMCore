@@ -76,3 +76,23 @@ def test_viewport():
         doc.setViewport(0, 300)
     with pytest.raises(DOMException):
         Document.parseHTMLUnsafe("").setViewport(500, 300)
+
+
+def test_event_properties():
+    doc = Document("<button>ok</button>")
+    seen = []
+    btn = doc.querySelector("button")
+    assert btn.onclick is None
+    btn.onclick = lambda e: seen.append("old")
+    btn.addEventListener("click", lambda e: seen.append("listener"))
+    def cancel(e):
+        seen.append(e.target)
+        return False
+    btn.onclick = cancel
+    doc.onclick = lambda e: seen.append(e.currentTarget)
+    def send():
+        return btn.dispatchEvent(doc.defaultView.Event("click", {"bubbles": True, "cancelable": True}))
+    assert btn.onclick is cancel
+    assert not send() and seen == [btn, "listener", doc]
+    doc.onclick = btn.onclick = None
+    assert send() and seen == [btn, "listener", doc, "listener"]

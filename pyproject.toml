@@ -22,7 +22,7 @@ package-dir = {"" = "sdk"}
 packages = ["domcore"]
 
 [tool.setuptools.package-data]
-domcore = ["host.h", "webapi.h", "webapi.json"]
+domcore = ["host.h", "webapi.h", "webapi.json", "handlers.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["sdk/tests"]

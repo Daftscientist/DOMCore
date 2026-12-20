@@ -30,6 +30,7 @@ class _Context:
             raise ValueError("Invalid devicePixelRatio")
         self.objects = weakref.WeakValueDictionary()
         self.listeners = {}
+        self.handlers = {}
         self.callbacks = {}
         data = html.encode()
         self.page = lib.dc_open(data, len(data), mime.encode(), width, height, scale,
