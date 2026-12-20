@@ -1,0 +1,403 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""Map Web IDL operations to Margen's generated C ABI."""
+import json
+import re
+import threading
+import weakref
+from collections import defaultdict
+from pathlib import Path
+from queue import SimpleQueue
+
+from cffi import FFI
+
+base = Path(__file__).parent
+ffi = FFI()
+ffi.cdef((base / "webapi.h").read_text() + """
+typedef struct dc_document dc_document;
+dc_document* dc_open(const char*, size_t, const char*, int, int, double, const char*, int, int, int);
+void dc_close(dc_document*);
+margen_document* dc_document_handle(dc_document*);
+margen_css_style_declaration* dc_computed_style(margen_element*, const char*);
+int dc_animation_time(margen_animation*, int, double*);
+void dc_checkpoint(dc_document*);
+""")
+lib = ffi.dlopen(str(base / "libdomcore.so"))
+specs, members = json.loads((base / "webapi.json").read_text())
+handles = {name: key for key, (name, parent) in specs.items()}
+types = {}
+children = defaultdict(list)
+pending = SimpleQueue()
+current = None
+
+
+class DOMException(Exception):
+    def __init__(self, name, message=""):
+        self.name = name
+        self.message = message
+        super().__init__(message or name)
+
+
+def release(fn, ptr, context=None):
+    if threading.current_thread() is threading.main_thread():
+        fn(ptr)
+    else:
+        pending.put((fn, ptr, context))
+
+
+def main_thread():
+    if threading.current_thread() is not threading.main_thread():
+        raise RuntimeError("WebCore calls require the main thread")
+    while not pending.empty():
+        release(*pending.get_nowait())
+
+
+def string(s, owned=True):
+    try:
+        return bytes(ffi.buffer(s.data, s.len)).decode() if s.data else None
+    finally:
+        if owned:
+            lib.margen_string_free(s)
+
+
+def check(status):
+    if status:
+        name = string(lib.margen_last_error_name())
+        message = string(lib.margen_last_error_message())
+        if name == "TypeError":
+            raise TypeError(message)
+        raise DOMException(name, message)
+
+
+class Interface:
+    def __new__(cls, *args):
+        main_thread()
+        context = current and current()
+        if not context:
+            raise RuntimeError("Create a Document first or use a constructor on its defaultView")
+        return invoke(context, None, cls.__name__, "constructor", args)
+
+
+def interface(key):
+    if key not in types:
+        name, parent = specs[key]
+        base_type = interface(parent) if parent else Interface
+        types[key] = type(name, (base_type,), {"__module__": "domcore"})
+        if parent:
+            children[parent].append(key)
+    return types[key]
+
+
+for key in specs:
+    interface(key)
+
+
+def wrap(context, ptr, borrowed=False):
+    if not ptr:
+        return None
+    key = ffi.typeof(ptr).item.cname.removeprefix("struct ")
+    address = int(ffi.cast("uintptr_t", ptr))
+    existing = context.objects.get(address)
+    if existing is not None:
+        if not borrowed:
+            getattr(lib, key + "_release")(ptr)
+        return existing
+    if borrowed:
+        ptr = getattr(lib, key + "_retain")(ptr)
+    # All generated handles point to the root subobject. Downcasts borrow it.
+    while True:
+        for child in children[key]:
+            cast = getattr(lib, child + "_downcast", None)
+            if cast and cast(ffi.cast(ffi.typeof(cast).args[0], ptr)):
+                key = child
+                break
+        else:
+            break
+    obj = object.__new__(types[key])
+    obj._ctx = context
+    obj._ptr = ffi.cast(key + "*", ptr)
+    context.objects[address] = obj
+    weakref.finalize(obj, release, getattr(lib, key + "_release"), obj._ptr, context.lease)
+    return obj
+
+
+def enum_values(t):
+    prefix = t.cname.split()[-1].upper() + "_"
+    return {n: s.removeprefix(prefix).lower().replace("_", "-") for n, s in t.elements.items()}
+
+
+def output(ctx, value, t, borrowed=False):
+    name = t.cname.removeprefix("struct ")
+    if t.kind == "pointer":
+        return wrap(ctx, value, borrowed)
+    if t.kind == "enum":
+        return enum_values(t).get(value)
+    if name == "margen_string":
+        return string(value, not borrowed)
+    if t.kind != "struct":
+        return value
+    if name.endswith("_array") or name.endswith("_slice"):
+        try:
+            item = ffi.typeof(value.items).item
+            return [output(ctx, value.items[i], item, True) for i in range(value.len)]
+        finally:
+            if not borrowed and name.endswith("_array"):
+                getattr(lib, name + "_free")(value)
+    fields = dict(t.fields)
+    if "has_value" in fields:
+        return output(ctx, value.value, fields["value"].type) if value.has_value else None
+    if "tag" in fields and "value" in fields:
+        if value.tag < 0:
+            return None
+        key, field = fields["value"].type.fields[value.tag]
+        return output(ctx, getattr(value.value, key), field.type)
+    return {camel(k): output(ctx, getattr(value, k), f.type) for k, f in t.fields
+            if k != "struct_size" and not k.startswith("has_")}
+
+
+def camel(key):
+    return re.sub(r"_([a-z])", lambda m: m[1].upper(), key)
+
+
+def argument(ctx, t, value, keep):
+    name = t.cname.removeprefix("struct ")
+    if t.kind == "pointer":
+        if value is None:
+            return ffi.NULL
+        item = t.item.cname.removeprefix("struct ")
+        if item in types:
+            if not isinstance(value, types[item]):
+                raise TypeError("Expected " + specs[item][0])
+            if value._ctx is not ctx:
+                raise DOMException("WrongDocumentError")
+            return ffi.cast(t, value._ptr)
+        data = ffi.new(t)
+        data[0] = argument(ctx, t.item, value, keep)
+        keep.append(data)
+        return data
+    if t.kind == "enum":
+        for n, token in enum_values(t).items():
+            if value == token:
+                return n
+        raise TypeError(f"Unknown {name} value {value}")
+    if t.kind != "struct":
+        return value
+    dest = ffi.new(ffi.getctype(t, "*"))
+    keep.append(dest)
+    fields = dict(t.fields)
+    if name == "margen_str":
+        if value is not None:
+            data = str(value).encode()
+            keep.append(ffi.new("char[]", data))
+            dest.data, dest.len = keep[-1], len(data)
+    elif name.endswith("_slice"):
+        if value is not None:
+            item = fields["items"].type.item
+            values = [argument(ctx, item, v, keep) for v in value]
+            keep.append(ffi.new(ffi.getctype(item, "[]"), values))
+            dest.items, dest.len = keep[-1], len(values)
+    elif "has_value" in fields:
+        if value is not None:
+            dest.has_value = True
+            dest.value = argument(ctx, fields["value"].type, value, keep)
+    elif "tag" in fields:
+        for index, (k, field) in enumerate(fields["value"].type.fields):
+            if field.type.cname == "margen_str" and not isinstance(value, str):
+                continue
+            if field.type.kind == "primitive" and not isinstance(value, (float, int)):
+                continue
+            try:
+                setattr(dest.value, k, argument(ctx, field.type, value, keep))
+                dest.tag = index
+                break
+            except (TypeError, ValueError):
+                continue
+        else:
+            raise TypeError("No matching union alternative")
+    elif "invoke" in fields:
+        return observer_callback(ctx, name, value)
+    else:
+        if not isinstance(value, dict):
+            raise TypeError("Expected a dictionary for " + name)
+        initialize = getattr(lib, name + "_default", None)
+        if initialize:
+            initialize(dest)
+        for key, field in fields.items():
+            if key.startswith("has_") or key == "struct_size" or camel(key) not in value:
+                continue
+            setattr(dest, key, argument(ctx, field.type, value[camel(key)], keep))
+            if "has_" + key in fields:
+                setattr(dest, "has_" + key, True)
+    return dest[0]
+
+
+operations = defaultdict(list)
+for owner, name, role, *entry in members:
+    operations[owner, name, role].append(entry)
+
+
+def invoke(ctx, obj, owner, name, values, role=""):
+    main_thread()
+    candidates = operations[owner, name, role]
+    if not candidates:
+        raise TypeError(f"Illegal constructor for {owner}")
+    for symbol, status, out, optional, variadic, document in candidates:
+        fn = getattr(lib, symbol)
+        signature = ffi.typeof(fn)
+        args = []
+        if document:
+            args.append(ctx.document)
+        if obj is not None:
+            args.append(ffi.cast(signature.args[len(args)], obj._ptr))
+        start = len(args)
+        end = len(signature.args) - int(out)
+        required = sum(not v for v in optional[start:end])
+        supplied = values
+        if variadic:
+            split = end - start - 1
+            supplied = (*values[:split], values[split:])
+        if not required <= len(supplied) <= end - start:
+            continue
+        keep = []
+        for i, t in enumerate(signature.args[start:end]):
+            if i < len(supplied):
+                args.append(argument(ctx, t, supplied[i], keep))
+            else:
+                args.append(ffi.new(ffi.getctype(t, "*"))[0])
+        if out:
+            result = ffi.new(signature.args[-1])
+            args.append(result)
+        value = fn(*args)
+        if status:
+            check(value)
+            return output(ctx, result[0], signature.args[-1].item) if out else None
+        return output(ctx, value, signature.result)
+    raise TypeError(f"No matching signature for {owner}.{name}")
+
+
+def install(owner, name, role):
+    cls = types[handles[owner]]
+    if role:
+        attr = getattr(cls, name, property())
+        if role == "getter":
+            attr = attr.getter(lambda self: invoke(self._ctx, self, owner, name, (), role))
+        else:
+            attr = attr.setter(lambda self, value: invoke(self._ctx, self, owner, name, (value,), role))
+    else:
+        def attr(self, *values):
+            return invoke(self._ctx, self, owner, name, values)
+    setattr(cls, name, attr)
+
+
+for owner, name, role in operations:
+    if owner in handles and name != "constructor":
+        install(owner, name, role)
+
+
+# One global trampoline per signature. A live document retains the Python
+# callback while the native object can call it. Native delivery is synchronous.
+_callbacks = weakref.WeakValueDictionary()
+
+
+class Callback:
+    def __init__(self, ctx, callback):
+        self.ctx = ctx
+        self.callback = callback
+        _callbacks[id(self)] = self
+        ctx.callbacks[id(self)] = self
+
+    @property
+    def token(self):
+        return ffi.cast("void *", id(self))
+
+
+@ffi.callback("margen_free_fn")
+def _forget(user_data):
+    token = int(ffi.cast("uintptr_t", user_data))
+    cb = _callbacks.get(token)
+    if cb is not None:
+        cb.ctx.callbacks.pop(token, None)
+
+
+def _deliver(user_data, records, observer):
+    cb = _callbacks.get(int(ffi.cast("uintptr_t", user_data)))
+    if cb is not None:
+        cb.callback(output(cb.ctx, records, ffi.typeof(records), True), wrap(cb.ctx, observer, True))
+
+
+def observer_callback(ctx, name, value):
+    if not callable(value):
+        raise TypeError("Expected a callback")
+    cb = Callback(ctx, value)
+    cb.invoke = ffi.callback(name + "_fn", _deliver)
+    return ffi.new(name + "*", [cb.invoke, cb.token, _forget])[0]
+
+
+@ffi.callback("margen_event_listener_handle_event_fn")
+def _event(user_data, event):
+    cb = _callbacks.get(int(ffi.cast("uintptr_t", user_data)))
+    if cb is not None:
+        cb.callback(wrap(cb.ctx, event, True))
+
+
+def event_listener(self, event, fn, *options, remove=False):
+    ctx = self._ctx
+    key = (int(ffi.cast("uintptr_t", self._ptr)), event, id(fn))
+    listener = ctx.listeners.get(key)
+    if listener is None:
+        if remove:
+            return
+        cb = Callback(ctx, fn)
+        listener = wrap(ctx, lib.margen_event_listener_new(_event, cb.token, _forget))
+        ctx.listeners[key] = listener
+    name = "removeEventListener" if remove else "addEventListener"
+    invoke(ctx, self, "EventTarget", name, (event, listener, *options))
+
+
+types["margen_event_target"].addEventListener = event_listener
+types["margen_event_target"].removeEventListener = lambda self, *args: event_listener(self, *args, remove=True)
+
+
+def index(self, i):
+    if not 0 <= i < self.length:
+        raise IndexError(i)
+    return self.item(i)
+
+
+for cls in types.values():
+    if hasattr(cls, "length") and hasattr(cls, "item"):
+        cls.__len__ = lambda self: self.length
+        cls.__getitem__ = index
+        cls.__iter__ = lambda self: (self.item(i) for i in range(self.length))
+
+
+def property_name(key):
+    return "float" if key == "cssFloat" else re.sub("[A-Z]", lambda m: "-" + m[0].lower(), key)
+
+
+def css_get(self, name):
+    if name.startswith("_"):
+        raise AttributeError(name)
+    return self.getPropertyValue(property_name(name))
+
+
+def css_set(self, name, value):
+    if name.startswith("_") or hasattr(type(self), name):
+        object.__setattr__(self, name, value)
+    else:
+        self.setProperty(property_name(name), value)
+
+
+types["margen_css_style_declaration"].__getattr__ = css_get
+types["margen_css_style_declaration"].__setattr__ = css_set
+
+
+def animation_time(obj, start):
+    main_thread()
+    value = ffi.new("double *")
+    ptr = ffi.cast("margen_animation*", obj._ptr)
+    return value[0] if lib.dc_animation_time(ptr, start, value) else None
+
+
+animation = types["margen_animation"]
+animation.currentTime = animation.currentTime.getter(lambda obj: animation_time(obj, False))
+animation.startTime = animation.startTime.getter(lambda obj: animation_time(obj, True))

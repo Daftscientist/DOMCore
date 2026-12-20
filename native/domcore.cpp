@@ -171,7 +171,11 @@ dc_rect dc_bounds(dc_node* handle)
 }
 
 // Generated handles address the root interface subobject, not the Node subobject.
-#include <WebCore/MutationObserver.h>
+#include "MutationObserver.h"
+#include "DocumentPage.h"
+#include "WebAnimation.h"
+#include "WebAnimationTime.h"
+#include <wtf/ReducedResolutionSeconds.h>
 #include <WebCore/WindowEventLoop.h>
 #include <WebCore/Page.h>
 
@@ -189,6 +193,16 @@ void* dc_computed_style(void* handle, const char* pseudo)
     auto& el = static_cast<Element&>(*static_cast<EventTarget*>(handle));
     auto* window = el.document().window();
     return window ? &window->getComputedStyle(el, String::fromUTF8(pseudo)).leakRef() : nullptr;
+}
+
+int dc_animation_time(void* handle, int start, double* value)
+{
+    auto& animation = static_cast<WebAnimation&>(*static_cast<EventTarget*>(handle));
+    auto time = start ? animation.bindingsStartTime() : animation.bindingsCurrentTime();
+    if (!time || !time->time())
+        return 0;
+    *value = time->time()->milliseconds();
+    return 1;
 }
 
 void dc_checkpoint(dc_document* context)

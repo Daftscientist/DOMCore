@@ -26,7 +26,7 @@ for name, handle in re.findall(r'/\* (\w+): reference counting.*?\*/\s*MARGEN_AP
 members = []
 for owner, declaration, role, result, symbol, params in re.findall(
         r'/\* (\w+)\.([^;\n]+);(?: \((getter|setter)\))?[^/]*?\*/\s*MARGEN_API (\w+\*?) (margen_\w+)\((.*?)\);', text):
-    name = declaration.lstrip('(').split('(')[0].split()[-1]
+    name = declaration.split()[-1] if role else re.search(r'(\w+)\(', declaration)[1]
     args = [] if params in ('void','') else re.split(r', (?!default:)',params)
     opts = ['optional' in arg for arg in args]
     members.append([owner, name, role, symbol, result=='margen_status',
