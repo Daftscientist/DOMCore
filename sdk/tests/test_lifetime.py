@@ -72,3 +72,19 @@ def test_repeated_grid_documents():
     del doc
     gc.collect()
     assert not any(ref() is not None for ref in references)
+
+
+def test_removed_callbacks_are_released_while_document_stays_alive():
+    doc = Document("<button>test</button>")
+    button = doc.querySelector("button")
+    def callback(event):
+        pass
+    ref = weakref.ref(callback)
+    button.addEventListener("click", callback)
+    button.onclick = callback
+    button.removeEventListener("click", callback)
+    button.onclick = None
+    del callback
+    gc.collect()
+    assert ref() is None
+    assert doc.body.contains(button)

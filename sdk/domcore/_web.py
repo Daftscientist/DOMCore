@@ -355,18 +355,13 @@ def _transfer_nodes(source, target, document):
         if matches:
             moved.add(address)
             _move_wrapper(source, target, node, address)
-    for key, listener in list(source.listeners.items()):
-        if key[0] in moved:
-            target.listeners[key] = source.listeners.pop(key)
-            _move_wrapper(source, target, listener, int(ffi.cast("uintptr_t", listener._ptr)))
-            cb = listener._callback
-            cb.ctx = target
-            target.callbacks[id(cb)] = source.callbacks.pop(id(cb))
-    for key, cb in list(source.handlers.items()):
-        if key[0] in moved:
-            target.handlers[key] = source.handlers.pop(key)
-            cb.ctx = target
-            target.callbacks[id(cb)] = source.callbacks.pop(id(cb))
+    for group in ("listeners", "handlers"):
+        old = getattr(source, group)
+        for key, cb in list(old.items()):
+            if key[0] in moved:
+                getattr(target, group)[key] = old.pop(key)
+                cb.ctx = target
+                target.callbacks[id(cb)] = source.callbacks.pop(id(cb))
     source.end_turn()
 
 
@@ -437,6 +432,8 @@ def _forget(user_data):
     cb = _callbacks.get(token)
     if cb is not None:
         cb.ctx.callbacks.pop(token, None)
+        if hasattr(cb, "listener_key") and cb.ctx.listeners.get(cb.listener_key) is cb:
+            cb.ctx.listeners.pop(cb.listener_key, None)
         if hasattr(cb, "handler_key") and cb.ctx.handlers.get(cb.handler_key) is cb:
             cb.ctx.handlers.pop(cb.handler_key, None)
 
@@ -482,14 +479,17 @@ def event_listener(self, event, fn, *options, remove=False):
         raise TypeError("Expected an event callback")
     ctx = self._ctx
     key = (int(ffi.cast("uintptr_t", self._ptr)), event, id(fn))
-    listener = ctx.listeners.get(key)
-    if listener is None:
+    cb = ctx.listeners.get(key)
+    if cb is None:
         if remove:
             return
         cb = Callback(ctx, fn)
         listener = wrap(ctx, lib.margen_event_listener_new(_event, cb.token, _forget))
-        listener._callback = cb
-        ctx.listeners[key] = listener
+        cb.listener_key = key
+        cb.listener = listener._ptr
+        ctx.listeners[key] = cb
+    else:
+        listener = wrap(ctx, cb.listener, borrowed=True)
     name = "removeEventListener" if remove else "addEventListener"
     invoke(ctx, self, "EventTarget", name, (event, listener, *options))
 
