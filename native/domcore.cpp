@@ -286,3 +286,8 @@ const char* dc_media(dc_window* context, const char* query, int* matches)
 }
 
 #include "geometry.inc"
+
+unsigned long long dc_tree_version(void* doc)
+{
+    return static_cast<Document&>(*static_cast<EventTarget*>(doc)).domTreeVersion();
+}

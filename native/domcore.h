@@ -38,6 +38,7 @@ int dc_scroll_offset(dc_window*, int vertical);
 // Types use XPathResult constants. Result node access returns one owned handle.
 typedef struct dc_expression dc_expression;
 typedef struct dc_paths dc_paths;
+unsigned long long dc_tree_version(void* document);
 dc_expression* dc_xpath_compile(const char* expression);
 void dc_xpath_free(dc_expression*);
 dc_paths* dc_xpath_run(dc_expression*, void* document, void* context, int type,

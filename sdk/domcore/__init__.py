@@ -297,3 +297,12 @@ Document.hidden = property(_hidden)
 Document.visibilityState = property(lambda self: "hidden" if self.hidden else "visible")
 Document.createNSResolver = _namespace_resolver
 from . import _geometry
+from ._xpath import XPathExpression, XPathResult
+
+
+async def _replace(self, text):
+    self.replaceSync(text)
+    return self
+
+
+CSSStyleSheet.replace = _replace
