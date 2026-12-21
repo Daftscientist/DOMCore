@@ -114,6 +114,24 @@ from . import DOMPointReadOnly, DOMMatrixReadOnly
 DOMPointReadOnly.toJSON = _json_fields("x", "y", "z", "w")
 DOMRectReadOnly.toJSON = _json_fields("x", "y", "width", "height", "top", "right", "bottom", "left")
 DOMQuad.toJSON = lambda q: {k: getattr(q, k).toJSON() for k in ("p1", "p2", "p3", "p4")}
-DOMMatrixReadOnly.toJSON = _json_fields(
-    *"abcdef", *(f"m{i}{j}" for i in range(1, 5) for j in range(1, 5)), "is2D", "isIdentity"
-)
+
+
+def _matrix_values(matrix):
+    data = ffi.new("double[18]")
+    matrix._ctx.lib.dc_matrix_snapshot(matrix._ptr, data)
+    return list(data)
+
+
+def _matrix_json(matrix):
+    values = _matrix_values(matrix)
+    result = dict(zip("abcdef", (values[i] for i in (0, 1, 4, 5, 12, 13))))
+    result.update({f"m{i // 4 + 1}{i % 4 + 1}": v for i, v in enumerate(values[:16])})
+    result.update(is2D=bool(values[16]), isIdentity=bool(values[17]))
+    return result
+
+
+from array import array
+
+DOMMatrixReadOnly.toJSON = _matrix_json
+DOMMatrixReadOnly.toFloat32Array = lambda self: array("f", _matrix_values(self)[:16])
+DOMMatrixReadOnly.toFloat64Array = lambda self: array("d", _matrix_values(self)[:16])

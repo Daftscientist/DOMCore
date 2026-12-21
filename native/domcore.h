@@ -86,6 +86,14 @@ void* dc_animation(void* document, void* effect); // margen_animation*
 int dc_animation_time(void* animation, int start, double* value);
 int dc_timeline_time(void* timeline, double* milliseconds);
 void dc_sample_animation(dc_window* window, void* animation);
+// Output is 16 column-major entries followed by is2D and isIdentity.
+void dc_matrix_snapshot(void* matrix, double* output);
+typedef struct dc_track {
+    const char* name;
+    const char** values;
+    size_t count;
+} dc_track;
+int dc_set_tracks(void* effect, const dc_track* tracks, size_t count, const double* offsets, size_t offsetCount, const char** easings, size_t easingCount);
 int dc_set_frames(void* effect, const dc_frame*, size_t);
 void dc_frames(void* effect, void (*emit)(double, double, const char*, const char*));
 // Media query text remains valid until the next call on this thread.

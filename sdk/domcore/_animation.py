@@ -5,32 +5,37 @@ from . import _web as web
 from ._web import ffi, lib
 
 def set_frames(self, frames):
-    if isinstance(frames, dict):
-        by_offset = {}
-        for name, values in frames.items():
-            if name in ("offset", "easing", "composite"):
-                continue
-            if not isinstance(values, (tuple, list)):
-                values = [values]
-            for i, value in enumerate(values):
-                offset = i / (len(values) - 1) if len(values) > 1 else 1
-                by_offset.setdefault(offset, {"offset": offset})[name] = value
-        rows = [by_offset[k] for k in sorted(by_offset)]
-        for name in ("offset", "easing"):
-            values = frames.get(name, [])
-            if not isinstance(values, (tuple, list)):
-                values = [values]
-            for i, row in enumerate(rows):
-                if values and (i < len(values) or name == "easing"):
-                    row[name] = values[i % len(values)]
-        frames = rows
-    frames = list(frames or [])
     keep = []
 
     def encode(value):
         keep.append(ffi.new("char[]", str(value).encode()))
         return keep[-1]
 
+    if isinstance(frames, dict):
+        def seq(values):
+            return values if isinstance(values, (tuple, list)) else [values]
+
+        def strings(values):
+            keep.append(ffi.new("char*[]", [encode(v) for v in values]))
+            return keep[-1]
+
+        tracks = []
+        for name, values in frames.items():
+            if name not in ("offset", "easing", "composite", "computedOffset"):
+                values = seq(values)
+                tracks.append((encode(web.property_name(name)), strings(values), len(values)))
+        offsets = seq(frames.get("offset", []))
+        if any(v is not None and not math.isfinite(v) for v in offsets):
+            raise TypeError("Non-finite keyframe offset")
+        offsets = [math.nan if v is None else v for v in offsets]
+        easing = seq(frames.get("easing", []))
+        if not self._ctx.lib.dc_set_tracks(self._ptr, ffi.new("dc_track[]", tracks), len(tracks),
+                                            ffi.new("double[]", offsets), len(offsets),
+                                            strings(easing), len(easing)):
+            raise TypeError("Invalid keyframe offsets, easing or target")
+        return
+
+    frames = list(frames or [])
     native = ffi.new("dc_frame[]", len(frames))
     for i, frame in enumerate(frames):
         offset = frame.get("offset")

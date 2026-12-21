@@ -67,6 +67,14 @@ const char* dc_media(dc_window*, const char*, int*);
 typedef struct { const char *name; const char *value; } dc_property;
 typedef struct { double offset; const char *easing; const dc_property *properties; size_t count; } dc_frame;
 margen_keyframe_effect *dc_effect(margen_element *);
+// Output is 16 column-major entries followed by is2D and isIdentity.
+void dc_matrix_snapshot(void* matrix, double* output);
+typedef struct dc_track {
+    const char* name;
+    const char** values;
+    size_t count;
+} dc_track;
+int dc_set_tracks(void* effect, const dc_track* tracks, size_t count, const double* offsets, size_t offsetCount, const char** easings, size_t easingCount);
 int dc_set_frames(margen_keyframe_effect *, const dc_frame *, size_t);
 margen_animation *dc_animation(margen_document *, margen_animation_effect *);
 void dc_frames(margen_keyframe_effect *, void (*)(double, double, const char*, const char*));

@@ -20,11 +20,15 @@ for name, cls in vars(domcore).items():
         else:
             kind = "method" if callable(getattr(cls, key)) else "constant"
         attrs[key] = kind
-    if (name, "constructor", "") in _web.operations or name in ("Document", "KeyframeEffect", "Animation"):
+    if (name, "constructor", "") in _web.operations or name in ("Document", "KeyframeEffect", "Animation", "XMLSerializer"):
         attrs["constructor"] = "constructor"
     classes[name] = attrs
 
 classes["DOMParser"] = {"constructor": "constructor", "parseFromString": "method"}
+for matrix in ("DOMMatrix", "DOMMatrixReadOnly"):
+    for key in ("fromFloat32Array", "fromFloat64Array"):
+        if callable(getattr(getattr(window, matrix), key)):
+            classes[matrix][key] = "method"
 for name, key in _web.static_members:
     if callable(getattr(getattr(window, name), key)):
         classes.setdefault(name, {})[key] = "method"

@@ -248,6 +248,9 @@ void dc_checkpoint(dc_window* context)
 }
 
 #include "KeyframeEffect.h"
+#include "DOMMatrixReadOnly.h"
+#include <map>
+#include <vector>
 #include "CSSParserContext.h"
 #include "CSSPropertyParserConsumer+Easing.h"
 #include "MutableStyleProperties.h"
@@ -296,6 +299,41 @@ int dc_set_frames(void* handle, const dc_frame* frames, size_t count)
     }
     effect.setNativeKeyframes(WTF::move(parsed));
     return 1;
+}
+
+void dc_matrix_snapshot(void* handle, double* output)
+{
+    auto& m = *static_cast<DOMMatrixReadOnly*>(handle);
+    double values[] = {
+        m.m11(), m.m12(), m.m13(), m.m14(),
+        m.m21(), m.m22(), m.m23(), m.m24(),
+        m.m31(), m.m32(), m.m33(), m.m34(),
+        m.m41(), m.m42(), m.m43(), m.m44(),
+        static_cast<double>(m.is2D()), static_cast<double>(m.isIdentity())
+    };
+    std::copy(std::begin(values), std::end(values), output);
+}
+
+// Property-indexed keyframes merge at equal computed offsets before
+// explicit offsets and the repeating easing list are applied.
+int dc_set_tracks(void* effect, const dc_track* tracks, size_t count, const double* offsets,
+    size_t offsetCount, const char** easings, size_t easingCount)
+{
+    std::map<double, std::vector<dc_property>> groups;
+    for (auto& track : std::span(tracks, count)) {
+        for (size_t i = 0; i < track.count; ++i) {
+            double offset = track.count == 1 ? 1 : static_cast<double>(i) / (track.count - 1);
+            groups[offset].push_back({ track.name, track.values[i] });
+        }
+    }
+    std::vector<dc_frame> frames;
+    for (auto& [offset, properties] : groups) {
+        size_t i = frames.size();
+        frames.push_back({ i < offsetCount ? offsets[i] : offset,
+            easingCount ? easings[i % easingCount] : "linear",
+            properties.data(), properties.size() });
+    }
+    return dc_set_frames(effect, frames.data(), frames.size());
 }
 
 void* dc_animation(void* document, void* effect)
