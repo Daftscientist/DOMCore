@@ -88,3 +88,4 @@ margen_animation *dc_animation(margen_document *, margen_animation_effect *);
 void dc_frames(margen_keyframe_effect *, void (*)(double, double, const char*, const char*));
 int dc_resolve(int, void*);
 void dc_composed_path(void*, void (*)(margen_event_target*));
+void* dc_dispatch_group(void* group);

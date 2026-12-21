@@ -156,3 +156,35 @@ def test_independent_native_dispatches_overlap():
     assert len({tid for tid, _, _ in observed}) == 2
     assert {target: width for _, target, width in observed} == dict(zip(nodes, [250, 251]))
     assert all(n.textContent == "updated" for n in nodes)
+
+
+def test_mutually_reentrant_dispatch_in_isolated_process():
+    import subprocess
+    import sys
+    import textwrap
+    program = """
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        from domcore import Window
+
+        start = threading.Barrier(2, timeout=4)
+        inside = threading.Barrier(2, timeout=4)
+        windows = [None, None]
+        result = []
+
+        def run(i):
+            start.wait()
+            w = windows[i] = Window(f"<b>{i}</b>")
+            def listener(e):
+                inside.wait()
+                other = windows[1-i].document
+                result.append((i, other.body.textContent))
+                assert other.querySelector("b").getBoundingClientRect().height > 0
+            w.addEventListener("read", listener)
+            w.dispatchEvent(w.Event("read"))
+
+        with ThreadPoolExecutor(2) as pool:
+            list(pool.map(run, [0, 1]))
+        assert sorted(result) == [(0, "1"), (1, "0")]
+    """
+    subprocess.run([sys.executable, "-c", textwrap.dedent(program)], check=True, timeout=12)

@@ -41,6 +41,9 @@ def acquire(primary, path):
             # Only one additional image. Its engine thread survives all pages.
             try:
                 other = _load(path)
+                group = primary.dc_dispatch_group(ffi.NULL)
+                if other.dc_dispatch_group(group) != group:
+                    raise OSError("Engine already attached to another dispatcher")
             except OSError:
                 other = primary
             _images.extend((other, primary))

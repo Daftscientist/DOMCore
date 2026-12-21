@@ -130,12 +130,12 @@ CSSStyleDeclaration,cssRules,getter,
 CSSStyleDeclaration,cssText,getter,
 CSSStyleDeclaration,cssText,setter,test_contract.py::test_inline_style
 CSSStyleDeclaration,getPropertyPriority,,test_contract.py::test_inline_style
-CSSStyleDeclaration,getPropertyValue,,test_contract.py::test_cascade | test_contract.py::test_inline_style | test_document.py::test_live_style_and_layout | test_web_api.py::test_element_animate_and_seek | test_window.py::test_bound_interfaces_survive_interleaved_windows
+CSSStyleDeclaration,getPropertyValue,,test_contract.py::test_cascade | test_contract.py::test_inline_style | test_document.py::test_live_style_and_layout | test_turns.py::test_visual_viewport_and_svg_inline_css | test_web_api.py::test_element_animate_and_seek | test_window.py::test_bound_interfaces_survive_interleaved_windows
 CSSStyleDeclaration,item,,
 CSSStyleDeclaration,length,getter,
 CSSStyleDeclaration,parentRule,getter,
 CSSStyleDeclaration,removeProperty,,test_contract.py::test_cascade
-CSSStyleDeclaration,setProperty,,test_compat.py::test_geometry | test_compat.py::test_intersection | test_context.py::test_target_context[MutationObserver] | test_context.py::test_target_context[ResizeObserver] | test_contract.py::test_cascade | test_contract.py::test_inline_style | test_document.py::test_live_style_and_layout | test_turns.py::test_async_delivery | test_web_api.py::test_cssom_rule_and_geometry | test_web_api.py::test_resize_observation
+CSSStyleDeclaration,setProperty,,test_compat.py::test_geometry | test_compat.py::test_intersection | test_context.py::test_target_context[MutationObserver] | test_context.py::test_target_context[ResizeObserver] | test_contract.py::test_cascade | test_contract.py::test_inline_style | test_document.py::test_live_style_and_layout | test_turns.py::test_async_delivery | test_turns.py::test_visual_viewport_and_svg_inline_css | test_web_api.py::test_cssom_rule_and_geometry | test_web_api.py::test_resize_observation
 CSSStyleRule,cssRules,getter,
 CSSStyleRule,deleteRule,,
 CSSStyleRule,insertRule,,
@@ -303,7 +303,7 @@ DOMQuad,p3,getter,test_compat.py::test_geometry | test_compat.py::test_typed_mat
 DOMQuad,p4,getter,test_compat.py::test_typed_matrix_and_geometry_serialization
 DOMRect,constructor,,test_compat.py::test_geometry | test_compat.py::test_svg | test_compat.py::test_typed_matrix_and_geometry_serialization
 DOMRect,fromRect,,test_web_api.py::test_static_members | test_window.py::test_bound_interfaces_survive_interleaved_windows
-DOMRect,height,getter,test_compat.py::test_geometry | test_compat.py::test_typed_matrix_and_geometry_serialization | test_document.py::test_live_style_and_layout
+DOMRect,height,getter,test_compat.py::test_geometry | test_compat.py::test_typed_matrix_and_geometry_serialization | test_document.py::test_live_style_and_layout | test_turns.py::test_caret_metrics
 DOMRect,height,setter,
 DOMRect,width,getter,test_compat.py::test_geometry | test_compat.py::test_svg | test_compat.py::test_typed_matrix_and_geometry_serialization | test_context.py::test_adoption | test_document.py::test_detached | test_document.py::test_live_style_and_layout | test_document.py::test_print_media | test_lifetime.py::test_concurrent_identity_and_edits | test_lifetime.py::test_independent_native_dispatches_overlap | test_lifetime.py::test_repeated_grid_documents | test_lifetime.py::test_worker_access_and_last_reference | test_web_api.py::test_cssom_rule_and_geometry | test_window.py::test_bound_interfaces_survive_interleaved_windows
 DOMRect,width,setter,
@@ -362,7 +362,7 @@ Document,bgColor,setter,
 Document,body,getter,test_compat.py::test_typed_matrix_and_geometry_serialization | test_compat.py::test_xpath | test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_contract.py::test_event_bubbling | test_contract.py::test_inline_style | test_contract.py::test_subtree | test_document.py::test_live_style_and_layout | test_document_surface.py::test_collections | test_document_surface.py::test_factories | test_environment.py::test_queries | test_idl_behavior.py::test_aria_reflection[ariaAtomic] | test_idl_behavior.py::test_aria_reflection[ariaAutoComplete] | test_idl_behavior.py::test_aria_reflection[ariaBrailleLabel] | test_idl_behavior.py::test_aria_reflection[ariaBrailleRoleDescription] | test_idl_behavior.py::test_aria_reflection[ariaBusy] | test_idl_behavior.py::test_aria_reflection[ariaChecked] | test_idl_behavior.py::test_aria_reflection[ariaColCount] | test_idl_behavior.py::test_aria_reflection[ariaColIndexText] | test_idl_behavior.py::test_aria_reflection[ariaColIndex] | test_idl_behavior.py::test_aria_reflection[ariaColSpan] | test_idl_behavior.py::test_aria_reflection[ariaCurrent] | test_idl_behavior.py::test_aria_reflection[ariaDescription] | test_idl_behavior.py::test_aria_reflection[ariaDisabled] | test_idl_behavior.py::test_aria_reflection[ariaExpanded] | test_idl_behavior.py::test_aria_reflection[ariaHasPopup] | test_idl_behavior.py::test_aria_reflection[ariaHidden] | test_idl_behavior.py::test_aria_reflection[ariaInvalid] | test_idl_behavior.py::test_aria_reflection[ariaKeyShortcuts] | test_idl_behavior.py::test_aria_reflection[ariaLabel] | test_idl_behavior.py::test_aria_reflection[ariaLevel] | test_idl_behavior.py::test_aria_reflection[ariaLive] | test_idl_behavior.py::test_aria_reflection[ariaModal] | test_idl_behavior.py::test_aria_reflection[ariaMultiLine] | test_idl_behavior.py::test_aria_reflection[ariaMultiSelectable] | test_idl_behavior.py::test_aria_reflection[ariaOrientation] | test_idl_behavior.py::test_aria_reflection[ariaPlaceholder] | test_idl_behavior.py::test_aria_reflection[ariaPosInSet] | test_idl_behavior.py::test_aria_reflection[ariaPressed] | test_idl_behavior.py::test_aria_reflection[ariaReadOnly] | test_idl_behavior.py::test_aria_reflection[ariaRelevant] | test_idl_behavior.py::test_aria_reflection[ariaRequired] | test_idl_behavior.py::test_aria_reflection[ariaRoleDescription] | test_idl_behavior.py::test_aria_reflection[ariaRowCount] | test_idl_behavior.py::test_aria_reflection[ariaRowIndexText] | test_idl_behavior.py::test_aria_reflection[ariaRowIndex] | test_idl_behavior.py::test_aria_reflection[ariaRowSpan] | test_idl_behavior.py::test_aria_reflection[ariaSelected] | test_idl_behavior.py::test_aria_reflection[ariaSetSize] | test_idl_behavior.py::test_aria_reflection[ariaSort] | test_idl_behavior.py::test_aria_reflection[ariaValueMax] | test_idl_behavior.py::test_aria_reflection[ariaValueMin] | test_idl_behavior.py::test_aria_reflection[ariaValueNow] | test_idl_behavior.py::test_aria_reflection[ariaValueText] | test_idl_behavior.py::test_aria_reflection[role] | test_idl_behavior.py::test_filter_reference[createNodeIterator] | test_idl_behavior.py::test_filter_reference[createTreeWalker] | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_worker_access_and_last_reference | test_turns.py::test_async_delivery | test_turns.py::test_custom_event_identity_detail_and_reinitialization | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_property_indexed_frames_merge_offsets | test_turns.py::test_sync_delivery | test_web_api.py::test_drag_data_and_synthetic_event | test_web_api.py::test_html_live_collections_and_class_list | test_web_api.py::test_mutation_records | test_window.py::test_detached_constructors | test_window.py::test_only_window_bootstraps
 Document,body,setter,
 Document,captureEvents,,
-Document,caretPositionFromPoint,,
+Document,caretPositionFromPoint,,test_turns.py::test_caret_metrics
 Document,caretRangeFromPoint,,
 Document,characterSet,getter,test_document_surface.py::test_metadata
 Document,charset,getter,test_document_surface.py::test_metadata
@@ -380,7 +380,7 @@ Document,createAttributeNS,,test_document_surface.py::test_factories
 Document,createCDATASection,,test_document_surface.py::test_xml_factories
 Document,createComment,,test_document_surface.py::test_factories | test_window.py::test_detached_observer_uses_owning_window
 Document,createDocumentFragment,,test_contract.py::test_fragment_and_siblings | test_turns.py::test_xml_serializer_uses_webcore_namespaces_and_escaping
-Document,createElement,,test_contract.py::test_boolean[button-disabled] | test_contract.py::test_boolean[details-open] | test_contract.py::test_boolean[fieldset-disabled] | test_contract.py::test_boolean[input-disabled] | test_contract.py::test_boolean[input-multiple] | test_contract.py::test_boolean[input-required] | test_contract.py::test_boolean[ol-reversed] | test_contract.py::test_boolean[optgroup-disabled] | test_contract.py::test_boolean[option-disabled] | test_contract.py::test_boolean[select-multiple] | test_contract.py::test_boolean[select-required] | test_contract.py::test_boolean[textarea-required] | test_contract.py::test_fragment_and_siblings | test_contract.py::test_reflection[a-download-download] | test_contract.py::test_reflection[a-target-target] | test_contract.py::test_reflection[area-alt-alt] | test_contract.py::test_reflection[base-target-target] | test_contract.py::test_reflection[button-name-name] | test_contract.py::test_reflection[button-value-value] | test_contract.py::test_reflection[div-className-class] | test_contract.py::test_reflection[div-id-id] | test_contract.py::test_reflection[div-lang-lang] | test_contract.py::test_reflection[div-title-title] | test_contract.py::test_reflection[fieldset-name-name] | test_contract.py::test_reflection[form-name-name] | test_contract.py::test_reflection[img-alt-alt] | test_contract.py::test_reflection[input-defaultValue-value] | test_contract.py::test_reflection[input-name-name] | test_contract.py::test_reflection[input-placeholder-placeholder] | test_contract.py::test_reflection[label-htmlFor-for] | test_contract.py::test_reflection[link-rel-rel] | test_contract.py::test_reflection[meta-content-content] | test_contract.py::test_reflection[meta-httpEquiv-http-equiv] | test_contract.py::test_reflection[optgroup-label-label] | test_contract.py::test_reflection[option-label-label] | test_contract.py::test_reflection[select-name-name] | test_contract.py::test_reflection[slot-name-name] | test_contract.py::test_reflection[style-media-media] | test_contract.py::test_reflection[textarea-name-name] | test_contract.py::test_reflection[textarea-placeholder-placeholder] | test_contract.py::test_reflection[time-dateTime-datetime] | test_contract.py::test_subtree | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_factories | test_reflected_idl.py::test_round_trip[a-attributionDestination-attributiondestination-DOMString] | test_reflected_idl.py::test_round_trip[a-attributionSourceNonce-attributionsourcenonce-DOMString] | test_reflected_idl.py::test_round_trip[a-charset-charset-DOMString] | test_reflected_idl.py::test_round_trip[a-coords-coords-DOMString] | test_reflected_idl.py::test_round_trip[a-download-download-DOMString] | test_reflected_idl.py::test_round_trip[a-hreflang-hreflang-DOMString] | test_reflected_idl.py::test_round_trip[a-name-name-DOMString] | test_reflected_idl.py::test_round_trip[a-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[a-rev-rev-DOMString] | test_reflected_idl.py::test_round_trip[a-shape-shape-DOMString] | test_reflected_idl.py::test_round_trip[a-type-type-DOMString] | test_reflected_idl.py::test_round_trip[area-alt-alt-DOMString] | test_reflected_idl.py::test_round_trip[area-coords-coords-DOMString] | test_reflected_idl.py::test_round_trip[area-download-download-DOMString] | test_reflected_idl.py::test_round_trip[area-noHref-nohref-boolean] | test_reflected_idl.py::test_round_trip[area-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[area-shape-shape-DOMString] | test_reflected_idl.py::test_round_trip[base-target-target-DOMString] | test_reflected_idl.py::test_round_trip[body-background-background-DOMString] | test_reflected_idl.py::test_round_trip[br-clear-clear-DOMString] | test_reflected_idl.py::test_round_trip[button-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[button-formNoValidate-formnovalidate-boolean] | test_reflected_idl.py::test_round_trip[button-formTarget-formtarget-DOMString] | test_reflected_idl.py::test_round_trip[button-name-name-DOMString] | test_reflected_idl.py::test_round_trip[button-value-value-DOMString] | test_reflected_idl.py::test_round_trip[caption-align-align-DOMString] | test_reflected_idl.py::test_round_trip[col-align-align-DOMString] | test_reflected_idl.py::test_round_trip[col-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[col-width-width-DOMString] | test_reflected_idl.py::test_round_trip[data-value-value-DOMString] | test_reflected_idl.py::test_round_trip[details-name-name-DOMString] | test_reflected_idl.py::test_round_trip[details-open-open-boolean] | test_reflected_idl.py::test_round_trip[dir-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[div-accessKey-accesskey-DOMString] | test_reflected_idl.py::test_round_trip[div-align-align-DOMString] | test_reflected_idl.py::test_round_trip[div-cue-cue-boolean] | test_reflected_idl.py::test_round_trip[div-cuebackground-cuebackground-boolean] | test_reflected_idl.py::test_round_trip[div-headingReset-headingreset-boolean] | test_reflected_idl.py::test_round_trip[div-inert-inert-boolean] | test_reflected_idl.py::test_round_trip[div-lang-lang-DOMString] | test_reflected_idl.py::test_round_trip[div-title-title-DOMString] | test_reflected_idl.py::test_round_trip[div-webkitdropzone-webkitdropzone-DOMString] | test_reflected_idl.py::test_round_trip[dl-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[fieldset-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[fieldset-name-name-DOMString] | test_reflected_idl.py::test_round_trip[font-face-face-DOMString] | test_reflected_idl.py::test_round_trip[font-size-size-DOMString] | test_reflected_idl.py::test_round_trip[form-name-name-DOMString] | test_reflected_idl.py::test_round_trip[form-noValidate-novalidate-boolean] | test_reflected_idl.py::test_round_trip[form-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[form-target-target-DOMString] | test_reflected_idl.py::test_round_trip[h2-align-align-DOMString] | test_reflected_idl.py::test_round_trip[hr-align-align-DOMString] | test_reflected_idl.py::test_round_trip[hr-color-color-DOMString] | test_reflected_idl.py::test_round_trip[hr-noShade-noshade-boolean] | test_reflected_idl.py::test_round_trip[hr-size-size-DOMString] | test_reflected_idl.py::test_round_trip[hr-width-width-DOMString] | test_reflected_idl.py::test_round_trip[html-version-version-DOMString] | test_reflected_idl.py::test_round_trip[img-align-align-DOMString] | test_reflected_idl.py::test_round_trip[img-alt-alt-DOMString] | test_reflected_idl.py::test_round_trip[img-isMap-ismap-boolean] | test_reflected_idl.py::test_round_trip[img-loading-loading-DOMString] | test_reflected_idl.py::test_round_trip[img-name-name-DOMString] | test_reflected_idl.py::test_round_trip[img-sizes-sizes-DOMString] | test_reflected_idl.py::test_round_trip[img-useMap-usemap-DOMString] | test_reflected_idl.py::test_round_trip[input-accept-accept-DOMString] | test_reflected_idl.py::test_round_trip[input-align-align-DOMString] | test_reflected_idl.py::test_round_trip[input-alpha-alpha-boolean] | test_reflected_idl.py::test_round_trip[input-alt-alt-DOMString] | test_reflected_idl.py::test_round_trip[input-dirName-dirname-DOMString] | test_reflected_idl.py::test_round_trip[input-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[input-formNoValidate-formnovalidate-boolean] | test_reflected_idl.py::test_round_trip[input-formTarget-formtarget-DOMString] | test_reflected_idl.py::test_round_trip[input-max-max-DOMString] | test_reflected_idl.py::test_round_trip[input-min-min-DOMString] | test_reflected_idl.py::test_round_trip[input-multiple-multiple-boolean] | test_reflected_idl.py::test_round_trip[input-name-name-DOMString] | test_reflected_idl.py::test_round_trip[input-pattern-pattern-DOMString] | test_reflected_idl.py::test_round_trip[input-placeholder-placeholder-DOMString] | test_reflected_idl.py::test_round_trip[input-readOnly-readonly-boolean] | test_reflected_idl.py::test_round_trip[input-required-required-boolean] | test_reflected_idl.py::test_round_trip[input-step-step-DOMString] | test_reflected_idl.py::test_round_trip[input-switch-switch-boolean] | test_reflected_idl.py::test_round_trip[input-useMap-usemap-DOMString] | test_reflected_idl.py::test_round_trip[ins-dateTime-datetime-DOMString] | test_reflected_idl.py::test_round_trip[legend-align-align-DOMString] | test_reflected_idl.py::test_round_trip[li-type-type-DOMString] | test_reflected_idl.py::test_round_trip[link-charset-charset-DOMString] | test_reflected_idl.py::test_round_trip[link-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[link-hreflang-hreflang-DOMString] | test_reflected_idl.py::test_round_trip[link-imageSizes-imagesizes-DOMString] | test_reflected_idl.py::test_round_trip[link-imageSrcset-imagesrcset-DOMString] | test_reflected_idl.py::test_round_trip[link-integrity-integrity-DOMString] | test_reflected_idl.py::test_round_trip[link-media-media-DOMString] | test_reflected_idl.py::test_round_trip[link-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[link-rev-rev-DOMString] | test_reflected_idl.py::test_round_trip[link-target-target-DOMString] | test_reflected_idl.py::test_round_trip[link-type-type-DOMString] | test_reflected_idl.py::test_round_trip[map-name-name-DOMString] | test_reflected_idl.py::test_round_trip[menu-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[meta-content-content-DOMString] | test_reflected_idl.py::test_round_trip[meta-media-media-DOMString] | test_reflected_idl.py::test_round_trip[meta-name-name-DOMString] | test_reflected_idl.py::test_round_trip[meta-scheme-scheme-DOMString] | test_reflected_idl.py::test_round_trip[ol-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[ol-reversed-reversed-boolean] | test_reflected_idl.py::test_round_trip[ol-type-type-DOMString] | test_reflected_idl.py::test_round_trip[optgroup-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[optgroup-label-label-DOMString] | test_reflected_idl.py::test_round_trip[option-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[output-name-name-DOMString] | test_reflected_idl.py::test_round_trip[p-align-align-DOMString] | test_reflected_idl.py::test_round_trip[script-charset-charset-DOMString] | test_reflected_idl.py::test_round_trip[script-defer-defer-boolean] | test_reflected_idl.py::test_round_trip[script-event-event-DOMString] | test_reflected_idl.py::test_round_trip[script-integrity-integrity-DOMString] | test_reflected_idl.py::test_round_trip[script-noModule-nomodule-boolean] | test_reflected_idl.py::test_round_trip[script-type-type-DOMString] | test_reflected_idl.py::test_round_trip[select-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[select-multiple-multiple-boolean] | test_reflected_idl.py::test_round_trip[select-name-name-DOMString] | test_reflected_idl.py::test_round_trip[select-required-required-boolean] | test_reflected_idl.py::test_round_trip[slot-name-name-DOMString] | test_reflected_idl.py::test_round_trip[source-media-media-DOMString] | test_reflected_idl.py::test_round_trip[source-sizes-sizes-DOMString] | test_reflected_idl.py::test_round_trip[source-type-type-DOMString] | test_reflected_idl.py::test_round_trip[style-media-media-DOMString] | test_reflected_idl.py::test_round_trip[style-type-type-DOMString] | test_reflected_idl.py::test_round_trip[table-align-align-DOMString] | test_reflected_idl.py::test_round_trip[table-border-border-DOMString] | test_reflected_idl.py::test_round_trip[table-frame-frame-DOMString] | test_reflected_idl.py::test_round_trip[table-rules-rules-DOMString] | test_reflected_idl.py::test_round_trip[table-summary-summary-DOMString] | test_reflected_idl.py::test_round_trip[table-width-width-DOMString] | test_reflected_idl.py::test_round_trip[tbody-align-align-DOMString] | test_reflected_idl.py::test_round_trip[tbody-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[td-abbr-abbr-DOMString] | test_reflected_idl.py::test_round_trip[td-align-align-DOMString] | test_reflected_idl.py::test_round_trip[td-axis-axis-DOMString] | test_reflected_idl.py::test_round_trip[td-headers-headers-DOMString] | test_reflected_idl.py::test_round_trip[td-height-height-DOMString] | test_reflected_idl.py::test_round_trip[td-noWrap-nowrap-boolean] | test_reflected_idl.py::test_round_trip[td-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[td-width-width-DOMString] | test_reflected_idl.py::test_round_trip[template-shadowRootClonable-shadowrootclonable-boolean] | test_reflected_idl.py::test_round_trip[template-shadowRootCustomElementRegistry-shadowrootcustomelementregistry-DOMString] | test_reflected_idl.py::test_round_trip[template-shadowRootDelegatesFocus-shadowrootdelegatesfocus-boolean] | test_reflected_idl.py::test_round_trip[template-shadowRootReferenceTarget-shadowrootreferencetarget-DOMString] | test_reflected_idl.py::test_round_trip[template-shadowRootSerializable-shadowrootserializable-boolean] | test_reflected_idl.py::test_round_trip[textarea-dirName-dirname-DOMString] | test_reflected_idl.py::test_round_trip[textarea-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[textarea-name-name-DOMString] | test_reflected_idl.py::test_round_trip[textarea-placeholder-placeholder-DOMString] | test_reflected_idl.py::test_round_trip[textarea-readOnly-readonly-boolean] | test_reflected_idl.py::test_round_trip[textarea-required-required-boolean] | test_reflected_idl.py::test_round_trip[textarea-wrap-wrap-DOMString] | test_reflected_idl.py::test_round_trip[time-dateTime-datetime-DOMString] | test_reflected_idl.py::test_round_trip[tr-align-align-DOMString] | test_reflected_idl.py::test_round_trip[tr-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[ul-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[ul-type-type-DOMString] | test_turns.py::test_xml_serializer_uses_webcore_namespaces_and_escaping | test_web_api.py::test_html_live_collections_and_class_list
+Document,createElement,,test_contract.py::test_boolean[button-disabled] | test_contract.py::test_boolean[details-open] | test_contract.py::test_boolean[fieldset-disabled] | test_contract.py::test_boolean[input-disabled] | test_contract.py::test_boolean[input-multiple] | test_contract.py::test_boolean[input-required] | test_contract.py::test_boolean[ol-reversed] | test_contract.py::test_boolean[optgroup-disabled] | test_contract.py::test_boolean[option-disabled] | test_contract.py::test_boolean[select-multiple] | test_contract.py::test_boolean[select-required] | test_contract.py::test_boolean[textarea-required] | test_contract.py::test_fragment_and_siblings | test_contract.py::test_reflection[a-download-download] | test_contract.py::test_reflection[a-target-target] | test_contract.py::test_reflection[area-alt-alt] | test_contract.py::test_reflection[base-target-target] | test_contract.py::test_reflection[button-name-name] | test_contract.py::test_reflection[button-value-value] | test_contract.py::test_reflection[div-className-class] | test_contract.py::test_reflection[div-id-id] | test_contract.py::test_reflection[div-lang-lang] | test_contract.py::test_reflection[div-title-title] | test_contract.py::test_reflection[fieldset-name-name] | test_contract.py::test_reflection[form-name-name] | test_contract.py::test_reflection[img-alt-alt] | test_contract.py::test_reflection[input-defaultValue-value] | test_contract.py::test_reflection[input-name-name] | test_contract.py::test_reflection[input-placeholder-placeholder] | test_contract.py::test_reflection[label-htmlFor-for] | test_contract.py::test_reflection[link-rel-rel] | test_contract.py::test_reflection[meta-content-content] | test_contract.py::test_reflection[meta-httpEquiv-http-equiv] | test_contract.py::test_reflection[optgroup-label-label] | test_contract.py::test_reflection[option-label-label] | test_contract.py::test_reflection[select-name-name] | test_contract.py::test_reflection[slot-name-name] | test_contract.py::test_reflection[style-media-media] | test_contract.py::test_reflection[textarea-name-name] | test_contract.py::test_reflection[textarea-placeholder-placeholder] | test_contract.py::test_reflection[time-dateTime-datetime] | test_contract.py::test_subtree | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_factories | test_idl_behavior.py::test_url_components[a] | test_idl_behavior.py::test_url_components[area] | test_reflected_idl.py::test_round_trip[a-attributionDestination-attributiondestination-DOMString] | test_reflected_idl.py::test_round_trip[a-attributionSourceNonce-attributionsourcenonce-DOMString] | test_reflected_idl.py::test_round_trip[a-charset-charset-DOMString] | test_reflected_idl.py::test_round_trip[a-coords-coords-DOMString] | test_reflected_idl.py::test_round_trip[a-download-download-DOMString] | test_reflected_idl.py::test_round_trip[a-hreflang-hreflang-DOMString] | test_reflected_idl.py::test_round_trip[a-name-name-DOMString] | test_reflected_idl.py::test_round_trip[a-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[a-rev-rev-DOMString] | test_reflected_idl.py::test_round_trip[a-shape-shape-DOMString] | test_reflected_idl.py::test_round_trip[a-type-type-DOMString] | test_reflected_idl.py::test_round_trip[area-alt-alt-DOMString] | test_reflected_idl.py::test_round_trip[area-coords-coords-DOMString] | test_reflected_idl.py::test_round_trip[area-download-download-DOMString] | test_reflected_idl.py::test_round_trip[area-noHref-nohref-boolean] | test_reflected_idl.py::test_round_trip[area-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[area-shape-shape-DOMString] | test_reflected_idl.py::test_round_trip[base-target-target-DOMString] | test_reflected_idl.py::test_round_trip[body-background-background-DOMString] | test_reflected_idl.py::test_round_trip[br-clear-clear-DOMString] | test_reflected_idl.py::test_round_trip[button-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[button-formNoValidate-formnovalidate-boolean] | test_reflected_idl.py::test_round_trip[button-formTarget-formtarget-DOMString] | test_reflected_idl.py::test_round_trip[button-name-name-DOMString] | test_reflected_idl.py::test_round_trip[button-value-value-DOMString] | test_reflected_idl.py::test_round_trip[caption-align-align-DOMString] | test_reflected_idl.py::test_round_trip[col-align-align-DOMString] | test_reflected_idl.py::test_round_trip[col-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[col-width-width-DOMString] | test_reflected_idl.py::test_round_trip[data-value-value-DOMString] | test_reflected_idl.py::test_round_trip[details-name-name-DOMString] | test_reflected_idl.py::test_round_trip[details-open-open-boolean] | test_reflected_idl.py::test_round_trip[dir-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[div-accessKey-accesskey-DOMString] | test_reflected_idl.py::test_round_trip[div-align-align-DOMString] | test_reflected_idl.py::test_round_trip[div-cue-cue-boolean] | test_reflected_idl.py::test_round_trip[div-cuebackground-cuebackground-boolean] | test_reflected_idl.py::test_round_trip[div-headingReset-headingreset-boolean] | test_reflected_idl.py::test_round_trip[div-inert-inert-boolean] | test_reflected_idl.py::test_round_trip[div-lang-lang-DOMString] | test_reflected_idl.py::test_round_trip[div-title-title-DOMString] | test_reflected_idl.py::test_round_trip[div-webkitdropzone-webkitdropzone-DOMString] | test_reflected_idl.py::test_round_trip[dl-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[fieldset-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[fieldset-name-name-DOMString] | test_reflected_idl.py::test_round_trip[font-face-face-DOMString] | test_reflected_idl.py::test_round_trip[font-size-size-DOMString] | test_reflected_idl.py::test_round_trip[form-name-name-DOMString] | test_reflected_idl.py::test_round_trip[form-noValidate-novalidate-boolean] | test_reflected_idl.py::test_round_trip[form-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[form-target-target-DOMString] | test_reflected_idl.py::test_round_trip[h2-align-align-DOMString] | test_reflected_idl.py::test_round_trip[hr-align-align-DOMString] | test_reflected_idl.py::test_round_trip[hr-color-color-DOMString] | test_reflected_idl.py::test_round_trip[hr-noShade-noshade-boolean] | test_reflected_idl.py::test_round_trip[hr-size-size-DOMString] | test_reflected_idl.py::test_round_trip[hr-width-width-DOMString] | test_reflected_idl.py::test_round_trip[html-version-version-DOMString] | test_reflected_idl.py::test_round_trip[img-align-align-DOMString] | test_reflected_idl.py::test_round_trip[img-alt-alt-DOMString] | test_reflected_idl.py::test_round_trip[img-isMap-ismap-boolean] | test_reflected_idl.py::test_round_trip[img-loading-loading-DOMString] | test_reflected_idl.py::test_round_trip[img-name-name-DOMString] | test_reflected_idl.py::test_round_trip[img-sizes-sizes-DOMString] | test_reflected_idl.py::test_round_trip[img-useMap-usemap-DOMString] | test_reflected_idl.py::test_round_trip[input-accept-accept-DOMString] | test_reflected_idl.py::test_round_trip[input-align-align-DOMString] | test_reflected_idl.py::test_round_trip[input-alpha-alpha-boolean] | test_reflected_idl.py::test_round_trip[input-alt-alt-DOMString] | test_reflected_idl.py::test_round_trip[input-dirName-dirname-DOMString] | test_reflected_idl.py::test_round_trip[input-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[input-formNoValidate-formnovalidate-boolean] | test_reflected_idl.py::test_round_trip[input-formTarget-formtarget-DOMString] | test_reflected_idl.py::test_round_trip[input-max-max-DOMString] | test_reflected_idl.py::test_round_trip[input-min-min-DOMString] | test_reflected_idl.py::test_round_trip[input-multiple-multiple-boolean] | test_reflected_idl.py::test_round_trip[input-name-name-DOMString] | test_reflected_idl.py::test_round_trip[input-pattern-pattern-DOMString] | test_reflected_idl.py::test_round_trip[input-placeholder-placeholder-DOMString] | test_reflected_idl.py::test_round_trip[input-readOnly-readonly-boolean] | test_reflected_idl.py::test_round_trip[input-required-required-boolean] | test_reflected_idl.py::test_round_trip[input-step-step-DOMString] | test_reflected_idl.py::test_round_trip[input-switch-switch-boolean] | test_reflected_idl.py::test_round_trip[input-useMap-usemap-DOMString] | test_reflected_idl.py::test_round_trip[ins-dateTime-datetime-DOMString] | test_reflected_idl.py::test_round_trip[legend-align-align-DOMString] | test_reflected_idl.py::test_round_trip[li-type-type-DOMString] | test_reflected_idl.py::test_round_trip[link-charset-charset-DOMString] | test_reflected_idl.py::test_round_trip[link-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[link-hreflang-hreflang-DOMString] | test_reflected_idl.py::test_round_trip[link-imageSizes-imagesizes-DOMString] | test_reflected_idl.py::test_round_trip[link-imageSrcset-imagesrcset-DOMString] | test_reflected_idl.py::test_round_trip[link-integrity-integrity-DOMString] | test_reflected_idl.py::test_round_trip[link-media-media-DOMString] | test_reflected_idl.py::test_round_trip[link-rel-rel-DOMString] | test_reflected_idl.py::test_round_trip[link-rev-rev-DOMString] | test_reflected_idl.py::test_round_trip[link-target-target-DOMString] | test_reflected_idl.py::test_round_trip[link-type-type-DOMString] | test_reflected_idl.py::test_round_trip[map-name-name-DOMString] | test_reflected_idl.py::test_round_trip[menu-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[meta-content-content-DOMString] | test_reflected_idl.py::test_round_trip[meta-media-media-DOMString] | test_reflected_idl.py::test_round_trip[meta-name-name-DOMString] | test_reflected_idl.py::test_round_trip[meta-scheme-scheme-DOMString] | test_reflected_idl.py::test_round_trip[ol-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[ol-reversed-reversed-boolean] | test_reflected_idl.py::test_round_trip[ol-type-type-DOMString] | test_reflected_idl.py::test_round_trip[optgroup-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[optgroup-label-label-DOMString] | test_reflected_idl.py::test_round_trip[option-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[output-name-name-DOMString] | test_reflected_idl.py::test_round_trip[p-align-align-DOMString] | test_reflected_idl.py::test_round_trip[script-charset-charset-DOMString] | test_reflected_idl.py::test_round_trip[script-defer-defer-boolean] | test_reflected_idl.py::test_round_trip[script-event-event-DOMString] | test_reflected_idl.py::test_round_trip[script-integrity-integrity-DOMString] | test_reflected_idl.py::test_round_trip[script-noModule-nomodule-boolean] | test_reflected_idl.py::test_round_trip[script-type-type-DOMString] | test_reflected_idl.py::test_round_trip[select-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[select-multiple-multiple-boolean] | test_reflected_idl.py::test_round_trip[select-name-name-DOMString] | test_reflected_idl.py::test_round_trip[select-required-required-boolean] | test_reflected_idl.py::test_round_trip[slot-name-name-DOMString] | test_reflected_idl.py::test_round_trip[source-media-media-DOMString] | test_reflected_idl.py::test_round_trip[source-sizes-sizes-DOMString] | test_reflected_idl.py::test_round_trip[source-type-type-DOMString] | test_reflected_idl.py::test_round_trip[style-media-media-DOMString] | test_reflected_idl.py::test_round_trip[style-type-type-DOMString] | test_reflected_idl.py::test_round_trip[table-align-align-DOMString] | test_reflected_idl.py::test_round_trip[table-border-border-DOMString] | test_reflected_idl.py::test_round_trip[table-frame-frame-DOMString] | test_reflected_idl.py::test_round_trip[table-rules-rules-DOMString] | test_reflected_idl.py::test_round_trip[table-summary-summary-DOMString] | test_reflected_idl.py::test_round_trip[table-width-width-DOMString] | test_reflected_idl.py::test_round_trip[tbody-align-align-DOMString] | test_reflected_idl.py::test_round_trip[tbody-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[td-abbr-abbr-DOMString] | test_reflected_idl.py::test_round_trip[td-align-align-DOMString] | test_reflected_idl.py::test_round_trip[td-axis-axis-DOMString] | test_reflected_idl.py::test_round_trip[td-headers-headers-DOMString] | test_reflected_idl.py::test_round_trip[td-height-height-DOMString] | test_reflected_idl.py::test_round_trip[td-noWrap-nowrap-boolean] | test_reflected_idl.py::test_round_trip[td-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[td-width-width-DOMString] | test_reflected_idl.py::test_round_trip[template-shadowRootClonable-shadowrootclonable-boolean] | test_reflected_idl.py::test_round_trip[template-shadowRootCustomElementRegistry-shadowrootcustomelementregistry-DOMString] | test_reflected_idl.py::test_round_trip[template-shadowRootDelegatesFocus-shadowrootdelegatesfocus-boolean] | test_reflected_idl.py::test_round_trip[template-shadowRootReferenceTarget-shadowrootreferencetarget-DOMString] | test_reflected_idl.py::test_round_trip[template-shadowRootSerializable-shadowrootserializable-boolean] | test_reflected_idl.py::test_round_trip[textarea-dirName-dirname-DOMString] | test_reflected_idl.py::test_round_trip[textarea-disabled-disabled-boolean] | test_reflected_idl.py::test_round_trip[textarea-name-name-DOMString] | test_reflected_idl.py::test_round_trip[textarea-placeholder-placeholder-DOMString] | test_reflected_idl.py::test_round_trip[textarea-readOnly-readonly-boolean] | test_reflected_idl.py::test_round_trip[textarea-required-required-boolean] | test_reflected_idl.py::test_round_trip[textarea-wrap-wrap-DOMString] | test_reflected_idl.py::test_round_trip[time-dateTime-datetime-DOMString] | test_reflected_idl.py::test_round_trip[tr-align-align-DOMString] | test_reflected_idl.py::test_round_trip[tr-vAlign-valign-DOMString] | test_reflected_idl.py::test_round_trip[ul-compact-compact-boolean] | test_reflected_idl.py::test_round_trip[ul-type-type-DOMString] | test_turns.py::test_xml_serializer_uses_webcore_namespaces_and_escaping | test_web_api.py::test_html_live_collections_and_class_list
 Document,createElementNS,,test_contract.py::test_namespace
 Document,createEvent,,test_document_surface.py::test_factories
 Document,createNodeIterator,,test_context.py::test_filter[createNodeIterator] | test_idl_behavior.py::test_filter_reference[createNodeIterator]
@@ -394,7 +394,7 @@ Document,designMode,setter,
 Document,dir,getter,
 Document,dir,setter,test_document_surface.py::test_metadata
 Document,doctype,getter,test_document_surface.py::test_metadata
-Document,documentElement,getter,test_compat.py::test_xpath | test_document.py::test_live_style_and_layout | test_document_surface.py::test_factories | test_document_surface.py::test_metadata | test_document_surface.py::test_visibility_and_namespace_resolution | test_document_surface.py::test_xml_factories | test_environment.py::test_xml | test_turns.py::test_xml_serializer_uses_webcore_namespaces_and_escaping | test_window.py::test_detached_constructors
+Document,documentElement,getter,test_compat.py::test_xpath | test_document.py::test_live_style_and_layout | test_document_surface.py::test_factories | test_document_surface.py::test_metadata | test_document_surface.py::test_visibility_and_namespace_resolution | test_document_surface.py::test_xml_factories | test_environment.py::test_xml | test_idl_behavior.py::test_xpath_evaluator_detached_namespace | test_turns.py::test_xml_serializer_uses_webcore_namespaces_and_escaping | test_window.py::test_detached_constructors
 Document,documentURI,getter,test_document_surface.py::test_metadata
 Document,domain,getter,
 Document,domain,setter,
@@ -405,9 +405,9 @@ Document,execCommand,,
 Document,fgColor,getter,
 Document,fgColor,setter,
 Document,firstElementChild,getter,test_document_surface.py::test_metadata
-Document,forms,getter,test_contract.py::test_form_reset
+Document,forms,getter,test_contract.py::test_form_reset | test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea]
 Document,getAnimations,,test_web_api.py::test_css_animation_time
-Document,getElementById,,test_context.py::test_adoption | test_lifetime.py::test_worker_access_and_last_reference
+Document,getElementById,,test_context.py::test_adoption | test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea] | test_lifetime.py::test_worker_access_and_last_reference
 Document,getElementsByClassName,,test_web_api.py::test_html_live_collections_and_class_list
 Document,getElementsByName,,test_document_surface.py::test_collections
 Document,getElementsByTagName,,test_contract.py::test_fragment_and_siblings
@@ -432,7 +432,7 @@ Document,queryCommandIndeterm,,
 Document,queryCommandState,,
 Document,queryCommandSupported,,
 Document,queryCommandValue,,
-Document,querySelector,,test_compat.py::test_animation_milestones | test_compat.py::test_async_sheet | test_compat.py::test_device_pixels | test_compat.py::test_event_order_and_once | test_compat.py::test_geometry | test_compat.py::test_intersection | test_compat.py::test_selection_extend_and_range | test_compat.py::test_shadow_slot_and_composed_event | test_compat.py::test_svg | test_compat.py::test_xpath | test_compat.py::test_xpath_exhaustion_and_type_errors | test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_context.py::test_target_context[MutationObserver] | test_context.py::test_target_context[ResizeObserver] | test_contract.py::test_cascade | test_contract.py::test_event_bubbling | test_contract.py::test_selection_lifecycle | test_contract.py::test_shadow | test_contract.py::test_subtree | test_contract.py::test_text_range | test_document.py::test_detached | test_document.py::test_live_style_and_layout | test_document.py::test_print_media | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections | test_document_surface.py::test_hit_testing | test_environment.py::test_xml | test_lifetime.py::test_concurrent_identity_and_edits | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_lifetime.py::test_independent_native_dispatches_overlap | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_lifetime.py::test_repeated_grid_documents | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_windows_created_on_workers_and_transferred | test_turns.py::test_event_properties | test_turns.py::test_sheets | test_turns.py::test_viewport | test_web_api.py::test_cssom_rule_and_geometry | test_web_api.py::test_element_animate_and_seek | test_web_api.py::test_resize_observation | test_web_api.py::test_selection | test_web_api.py::test_variadic_nodes_and_traversal | test_window.py::test_bound_interfaces_survive_interleaved_windows | test_window.py::test_retained_element_keeps_window_identity
+Document,querySelector,,test_compat.py::test_animation_milestones | test_compat.py::test_async_sheet | test_compat.py::test_device_pixels | test_compat.py::test_event_order_and_once | test_compat.py::test_geometry | test_compat.py::test_intersection | test_compat.py::test_selection_extend_and_range | test_compat.py::test_shadow_slot_and_composed_event | test_compat.py::test_svg | test_compat.py::test_xpath | test_compat.py::test_xpath_exhaustion_and_type_errors | test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_context.py::test_target_context[MutationObserver] | test_context.py::test_target_context[ResizeObserver] | test_contract.py::test_cascade | test_contract.py::test_event_bubbling | test_contract.py::test_selection_lifecycle | test_contract.py::test_shadow | test_contract.py::test_subtree | test_contract.py::test_text_range | test_document.py::test_detached | test_document.py::test_live_style_and_layout | test_document.py::test_print_media | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections | test_document_surface.py::test_hit_testing | test_environment.py::test_xml | test_idl_behavior.py::test_numeric_input_steps | test_idl_behavior.py::test_slotchange_without_explicit_observer | test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea] | test_lifetime.py::test_concurrent_identity_and_edits | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_lifetime.py::test_independent_native_dispatches_overlap | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_lifetime.py::test_repeated_grid_documents | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_windows_created_on_workers_and_transferred | test_turns.py::test_caret_metrics | test_turns.py::test_event_properties | test_turns.py::test_sheets | test_turns.py::test_viewport | test_turns.py::test_visual_viewport_and_svg_inline_css | test_web_api.py::test_cssom_rule_and_geometry | test_web_api.py::test_element_animate_and_seek | test_web_api.py::test_resize_observation | test_web_api.py::test_selection | test_web_api.py::test_variadic_nodes_and_traversal | test_window.py::test_bound_interfaces_survive_interleaved_windows | test_window.py::test_retained_element_keeps_window_identity
 Document,querySelectorAll,,test_contract.py::test_grid
 Document,readyState,getter,
 Document,referrer,getter,
@@ -441,7 +441,7 @@ Document,replaceChildren,,test_document_surface.py::test_factories
 Document,scripts,getter,test_document_surface.py::test_collections
 Document,scrollingElement,getter,test_document_surface.py::test_metadata
 Document,styleSheets,getter,test_contract.py::test_cascade | test_web_api.py::test_cssom_rule_and_geometry
-Document,timeline,getter,test_compat.py::test_animation_milestones
+Document,timeline,getter,test_compat.py::test_animation_milestones | test_turns.py::test_frame_in_ordinary_script | test_turns.py::test_frames_coalesce_cancel_and_defer_nested_callbacks
 Document,title,getter,test_document_surface.py::test_metadata
 Document,title,setter,test_document_surface.py::test_metadata
 Document,vlinkColor,getter,
@@ -476,7 +476,7 @@ DocumentType,systemId,getter,test_document_surface.py::test_metadata
 DragEvent,constructor,,test_web_api.py::test_drag_data_and_synthetic_event
 DragEvent,dataTransfer,getter,test_web_api.py::test_drag_data_and_synthetic_event
 Element,after,,
-Element,append,,test_web_api.py::test_variadic_nodes_and_traversal
+Element,append,,test_idl_behavior.py::test_slotchange_without_explicit_observer | test_web_api.py::test_variadic_nodes_and_traversal
 Element,ariaActiveDescendantElement,getter,
 Element,ariaActiveDescendantElement,setter,
 Element,ariaAtomic,getter,test_idl_behavior.py::test_aria_reflection[ariaAtomic]
@@ -567,7 +567,7 @@ Element,ariaValueNow,setter,test_idl_behavior.py::test_aria_reflection[ariaValue
 Element,ariaValueText,getter,test_idl_behavior.py::test_aria_reflection[ariaValueText]
 Element,ariaValueText,setter,test_idl_behavior.py::test_aria_reflection[ariaValueText]
 Element,assignedSlot,getter,test_compat.py::test_shadow_slot_and_composed_event
-Element,attachShadow,,test_compat.py::test_shadow_slot_and_composed_event | test_contract.py::test_shadow | test_turns.py::test_sheets
+Element,attachShadow,,test_compat.py::test_shadow_slot_and_composed_event | test_contract.py::test_shadow | test_idl_behavior.py::test_slotchange_without_explicit_observer | test_turns.py::test_sheets
 Element,attributes,getter,
 Element,before,,
 Element,checkVisibility,,
@@ -658,7 +658,7 @@ Event,cancelBubble,getter,
 Event,cancelBubble,setter,
 Event,cancelable,getter,test_document_surface.py::test_factories | test_turns.py::test_custom_event_identity_detail_and_reinitialization
 Event,composed,getter,test_turns.py::test_custom_event_identity_detail_and_reinitialization
-Event,constructor,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_idl_behavior.py::test_window_event_stack | test_lifetime.py::test_independent_native_dispatches_overlap | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_media_event_constructor | test_turns.py::test_window_target_media_and_scroll
+Event,constructor,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_idl_behavior.py::test_window_event_stack | test_lifetime.py::test_independent_native_dispatches_overlap | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_media_event_constructor | test_turns.py::test_visual_viewport_and_svg_inline_css | test_turns.py::test_window_target_media_and_scroll
 Event,currentTarget,getter,test_contract.py::test_event_bubbling | test_turns.py::test_event_properties
 Event,defaultPrevented,getter,
 Event,eventPhase,getter,test_compat.py::test_event_order_and_once | test_turns.py::test_custom_event_identity_detail_and_reinitialization
@@ -670,12 +670,12 @@ Event,returnValue,setter,
 Event,srcElement,getter,
 Event,stopImmediatePropagation,,
 Event,stopPropagation,,
-Event,target,getter,test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_independent_native_dispatches_overlap | test_turns.py::test_abort_reason_and_combination | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_media_event_constructor | test_turns.py::test_window_target_media_and_scroll
+Event,target,getter,test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_idl_behavior.py::test_slotchange_without_explicit_observer | test_lifetime.py::test_independent_native_dispatches_overlap | test_turns.py::test_abort_reason_and_combination | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_media_event_constructor | test_turns.py::test_visual_viewport_and_svg_inline_css | test_turns.py::test_window_target_media_and_scroll
 Event,timeStamp,getter,
 Event,type,getter,test_document_surface.py::test_factories | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_custom_event_identity_detail_and_reinitialization
-EventTarget,addEventListener,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_idl_behavior.py::test_window_event_stack | test_lifetime.py::test_independent_native_dispatches_overlap | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_abort_reason_and_combination | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_custom_event_identity_detail_and_reinitialization | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
+EventTarget,addEventListener,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_idl_behavior.py::test_slotchange_without_explicit_observer | test_idl_behavior.py::test_window_event_stack | test_lifetime.py::test_independent_native_dispatches_overlap | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_abort_reason_and_combination | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_custom_event_identity_detail_and_reinitialization | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_visual_viewport_and_svg_inline_css | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
 EventTarget,constructor,,
-EventTarget,dispatchEvent,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_idl_behavior.py::test_window_event_stack | test_lifetime.py::test_independent_native_dispatches_overlap | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_custom_event_identity_detail_and_reinitialization | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
+EventTarget,dispatchEvent,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_idl_behavior.py::test_window_event_stack | test_lifetime.py::test_independent_native_dispatches_overlap | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_custom_event_identity_detail_and_reinitialization | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_visual_viewport_and_svg_inline_css | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
 EventTarget,removeEventListener,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_event_properties
 FocusEvent,constructor,,
 FocusEvent,relatedTarget,getter,
@@ -698,29 +698,29 @@ HTMLAnchorElement,coords,getter,test_reflected_idl.py::test_round_trip[a-coords-
 HTMLAnchorElement,coords,setter,test_reflected_idl.py::test_round_trip[a-coords-coords-DOMString]
 HTMLAnchorElement,download,getter,test_contract.py::test_reflection[a-download-download] | test_reflected_idl.py::test_round_trip[a-download-download-DOMString]
 HTMLAnchorElement,download,setter,test_contract.py::test_reflection[a-download-download] | test_reflected_idl.py::test_round_trip[a-download-download-DOMString]
-HTMLAnchorElement,hash,getter,
-HTMLAnchorElement,hash,setter,
-HTMLAnchorElement,host,getter,
-HTMLAnchorElement,host,setter,
-HTMLAnchorElement,hostname,getter,
-HTMLAnchorElement,hostname,setter,
-HTMLAnchorElement,href,getter,
-HTMLAnchorElement,href,setter,
+HTMLAnchorElement,hash,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,hash,setter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,host,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,host,setter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,hostname,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,hostname,setter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,href,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,href,setter,test_idl_behavior.py::test_url_components[a]
 HTMLAnchorElement,hreflang,getter,test_reflected_idl.py::test_round_trip[a-hreflang-hreflang-DOMString]
 HTMLAnchorElement,hreflang,setter,test_reflected_idl.py::test_round_trip[a-hreflang-hreflang-DOMString]
 HTMLAnchorElement,name,getter,test_document_surface.py::test_collections | test_reflected_idl.py::test_round_trip[a-name-name-DOMString]
 HTMLAnchorElement,name,setter,test_reflected_idl.py::test_round_trip[a-name-name-DOMString]
-HTMLAnchorElement,origin,getter,
-HTMLAnchorElement,password,getter,
-HTMLAnchorElement,password,setter,
-HTMLAnchorElement,pathname,getter,
-HTMLAnchorElement,pathname,setter,
+HTMLAnchorElement,origin,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,password,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,password,setter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,pathname,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,pathname,setter,test_idl_behavior.py::test_url_components[a]
 HTMLAnchorElement,ping,getter,
 HTMLAnchorElement,ping,setter,
-HTMLAnchorElement,port,getter,
-HTMLAnchorElement,port,setter,
-HTMLAnchorElement,protocol,getter,
-HTMLAnchorElement,protocol,setter,
+HTMLAnchorElement,port,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,port,setter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,protocol,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,protocol,setter,test_idl_behavior.py::test_url_components[a]
 HTMLAnchorElement,referrerPolicy,getter,
 HTMLAnchorElement,referrerPolicy,setter,
 HTMLAnchorElement,rel,getter,test_reflected_idl.py::test_round_trip[a-rel-rel-DOMString]
@@ -728,8 +728,8 @@ HTMLAnchorElement,rel,setter,test_reflected_idl.py::test_round_trip[a-rel-rel-DO
 HTMLAnchorElement,relList,getter,
 HTMLAnchorElement,rev,getter,test_reflected_idl.py::test_round_trip[a-rev-rev-DOMString]
 HTMLAnchorElement,rev,setter,test_reflected_idl.py::test_round_trip[a-rev-rev-DOMString]
-HTMLAnchorElement,search,getter,
-HTMLAnchorElement,search,setter,
+HTMLAnchorElement,search,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,search,setter,test_idl_behavior.py::test_url_components[a]
 HTMLAnchorElement,shape,getter,test_reflected_idl.py::test_round_trip[a-shape-shape-DOMString]
 HTMLAnchorElement,shape,setter,test_reflected_idl.py::test_round_trip[a-shape-shape-DOMString]
 HTMLAnchorElement,target,getter,test_contract.py::test_reflection[a-target-target]
@@ -738,48 +738,48 @@ HTMLAnchorElement,text,getter,
 HTMLAnchorElement,text,setter,
 HTMLAnchorElement,type,getter,test_reflected_idl.py::test_round_trip[a-type-type-DOMString]
 HTMLAnchorElement,type,setter,test_reflected_idl.py::test_round_trip[a-type-type-DOMString]
-HTMLAnchorElement,username,getter,
-HTMLAnchorElement,username,setter,
+HTMLAnchorElement,username,getter,test_idl_behavior.py::test_url_components[a]
+HTMLAnchorElement,username,setter,test_idl_behavior.py::test_url_components[a]
 HTMLAreaElement,alt,getter,test_contract.py::test_reflection[area-alt-alt] | test_reflected_idl.py::test_round_trip[area-alt-alt-DOMString]
 HTMLAreaElement,alt,setter,test_contract.py::test_reflection[area-alt-alt] | test_reflected_idl.py::test_round_trip[area-alt-alt-DOMString]
 HTMLAreaElement,coords,getter,test_reflected_idl.py::test_round_trip[area-coords-coords-DOMString]
 HTMLAreaElement,coords,setter,test_reflected_idl.py::test_round_trip[area-coords-coords-DOMString]
 HTMLAreaElement,download,getter,test_reflected_idl.py::test_round_trip[area-download-download-DOMString]
 HTMLAreaElement,download,setter,test_reflected_idl.py::test_round_trip[area-download-download-DOMString]
-HTMLAreaElement,hash,getter,
-HTMLAreaElement,hash,setter,
-HTMLAreaElement,host,getter,
-HTMLAreaElement,host,setter,
-HTMLAreaElement,hostname,getter,
-HTMLAreaElement,hostname,setter,
-HTMLAreaElement,href,getter,
-HTMLAreaElement,href,setter,
+HTMLAreaElement,hash,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,hash,setter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,host,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,host,setter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,hostname,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,hostname,setter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,href,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,href,setter,test_idl_behavior.py::test_url_components[area]
 HTMLAreaElement,noHref,getter,test_reflected_idl.py::test_round_trip[area-noHref-nohref-boolean]
 HTMLAreaElement,noHref,setter,test_reflected_idl.py::test_round_trip[area-noHref-nohref-boolean]
-HTMLAreaElement,origin,getter,
-HTMLAreaElement,password,getter,
-HTMLAreaElement,password,setter,
-HTMLAreaElement,pathname,getter,
-HTMLAreaElement,pathname,setter,
+HTMLAreaElement,origin,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,password,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,password,setter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,pathname,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,pathname,setter,test_idl_behavior.py::test_url_components[area]
 HTMLAreaElement,ping,getter,
 HTMLAreaElement,ping,setter,
-HTMLAreaElement,port,getter,
-HTMLAreaElement,port,setter,
-HTMLAreaElement,protocol,getter,
-HTMLAreaElement,protocol,setter,
+HTMLAreaElement,port,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,port,setter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,protocol,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,protocol,setter,test_idl_behavior.py::test_url_components[area]
 HTMLAreaElement,referrerPolicy,getter,
 HTMLAreaElement,referrerPolicy,setter,
 HTMLAreaElement,rel,getter,test_reflected_idl.py::test_round_trip[area-rel-rel-DOMString]
 HTMLAreaElement,rel,setter,test_reflected_idl.py::test_round_trip[area-rel-rel-DOMString]
 HTMLAreaElement,relList,getter,
-HTMLAreaElement,search,getter,
-HTMLAreaElement,search,setter,
+HTMLAreaElement,search,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,search,setter,test_idl_behavior.py::test_url_components[area]
 HTMLAreaElement,shape,getter,test_reflected_idl.py::test_round_trip[area-shape-shape-DOMString]
 HTMLAreaElement,shape,setter,test_reflected_idl.py::test_round_trip[area-shape-shape-DOMString]
 HTMLAreaElement,target,getter,
 HTMLAreaElement,target,setter,
-HTMLAreaElement,username,getter,
-HTMLAreaElement,username,setter,
+HTMLAreaElement,username,getter,test_idl_behavior.py::test_url_components[area]
+HTMLAreaElement,username,setter,test_idl_behavior.py::test_url_components[area]
 HTMLBRElement,clear,getter,test_reflected_idl.py::test_round_trip[br-clear-clear-DOMString]
 HTMLBRElement,clear,setter,test_reflected_idl.py::test_round_trip[br-clear-clear-DOMString]
 HTMLBaseElement,href,getter,
@@ -832,8 +832,8 @@ HTMLButtonElement,validity,getter,
 HTMLButtonElement,value,getter,test_contract.py::test_reflection[button-value-value] | test_reflected_idl.py::test_round_trip[button-value-value-DOMString]
 HTMLButtonElement,value,setter,test_contract.py::test_reflection[button-value-value] | test_reflected_idl.py::test_round_trip[button-value-value-DOMString]
 HTMLButtonElement,willValidate,getter,
-HTMLCollection,item,,test_contract.py::test_form_reset | test_contract.py::test_fragment_and_siblings | test_document_surface.py::test_collections | test_web_api.py::test_html_live_collections_and_class_list
-HTMLCollection,length,getter,test_contract.py::test_form_reset | test_contract.py::test_fragment_and_siblings | test_document_surface.py::test_collections | test_document_surface.py::test_metadata | test_web_api.py::test_html_live_collections_and_class_list
+HTMLCollection,item,,test_contract.py::test_form_reset | test_contract.py::test_fragment_and_siblings | test_document_surface.py::test_collections | test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea] | test_web_api.py::test_html_live_collections_and_class_list
+HTMLCollection,length,getter,test_contract.py::test_form_reset | test_contract.py::test_fragment_and_siblings | test_document_surface.py::test_collections | test_document_surface.py::test_metadata | test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea] | test_web_api.py::test_html_live_collections_and_class_list
 HTMLCollection,namedItem,,
 HTMLDListElement,compact,getter,test_reflected_idl.py::test_round_trip[dl-compact-compact-boolean]
 HTMLDListElement,compact,setter,test_reflected_idl.py::test_round_trip[dl-compact-compact-boolean]
@@ -1046,20 +1046,20 @@ HTMLInputElement,autofilledAndObscured,getter,
 HTMLInputElement,autofilledAndObscured,setter,
 HTMLInputElement,autofilledAndViewable,getter,
 HTMLInputElement,autofilledAndViewable,setter,
-HTMLInputElement,checkValidity,,
+HTMLInputElement,checkValidity,,test_idl_behavior.py::test_text_editing[input]
 HTMLInputElement,checked,getter,test_web_api.py::test_html_live_collections_and_class_list
 HTMLInputElement,checked,setter,test_web_api.py::test_html_live_collections_and_class_list
 HTMLInputElement,colorSpace,getter,
 HTMLInputElement,colorSpace,setter,
-HTMLInputElement,defaultChecked,getter,
-HTMLInputElement,defaultChecked,setter,
+HTMLInputElement,defaultChecked,getter,test_idl_behavior.py::test_numeric_input_steps
+HTMLInputElement,defaultChecked,setter,test_idl_behavior.py::test_numeric_input_steps
 HTMLInputElement,defaultValue,getter,test_contract.py::test_form_reset | test_contract.py::test_reflection[input-defaultValue-value]
 HTMLInputElement,defaultValue,setter,test_contract.py::test_reflection[input-defaultValue-value]
 HTMLInputElement,dirName,getter,test_reflected_idl.py::test_round_trip[input-dirName-dirname-DOMString]
 HTMLInputElement,dirName,setter,test_reflected_idl.py::test_round_trip[input-dirName-dirname-DOMString]
 HTMLInputElement,disabled,getter,test_contract.py::test_boolean[input-disabled] | test_reflected_idl.py::test_round_trip[input-disabled-disabled-boolean]
 HTMLInputElement,disabled,setter,test_contract.py::test_boolean[input-disabled] | test_reflected_idl.py::test_round_trip[input-disabled-disabled-boolean]
-HTMLInputElement,form,getter,
+HTMLInputElement,form,getter,test_idl_behavior.py::test_text_editing[input]
 HTMLInputElement,formAction,getter,
 HTMLInputElement,formAction,setter,
 HTMLInputElement,formEnctype,getter,
@@ -1072,19 +1072,19 @@ HTMLInputElement,formTarget,getter,test_reflected_idl.py::test_round_trip[input-
 HTMLInputElement,formTarget,setter,test_reflected_idl.py::test_round_trip[input-formTarget-formtarget-DOMString]
 HTMLInputElement,height,getter,
 HTMLInputElement,height,setter,
-HTMLInputElement,indeterminate,getter,
-HTMLInputElement,indeterminate,setter,
-HTMLInputElement,labels,getter,
+HTMLInputElement,indeterminate,getter,test_idl_behavior.py::test_numeric_input_steps
+HTMLInputElement,indeterminate,setter,test_idl_behavior.py::test_numeric_input_steps
+HTMLInputElement,labels,getter,test_idl_behavior.py::test_text_editing[input]
 HTMLInputElement,lastChangeWasUserEdit,getter,
 HTMLInputElement,list,getter,
 HTMLInputElement,max,getter,test_reflected_idl.py::test_round_trip[input-max-max-DOMString]
 HTMLInputElement,max,setter,test_reflected_idl.py::test_round_trip[input-max-max-DOMString]
-HTMLInputElement,maxLength,getter,
-HTMLInputElement,maxLength,setter,
+HTMLInputElement,maxLength,getter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,maxLength,setter,test_idl_behavior.py::test_text_editing[input]
 HTMLInputElement,min,getter,test_reflected_idl.py::test_round_trip[input-min-min-DOMString]
 HTMLInputElement,min,setter,test_reflected_idl.py::test_round_trip[input-min-min-DOMString]
-HTMLInputElement,minLength,getter,
-HTMLInputElement,minLength,setter,
+HTMLInputElement,minLength,getter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,minLength,setter,test_idl_behavior.py::test_text_editing[input]
 HTMLInputElement,multiple,getter,test_contract.py::test_boolean[input-multiple] | test_reflected_idl.py::test_round_trip[input-multiple-multiple-boolean]
 HTMLInputElement,multiple,setter,test_contract.py::test_boolean[input-multiple] | test_reflected_idl.py::test_round_trip[input-multiple-multiple-boolean]
 HTMLInputElement,name,getter,test_contract.py::test_reflection[input-name-name] | test_reflected_idl.py::test_round_trip[input-name-name-DOMString]
@@ -1102,16 +1102,16 @@ HTMLInputElement,readOnly,setter,test_reflected_idl.py::test_round_trip[input-re
 HTMLInputElement,reportValidity,,
 HTMLInputElement,required,getter,test_contract.py::test_boolean[input-required] | test_reflected_idl.py::test_round_trip[input-required-required-boolean]
 HTMLInputElement,required,setter,test_contract.py::test_boolean[input-required] | test_reflected_idl.py::test_round_trip[input-required-required-boolean]
-HTMLInputElement,select,,
-HTMLInputElement,selectionDirection,getter,
-HTMLInputElement,selectionDirection,setter,
-HTMLInputElement,selectionEnd,getter,
-HTMLInputElement,selectionEnd,setter,
-HTMLInputElement,selectionStart,getter,
-HTMLInputElement,selectionStart,setter,
-HTMLInputElement,setCustomValidity,,
-HTMLInputElement,setRangeText,,
-HTMLInputElement,setSelectionRange,,
+HTMLInputElement,select,,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,selectionDirection,getter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,selectionDirection,setter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,selectionEnd,getter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,selectionEnd,setter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,selectionStart,getter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,selectionStart,setter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,setCustomValidity,,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,setRangeText,,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,setSelectionRange,,test_idl_behavior.py::test_text_editing[input]
 HTMLInputElement,showPicker,,
 HTMLInputElement,size,getter,
 HTMLInputElement,size,setter,
@@ -1119,23 +1119,23 @@ HTMLInputElement,src,getter,
 HTMLInputElement,src,setter,
 HTMLInputElement,step,getter,test_reflected_idl.py::test_round_trip[input-step-step-DOMString]
 HTMLInputElement,step,setter,test_reflected_idl.py::test_round_trip[input-step-step-DOMString]
-HTMLInputElement,stepDown,,
-HTMLInputElement,stepUp,,
+HTMLInputElement,stepDown,,test_idl_behavior.py::test_numeric_input_steps
+HTMLInputElement,stepUp,,test_idl_behavior.py::test_numeric_input_steps
 HTMLInputElement,switch,getter,
 HTMLInputElement,switch,setter,
-HTMLInputElement,type,getter,
-HTMLInputElement,type,setter,test_web_api.py::test_html_live_collections_and_class_list
+HTMLInputElement,type,getter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,type,setter,test_idl_behavior.py::test_numeric_input_steps | test_web_api.py::test_html_live_collections_and_class_list
 HTMLInputElement,useMap,getter,test_reflected_idl.py::test_round_trip[input-useMap-usemap-DOMString]
 HTMLInputElement,useMap,setter,test_reflected_idl.py::test_round_trip[input-useMap-usemap-DOMString]
-HTMLInputElement,validationMessage,getter,
-HTMLInputElement,validity,getter,
-HTMLInputElement,value,getter,test_contract.py::test_form_reset
-HTMLInputElement,value,setter,test_contract.py::test_form_reset
-HTMLInputElement,valueAsNumber,getter,
-HTMLInputElement,valueAsNumber,setter,
+HTMLInputElement,validationMessage,getter,test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,validity,getter,test_idl_behavior.py::test_numeric_input_steps | test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,value,getter,test_contract.py::test_form_reset | test_idl_behavior.py::test_numeric_input_steps | test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,value,setter,test_contract.py::test_form_reset | test_idl_behavior.py::test_text_editing[input]
+HTMLInputElement,valueAsNumber,getter,test_idl_behavior.py::test_numeric_input_steps
+HTMLInputElement,valueAsNumber,setter,test_idl_behavior.py::test_numeric_input_steps
 HTMLInputElement,width,getter,
 HTMLInputElement,width,setter,
-HTMLInputElement,willValidate,getter,
+HTMLInputElement,willValidate,getter,test_idl_behavior.py::test_text_editing[input]
 HTMLLIElement,type,getter,test_reflected_idl.py::test_round_trip[li-type-type-DOMString]
 HTMLLIElement,type,setter,test_reflected_idl.py::test_round_trip[li-type-type-DOMString]
 HTMLLIElement,value,getter,
@@ -1481,7 +1481,7 @@ HTMLTemplateElement,shadowRootSlotAssignment,getter,
 HTMLTemplateElement,shadowRootSlotAssignment,setter,
 HTMLTextAreaElement,autocomplete,getter,
 HTMLTextAreaElement,autocomplete,setter,
-HTMLTextAreaElement,checkValidity,,
+HTMLTextAreaElement,checkValidity,,test_idl_behavior.py::test_text_editing[textarea]
 HTMLTextAreaElement,cols,getter,
 HTMLTextAreaElement,cols,setter,
 HTMLTextAreaElement,defaultValue,getter,
@@ -1490,13 +1490,13 @@ HTMLTextAreaElement,dirName,getter,test_reflected_idl.py::test_round_trip[textar
 HTMLTextAreaElement,dirName,setter,test_reflected_idl.py::test_round_trip[textarea-dirName-dirname-DOMString]
 HTMLTextAreaElement,disabled,getter,test_reflected_idl.py::test_round_trip[textarea-disabled-disabled-boolean]
 HTMLTextAreaElement,disabled,setter,test_reflected_idl.py::test_round_trip[textarea-disabled-disabled-boolean]
-HTMLTextAreaElement,form,getter,
-HTMLTextAreaElement,labels,getter,
+HTMLTextAreaElement,form,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,labels,getter,test_idl_behavior.py::test_text_editing[textarea]
 HTMLTextAreaElement,lastChangeWasUserEdit,getter,
-HTMLTextAreaElement,maxLength,getter,
-HTMLTextAreaElement,maxLength,setter,
-HTMLTextAreaElement,minLength,getter,
-HTMLTextAreaElement,minLength,setter,
+HTMLTextAreaElement,maxLength,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,maxLength,setter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,minLength,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,minLength,setter,test_idl_behavior.py::test_text_editing[textarea]
 HTMLTextAreaElement,name,getter,test_contract.py::test_reflection[textarea-name-name] | test_reflected_idl.py::test_round_trip[textarea-name-name-DOMString]
 HTMLTextAreaElement,name,setter,test_contract.py::test_reflection[textarea-name-name] | test_reflected_idl.py::test_round_trip[textarea-name-name-DOMString]
 HTMLTextAreaElement,placeholder,getter,test_contract.py::test_reflection[textarea-placeholder-placeholder] | test_reflected_idl.py::test_round_trip[textarea-placeholder-placeholder-DOMString]
@@ -1508,23 +1508,23 @@ HTMLTextAreaElement,required,getter,test_contract.py::test_boolean[textarea-requ
 HTMLTextAreaElement,required,setter,test_contract.py::test_boolean[textarea-required] | test_reflected_idl.py::test_round_trip[textarea-required-required-boolean]
 HTMLTextAreaElement,rows,getter,
 HTMLTextAreaElement,rows,setter,
-HTMLTextAreaElement,select,,
-HTMLTextAreaElement,selectionDirection,getter,
-HTMLTextAreaElement,selectionDirection,setter,
-HTMLTextAreaElement,selectionEnd,getter,
-HTMLTextAreaElement,selectionEnd,setter,
-HTMLTextAreaElement,selectionStart,getter,
-HTMLTextAreaElement,selectionStart,setter,
-HTMLTextAreaElement,setCustomValidity,,
-HTMLTextAreaElement,setRangeText,,
-HTMLTextAreaElement,setSelectionRange,,
+HTMLTextAreaElement,select,,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,selectionDirection,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,selectionDirection,setter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,selectionEnd,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,selectionEnd,setter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,selectionStart,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,selectionStart,setter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,setCustomValidity,,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,setRangeText,,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,setSelectionRange,,test_idl_behavior.py::test_text_editing[textarea]
 HTMLTextAreaElement,textLength,getter,
-HTMLTextAreaElement,type,getter,
-HTMLTextAreaElement,validationMessage,getter,
-HTMLTextAreaElement,validity,getter,
-HTMLTextAreaElement,value,getter,
-HTMLTextAreaElement,value,setter,
-HTMLTextAreaElement,willValidate,getter,
+HTMLTextAreaElement,type,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,validationMessage,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,validity,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,value,getter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,value,setter,test_idl_behavior.py::test_text_editing[textarea]
+HTMLTextAreaElement,willValidate,getter,test_idl_behavior.py::test_text_editing[textarea]
 HTMLTextAreaElement,wrap,getter,test_reflected_idl.py::test_round_trip[textarea-wrap-wrap-DOMString]
 HTMLTextAreaElement,wrap,setter,test_reflected_idl.py::test_round_trip[textarea-wrap-wrap-DOMString]
 HTMLTimeElement,dateTime,getter,test_contract.py::test_reflection[time-dateTime-datetime] | test_reflected_idl.py::test_round_trip[time-dateTime-datetime-DOMString]
@@ -1636,7 +1636,7 @@ Node,childNodes,getter,test_contract.py::test_text_range
 Node,cloneNode,,test_web_api.py::test_variadic_nodes_and_traversal
 Node,compareDocumentPosition,,
 Node,contains,,test_contract.py::test_fragment_and_siblings | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive
-Node,firstChild,getter,test_compat.py::test_event_order_and_once | test_compat.py::test_geometry | test_compat.py::test_selection_extend_and_range | test_compat.py::test_shadow_slot_and_composed_event | test_compat.py::test_xpath | test_context.py::test_adoption | test_context.py::test_import | test_contract.py::test_text_range | test_document_surface.py::test_factories | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_turns.py::test_xml_serializer_uses_webcore_namespaces_and_escaping | test_web_api.py::test_selection
+Node,firstChild,getter,test_compat.py::test_event_order_and_once | test_compat.py::test_geometry | test_compat.py::test_selection_extend_and_range | test_compat.py::test_shadow_slot_and_composed_event | test_compat.py::test_xpath | test_context.py::test_adoption | test_context.py::test_import | test_contract.py::test_text_range | test_document_surface.py::test_factories | test_idl_behavior.py::test_slotchange_without_explicit_observer | test_idl_behavior.py::test_xpath_evaluator_detached_namespace | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_turns.py::test_caret_metrics | test_turns.py::test_xml_serializer_uses_webcore_namespaces_and_escaping | test_web_api.py::test_selection
 Node,getRootNode,,test_contract.py::test_shadow
 Node,hasChildNodes,,test_contract.py::test_fragment_and_siblings
 Node,insertBefore,,test_document_surface.py::test_xml_factories
@@ -1645,7 +1645,7 @@ Node,isDefaultNamespace,,
 Node,isEqualNode,,
 Node,isSameNode,,
 Node,lastChild,getter,test_compat.py::test_selection_extend_and_range | test_contract.py::test_fragment_and_siblings | test_document_surface.py::test_factories
-Node,lookupNamespaceURI,,test_compat.py::test_xpath | test_document_surface.py::test_visibility_and_namespace_resolution
+Node,lookupNamespaceURI,,test_compat.py::test_xpath | test_document_surface.py::test_visibility_and_namespace_resolution | test_idl_behavior.py::test_xpath_evaluator_detached_namespace
 Node,lookupPrefix,,
 Node,nextSibling,getter,
 Node,nodeName,getter,
@@ -1653,7 +1653,7 @@ Node,nodeType,getter,test_web_api.py::test_static_members
 Node,nodeValue,getter,test_web_api.py::test_variadic_nodes_and_traversal
 Node,nodeValue,setter,
 Node,normalize,,test_contract.py::test_text_range
-Node,ownerDocument,getter,test_compat.py::test_xpath | test_context.py::test_adoption | test_context.py::test_import | test_document.py::test_live_style_and_layout | test_document.py::test_retained_element_and_static_list | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_windows_created_on_workers_and_transferred | test_lifetime.py::test_worker_access_and_last_reference | test_window.py::test_retained_element_keeps_window_identity
+Node,ownerDocument,getter,test_compat.py::test_xpath | test_context.py::test_adoption | test_context.py::test_import | test_document.py::test_live_style_and_layout | test_document.py::test_retained_element_and_static_list | test_idl_behavior.py::test_xpath_evaluator_detached_namespace | test_lifetime.py::test_identity_across_interfaces_and_weak_cache | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_windows_created_on_workers_and_transferred | test_lifetime.py::test_worker_access_and_last_reference | test_window.py::test_retained_element_keeps_window_identity
 Node,parentElement,getter,
 Node,parentNode,getter,test_web_api.py::test_html_live_collections_and_class_list
 Node,previousSibling,getter,test_contract.py::test_fragment_and_siblings
@@ -1668,8 +1668,8 @@ NodeIterator,previousNode,,
 NodeIterator,referenceNode,getter,
 NodeIterator,root,getter,
 NodeIterator,whatToShow,getter,
-NodeList,item,,test_contract.py::test_grid | test_contract.py::test_subtree | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections
-NodeList,length,getter,test_contract.py::test_grid | test_contract.py::test_subtree | test_contract.py::test_text_range | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections
+NodeList,item,,test_contract.py::test_grid | test_contract.py::test_subtree | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections | test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea]
+NodeList,length,getter,test_contract.py::test_grid | test_contract.py::test_subtree | test_contract.py::test_text_range | test_document.py::test_retained_element_and_static_list | test_document_surface.py::test_collections | test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea]
 PointerEvent,constructor,,
 PointerEvent,getCoalescedEvents,,
 PointerEvent,getPredictedEvents,,
@@ -1766,7 +1766,7 @@ ShadowRoot,getAnimations,,
 ShadowRoot,getHTML,,
 ShadowRoot,host,getter,test_contract.py::test_shadow
 ShadowRoot,innerHTML,getter,
-ShadowRoot,innerHTML,setter,test_compat.py::test_shadow_slot_and_composed_event | test_contract.py::test_shadow | test_turns.py::test_sheets
+ShadowRoot,innerHTML,setter,test_compat.py::test_shadow_slot_and_composed_event | test_contract.py::test_shadow | test_idl_behavior.py::test_slotchange_without_explicit_observer | test_turns.py::test_sheets
 ShadowRoot,mode,getter,
 ShadowRoot,referenceTarget,getter,
 ShadowRoot,referenceTarget,setter,
@@ -1821,15 +1821,15 @@ UIEvent,pageX,getter,
 UIEvent,pageY,getter,
 UIEvent,which,getter,
 ValidityState,badInput,getter,
-ValidityState,customError,getter,
+ValidityState,customError,getter,test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea]
 ValidityState,patternMismatch,getter,
-ValidityState,rangeOverflow,getter,
+ValidityState,rangeOverflow,getter,test_idl_behavior.py::test_numeric_input_steps
 ValidityState,rangeUnderflow,getter,
-ValidityState,stepMismatch,getter,
+ValidityState,stepMismatch,getter,test_idl_behavior.py::test_numeric_input_steps
 ValidityState,tooLong,getter,
 ValidityState,tooShort,getter,
 ValidityState,typeMismatch,getter,
-ValidityState,valid,getter,
+ValidityState,valid,getter,test_idl_behavior.py::test_text_editing[input] | test_idl_behavior.py::test_text_editing[textarea]
 ValidityState,valueMissing,getter,
 ViewTimeline,constructor,,
 ViewTimeline,subject,getter,
