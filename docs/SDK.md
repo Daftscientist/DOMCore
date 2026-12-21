@@ -1,5 +1,7 @@
 # Python API
 
+[Python execution, callback timing and API gaps](python-runtime.md)
+
 See [tested behaviors and known gaps](SUPPORT.md). Start with `Window` and use its constructors, including `window.MutationObserver` and `window.ResizeObserver`.
 
 The [Python package](../sdk/domcore/) exposes WebCore through the [generated C ABI](../native/margen/generated/margen/). Each Python object wraps a native interface. See [lifetime and threads](OWNERSHIP.md) for memory management.

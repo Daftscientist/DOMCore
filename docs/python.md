@@ -1,5 +1,7 @@
 # DOMCore for Python
 
+[Python execution, callback timing and API gaps](python-runtime.md)
+
 [All languages](../README.md#start-with-your-language) · [Examples](../examples/README.md) · [Web APIs](GETTING_STARTED.md)
 
 Measure a card at half the viewport width, edit its title and set a fixed width. The program prints **640px -> 320px**.
