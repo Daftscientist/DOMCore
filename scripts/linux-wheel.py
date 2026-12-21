@@ -1,6 +1,8 @@
 """Build a policy-checked wheel on a native Ubuntu/Debian glibc runner."""
 import argparse
 import hashlib
+import json
+import sys
 import platform
 from pathlib import Path
 import re
@@ -15,6 +17,29 @@ def run(*args):
 
 def command(*args):
     return subprocess.check_output(args, text=True)
+
+
+def repair(work, wheel, target):
+    # auditwheel 6.8.2 allows these on the host, but slim images lack them.
+    # Tighten only the external library list. Keep every symbol version check.
+    from auditwheel.policy import _POLICY_JSON_MAP, Libc
+    from auditwheel.main import main
+    policy = _POLICY_JSON_MAP[Libc.GLIBC]
+    rules = json.loads(policy.read_text())
+    bundle = {'libglib-2.0.so.0', 'libgobject-2.0.so.0', 'libatomic.so.1', 'libexpat.so.1'}
+    for rule in rules:
+        rule['lib_whitelist'] = sorted(set(rule['lib_whitelist']) - bundle)
+    custom = work / policy.name
+    custom.write_text(json.dumps(rules))
+    argv = sys.argv
+    try:
+        _POLICY_JSON_MAP[Libc.GLIBC] = custom
+        sys.argv = ['auditwheel', 'repair', '--strip', '--plat', target, '-w', str(work), str(wheel)]
+        if main():
+            raise RuntimeError('wheel repair failed')
+    finally:
+        sys.argv = argv
+        _POLICY_JSON_MAP[Libc.GLIBC] = policy
 
 
 def notices(folder, engine):
@@ -50,8 +75,7 @@ if __name__ == '__main__':
         parser.error("Use an x86-64 or ARM64 Linux runner")
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
-        run('auditwheel', 'repair', '--strip', '--plat', f'manylinux_{args.glibc}_{arch}',
-            '-w', work, args.wheel)
+        repair(work, args.wheel, f'manylinux_{args.glibc}_{arch}')
         fixed, = work.glob('*.whl')
         run('wheel', 'unpack', fixed, '-d', work)
         unpacked, = [p for p in work.iterdir() if p.is_dir()]
