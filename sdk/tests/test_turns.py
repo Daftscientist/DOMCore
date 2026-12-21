@@ -270,3 +270,82 @@ def test_xml_serializer_uses_webcore_namespaces_and_escaping():
         '<br xmlns="http://www.w3.org/1999/xhtml" />')
     with pytest.raises(TypeError):
         serializer.serializeToString(w)
+
+
+def test_custom_event_identity_detail_and_reinitialization():
+    w = Window()
+    detail = {"node": w.document.body}
+    e = w.CustomEvent("item", {"detail": detail, "bubbles": True, "composed": True})
+    seen = []
+
+    def receive(event):
+        event.initCustomEvent("ignored")
+        seen.append((event, event.detail, event.type))
+
+    w.document.addEventListener("item", receive)
+    w.document.body.dispatchEvent(e)
+    assert seen == [(e, detail, "item")]
+    assert e.detail is detail and e.composed
+    e.initCustomEvent("changed", False, True, 42)
+    assert e.type == "changed" and e.detail == 42 and e.cancelable
+
+
+def test_media_event_constructor():
+    w = Window()
+    e = w.MediaQueryListEvent("change", {"media": "print", "matches": True})
+    assert isinstance(e, w.MediaQueryListEvent)
+    assert e.media == "print" and e.matches and e.target is None
+    with pytest.raises(AttributeError):
+        e.matches = False
+
+
+def test_abort_reason_and_combination():
+    w = Window()
+    controller = w.AbortController()
+    assert controller.signal.reason is None
+    combined = w.AbortSignal.any([controller.signal])
+    observed = []
+    combined.onabort = lambda e: observed.append(e.target.reason)
+    reason = ValueError("stop")
+    controller.abort(reason)
+    controller.abort("late")
+    assert combined.aborted and combined.reason is controller.signal.reason is reason
+    assert observed == [reason]
+    with pytest.raises(ValueError) as caught:
+        combined.throwIfAborted()
+    assert caught.value is reason
+    assert w.AbortSignal.abort().reason.name == "AbortError"
+
+
+def test_async_timeout_signal():
+    async def run():
+        w = Window()
+        signal = w.AbortSignal.timeout(1)
+        assert not signal.aborted
+        await asyncio.sleep(.03)
+        assert signal.aborted and signal.reason.name == "TimeoutError"
+    asyncio.run(run())
+
+
+def test_matrix_array_snapshot():
+    from array import array
+    w = Window()
+    for cls in (w.DOMMatrix, w.DOMMatrixReadOnly):
+        for code, bits in (("f", 32), ("d", 64)):
+            original = array(code, range(16))
+            matrix = getattr(cls, f"fromFloat{bits}Array")(original)
+            out = getattr(matrix, f"toFloat{bits}Array")()
+            assert out == original and out.typecode == code
+            out[0] = 100
+            assert matrix.m11 == 0 and matrix.toJSON()["f"] == 13
+
+
+def test_property_indexed_frames_merge_offsets():
+    w = Window()
+    effect = w.KeyframeEffect(w.document.body, {
+        "opacity": [0, 0.5, 1], "width": ["20px", "40px"], "easing": ["linear", "ease"]
+    })
+    frames = effect.getKeyframes()
+    assert [row["computedOffset"] for row in frames] == [0, .5, 1]
+    assert [row["easing"] for row in frames] == ["linear", "ease", "linear"]
+    assert [row.get("width") for row in frames] == ["20px", None, "40px"]

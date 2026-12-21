@@ -27,6 +27,8 @@ dc_window* dc_window_open(const char* html, size_t size, const char* mime, int w
     double scale, const char* url, int print_media, int dark);
 // Return an owned detached Document handle using this window's settings.
 margen_document* dc_window_parse(dc_window*, const char* source, size_t size, const char* mime);
+void* dc_custom_event(const char* type, size_t length, int bubbles, int cancelable, int composed);
+void dc_abort(void* controller);
 void dc_serialize_xml(void* node, struct margen_string* output);
 void dc_window_close(dc_window*);
 int dc_window_resize_to(dc_window*, int width, int height);

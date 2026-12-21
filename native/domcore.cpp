@@ -5,6 +5,8 @@
 #include <WebCore/Document.h>
 #include <WebCore/Element.h>
 #include "DOMImplementation.h"
+#include "CustomEvent.h"
+#include "AbortController.h"
 #include "markup.h"
 #include "margen/abi_glue.h"
 #include "MediaQueryList.h"
@@ -81,6 +83,21 @@ margen_document* dc_window_parse(dc_window* window, const char* source, size_t s
     doc->setSecurityOriginPolicy(window->document->securityOriginPolicy());
     doc->setMarkupUnsafe(String::fromUTF8(std::span(source, size)), { });
     return reinterpret_cast<margen_document*>(static_cast<EventTarget*>(&doc.leakRef()));
+}
+
+void* dc_custom_event(const char* type, size_t length, int bubbles, int cancelable, int composed)
+{
+    EventInit init;
+    init.bubbles = bubbles;
+    init.cancelable = cancelable;
+    init.composed = composed;
+    auto name = AtomString { String::fromUTF8(std::span(type, length)) };
+    return static_cast<Event*>(&CustomEvent::create(name, WTF::move(init)).leakRef());
+}
+
+void dc_abort(void* controller)
+{
+    static_cast<AbortController*>(controller)->abort();
 }
 
 void dc_serialize_xml(void* handle, margen_string* output)

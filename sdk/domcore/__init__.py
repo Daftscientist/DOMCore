@@ -70,8 +70,10 @@ class _Context:
 
 
 class MediaQueryListEvent(Event):
-    target = property(lambda self: self._media_target)
-    currentTarget = property(lambda self: self._media_current)
+    media = property(lambda self: self._media_text)
+    matches = property(lambda self: self._media_matches)
+    target = property(lambda self: self._media_target if self._media_target is not None else Event.target.__get__(self))
+    currentTarget = property(lambda self: self._media_current if self._media_target is not None else Event.currentTarget.__get__(self))
 
 
 class MediaQueryList:
@@ -121,10 +123,8 @@ class MediaQueryList:
         if self._last == matches:
             return
         self._last = matches
-        event = self._ctx.window.Event("change")
-        event.__class__ = MediaQueryListEvent
+        event = self._ctx.window.MediaQueryListEvent("change", {"media": media, "matches": matches})
         event._media_target = event._media_current = self
-        event.matches, event.media = matches, media
         try:
             for callback, once in tuple(self._listeners):
                 if not any(fn is callback for fn, _ in self._listeners):
@@ -156,6 +156,8 @@ class _Interface:
 
     def __call__(self, *args):
         ctx = self.window._ctx
+        if self.name in ("CustomEvent", "MediaQueryListEvent"):
+            return _new_event(self.window, self.name, *args)
         if self.name == "Animation":
             return _animation.animation_new(ctx, *args)
         if self.name == "KeyframeEffect":
@@ -165,6 +167,8 @@ class _Interface:
         return _web.invoke(ctx, None, self.name, "constructor", args)
 
     def __getattr__(self, name):
+        if self.name == "AbortSignal" and name in ("abort", "timeout", "any"):
+            return lambda *args: _signal(self.window, name, *args)
         if self.name in ("DOMMatrix", "DOMMatrixReadOnly") and name in ("fromFloat32Array", "fromFloat64Array"):
             def from_array(data):
                 view = memoryview(data)
@@ -181,6 +185,8 @@ class _Interface:
         raise AttributeError(name)
 
     def __instancecheck__(self, obj):
+        if self.name == "MediaQueryListEvent":
+            return isinstance(obj, MediaQueryListEvent)
         return self.name in _web.handles and isinstance(obj, _web.types[_web.handles[self.name]])
 
 
@@ -263,7 +269,7 @@ class Window(EventTarget):
         return self.document.getSelection()
 
     def __getattr__(self, name):
-        if name == "CSS" or name in _web.handles:
+        if name in ("CSS", "MediaQueryListEvent") or name in _web.handles:
             interface = _Interface(self, name)
             self.__dict__[name] = interface
             return interface
@@ -458,3 +464,105 @@ def _device_size(self):
 
 
 ResizeObserverEntry.devicePixelContentBoxSize = property(_device_size)
+
+def _new_event(window, interface, type, options=None):
+    if options is None:
+        options = {}
+    if not isinstance(options, dict):
+        raise TypeError("Expected an event options dictionary")
+    if interface == "CustomEvent":
+        data = str(type).encode()
+        ctx = window._ctx
+        ptr = ctx.lib.dc_custom_event(data, len(data), bool(options.get("bubbles")),
+                                      bool(options.get("cancelable")), bool(options.get("composed")))
+        event = _web.wrap(ctx, ffi.cast("margen_custom_event*", ptr))
+        event._detail = options.get("detail")
+        return event
+    event = window.Event(type, options)
+    event.__class__ = MediaQueryListEvent
+    event._media_target = event._media_current = None
+    event._media_matches = bool(options.get("matches"))
+    event._media_text = str(options.get("media", ""))
+    return event
+
+
+def _init_custom_event(self, type, bubbles=False, cancelable=False, detail=None):
+    if not self.eventPhase:
+        self.initEvent(type, bubbles, cancelable)
+        self._detail = detail
+
+
+CustomEvent.detail = property(lambda self: getattr(self, "_detail", None))
+CustomEvent.initCustomEvent = _init_custom_event
+_UNSET = object()
+
+
+def _abort(self, reason=_UNSET):
+    signal = self.signal
+    if signal.aborted:
+        return
+    signal._reason = DOMException("AbortError") if reason is _UNSET else reason
+    self._ctx.lib.dc_abort(self._ptr)
+
+
+def _signal(window, name, value=_UNSET):
+    if name == "any":
+        sources = list(value)
+        result = _web.invoke(window._ctx, None, "AbortSignal", "any", (sources,))
+        result._sources = sources
+        return result
+    controller = window.AbortController()
+    if name == "abort":
+        controller.abort(value)
+    else:
+        delay = operator.index(value)
+        if delay < 0 or delay >= 2**64:
+            raise TypeError("Invalid timeout")
+        reason = DOMException("TimeoutError")
+        loop = _web._running_loop()
+        if loop:
+            loop.call_later(delay / 1000, controller.abort, reason)
+        else:
+            from threading import Timer
+            timer = Timer(delay / 1000, controller.abort, (reason,))
+            timer.daemon = True
+            timer.start()
+    return controller.signal
+
+
+def _reason(self):
+    if self.aborted:
+        if hasattr(self, "_reason"):
+            return self._reason
+        for source in getattr(self, "_sources", ()):
+            if source.aborted:
+                self._reason = source.reason
+                return self._reason
+
+
+def _throw_if_aborted(self):
+    if self.aborted:
+        reason = self.reason
+        if isinstance(reason, BaseException):
+            raise reason
+        raise DOMException("AbortError", str(reason))
+
+
+_get_signal = AbortController.signal.fget
+
+
+def _controller_signal(self):
+    if not hasattr(self, "_signal"):
+        self._signal = _get_signal(self)
+    return self._signal
+
+
+AbortController.signal = property(_controller_signal)
+AbortController.abort = _abort
+AbortSignal.reason = property(_reason)
+AbortSignal.throwIfAborted = _throw_if_aborted
+AbortSignal.onabort = _web._handler_property("abort")
+ShadowRoot.onslotchange = _web._handler_property("slotchange")
+for _cls in (Window, SVGElement):
+    _cls.onselectstart = _web._handler_property("selectstart")
+    _cls.onselectionchange = _web._handler_property("selectionchange")
