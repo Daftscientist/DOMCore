@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Live WebCore documents with Web IDL bindings."""
 import asyncio
+import operator
 from contextlib import contextmanager
 from collections.abc import MutableSequence
 import math
@@ -337,22 +338,35 @@ class _Sheets(MutableSequence):
         return _web.wrap(self.root._ctx, ffi.cast("margen_css_style_sheet*", ptr))
 
     def __setitem__(self, index, value):
-        sheets = list(self)
-        sheets[index] = value
-        _set_sheets(self.root, sheets)
+        if isinstance(index, slice):
+            sheets = list(self)
+            sheets[index] = value
+            _set_sheets(self.root, sheets)
+        else:
+            _set_sheets(self.root, [value], index, True)
 
     def __delitem__(self, index):
-        sheets = list(self)
-        del sheets[index]
-        _set_sheets(self.root, sheets)
+        if isinstance(index, slice):
+            sheets = list(self)
+            del sheets[index]
+            _set_sheets(self.root, sheets)
+        else:
+            _set_sheets(self.root, [], index, True)
 
     def insert(self, index, value):
-        sheets = list(self)
-        sheets.insert(index, value)
-        _set_sheets(self.root, sheets)
+        _set_sheets(self.root, [value], index)
+
+    def append(self, value):
+        self.extend([value])
+
+    def extend(self, values):
+        _set_sheets(self.root, values, 2**63 - 1)
+
+    def clear(self):
+        _set_sheets(self.root, [])
 
 
-def _set_sheets(root, values):
+def _set_sheets(root, values, index=..., remove=False):
     sheets = list(values)
     for sheet in sheets:
         if not isinstance(sheet, CSSStyleSheet):
@@ -360,7 +374,14 @@ def _set_sheets(root, values):
         if sheet._ctx is not root._ctx:
             raise DOMException("NotAllowedError")
     data = ffi.new("void*[]", [sheet._ptr for sheet in sheets])
-    if not lib.dc_set_sheets(root._ptr, data, len(sheets)):
+    if index is ...:
+        result = lib.dc_set_sheets(root._ptr, data, len(sheets))
+    else:
+        index = min(2**63 - 1, max(-2**63, operator.index(index)))
+        result = lib.dc_splice_sheets(root._ptr, index, remove, data, len(sheets))
+        if result < 0:
+            raise IndexError(index)
+    if not result:
         raise DOMException("NotAllowedError")
     root._ctx.end_turn()
 

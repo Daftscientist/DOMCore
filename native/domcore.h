@@ -74,6 +74,7 @@ void* dc_device_size(void* entry, double scale);
 // scope is a Document or ShadowRoot handle. Sheet handles use StyleSheet roots.
 size_t dc_sheet_count(void* scope);
 void* dc_sheet_at(void* scope, size_t index);
+int dc_splice_sheets(void* scope, long long index, int remove, void** sheets, size_t count);
 int dc_set_sheets(void* scope, void** sheets, size_t count);
 // Returned interface pointers own one reference. Release via margen_*_release.
 margen_document* dc_window_document(dc_window*);

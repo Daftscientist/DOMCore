@@ -15,6 +15,7 @@
 #include <WebCore/ElementInlines.h>
 #include <WebCore/NodeInlines.h>
 #include <cmath>
+#include <algorithm>
 #include <string_view>
 #include "SecurityOriginPolicy.h"
 #include <WebCore/ShadowRoot.h>
@@ -183,6 +184,28 @@ void* dc_sheet_at(void* scope, size_t index)
     StyleSheet* sheet = sheets[index].ptr();
     sheet->ref();
     return sheet;
+}
+
+// Resolve relative indexes and commit the edit in one engine turn. A null
+// replacement array deletes the selected item. Return -1 for an invalid index.
+int dc_splice_sheets(void* scope, long long index, int remove, void** sheets, size_t count)
+{
+    auto& tree = sheetScope(scope);
+    const auto& current = tree.adoptedStyleSheets();
+    auto length = static_cast<long long>(current.size());
+    if (index < 0)
+        index += length;
+    if (remove && (index < 0 || index >= length))
+        return -1;
+    size_t start = static_cast<size_t>(std::clamp(index, 0LL, length));
+    Vector<Ref<CSSStyleSheet>> list;
+    for (size_t i = 0; i < start; ++i)
+        list.append(current[i].get());
+    for (size_t i = 0; i < count; ++i)
+        list.append(static_cast<CSSStyleSheet&>(*static_cast<StyleSheet*>(sheets[i])));
+    for (size_t i = start + !!remove; i < current.size(); ++i)
+        list.append(current[i].get());
+    return !tree.setAdoptedStyleSheets(WTF::move(list)).hasException();
 }
 
 int dc_set_sheets(void* scope, void** sheets, size_t count)
