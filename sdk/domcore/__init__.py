@@ -183,8 +183,18 @@ class _Interface:
         return self.name in _web.handles and isinstance(obj, _web.types[_web.handles[self.name]])
 
 
+class XMLSerializer:
+    def serializeToString(self, root):
+        if not isinstance(root, Node):
+            raise TypeError("Expected a Node")
+        result = ffi.new("margen_string*")
+        lib.dc_serialize_xml(root._ptr, result)
+        return _web.string(result[0]) or ""
+
+
 class Window(EventTarget):
     """A headless WebCore environment with one active document."""
+    XMLSerializer = XMLSerializer
     def __new__(cls, *args, **kwargs):
         return object.__new__(cls)
 

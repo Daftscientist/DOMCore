@@ -226,3 +226,47 @@ def test_async_event_error_reaches_loop_once():
         assert len(errors) == 1 and str(errors[0]) == "sample"
 
     asyncio.run(run())
+
+
+def test_concurrent_sheet_list_edits():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    w = Window()
+    sheets = w.document.adoptedStyleSheets
+    additions = [w.CSSStyleSheet() for _ in range(8)]
+    gate = Barrier(len(additions))
+
+    def add(sheet):
+        gate.wait()
+        sheets.append(sheet)
+
+    with ThreadPoolExecutor(len(additions)) as workers:
+        list(workers.map(add, additions))
+    assert len(sheets) == len(additions)
+    assert set(sheets) == set(additions)
+    before = list(sheets)
+    with pytest.raises(IndexError):
+        del sheets[-9]
+    with pytest.raises(DOMException):
+        sheets.extend([additions[0], Window().CSSStyleSheet()])
+    assert list(sheets) == before
+    sheets[-1] = before[0]
+    del sheets[-2]
+    sheets.insert(-1, before[1])
+    assert list(sheets) == before[:-2] + [before[1], before[0]]
+
+
+def test_xml_serializer_uses_webcore_namespaces_and_escaping():
+    w = Window()
+    serializer = w.XMLSerializer()
+    doc = w.DOMParser().parseFromString('<r xmlns="urn:test"><a/></r>', 'application/xml')
+    doc.documentElement.firstChild.textContent = 'é<&'
+    xml = serializer.serializeToString(doc)
+    assert xml == '<r xmlns="urn:test"><a>é&lt;&amp;</a></r>'
+    assert serializer.serializeToString(doc.createTextNode('<&')) == '&lt;&amp;'
+    assert serializer.serializeToString(doc.createDocumentFragment()) == ''
+    assert serializer.serializeToString(Window().document.createElement("br")) == (
+        '<br xmlns="http://www.w3.org/1999/xhtml" />')
+    with pytest.raises(TypeError):
+        serializer.serializeToString(w)

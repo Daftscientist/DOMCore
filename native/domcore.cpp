@@ -5,6 +5,8 @@
 #include <WebCore/Document.h>
 #include <WebCore/Element.h>
 #include "DOMImplementation.h"
+#include "markup.h"
+#include "margen/abi_glue.h"
 #include "MediaQueryList.h"
 #include <WebCore/HTMLDocument.h>
 #include <WebCore/LocalDOMWindow.h>
@@ -79,6 +81,13 @@ margen_document* dc_window_parse(dc_window* window, const char* source, size_t s
     doc->setSecurityOriginPolicy(window->document->securityOriginPolicy());
     doc->setMarkupUnsafe(String::fromUTF8(std::span(source, size)), { });
     return reinterpret_cast<margen_document*>(static_cast<EventTarget*>(&doc.leakRef()));
+}
+
+void dc_serialize_xml(void* handle, margen_string* output)
+{
+    auto& node = static_cast<Node&>(*static_cast<EventTarget*>(handle));
+    *output = margen::abi::toOwned(serializeFragment(node, SerializedNodes::SubtreeIncludingNode,
+        nullptr, ResolveURLs::No, SerializationSyntax::XML));
 }
 
 int dc_window_resize_to(dc_window* context, int width, int height)
