@@ -2,6 +2,7 @@
 """Map Web IDL operations to Margen's generated C ABI."""
 import asyncio
 import inspect
+import threading
 import sys
 import json
 import re
@@ -335,6 +336,8 @@ def _invoke(ctx, obj, owner, name, values, role):
             converted = output(ctx, result[0], signature.args[-1].item) if out else None
         else:
             converted = output(ctx, value, signature.result)
+        if owner == "Document" and name in ("createTreeWalker", "createNodeIterator"):
+            converted._filter = values[2] if len(values) > 2 else None
         return defaults.get(f"{symbol}:return") if converted is None else converted
     raise TypeError(f"No matching signature for {owner}.{name}")
 
@@ -522,13 +525,21 @@ def observer_callback(ctx, name, value):
     return ffi.new(name + "*", [cb.invoke, cb.token, _forget])[0]
 
 
+_events = threading.local()
+
+
 @ffi.callback("margen_event_listener_handle_event_fn")
 def _event(user_data, event):
     cb = _callbacks.get(int(ffi.cast("uintptr_t", user_data)))
     if cb is not None:
         value = wrap(cb.ctx, event, True)
-        if notify(cb.callback, value, loop=cb.loop(), synchronous=True) is False and hasattr(cb, "handler_key"):
-            value.preventDefault()
+        previous = getattr(_events, "current", None)
+        _events.current = value
+        try:
+            if notify(cb.callback, value, loop=cb.loop(), synchronous=True) is False and hasattr(cb, "handler_key"):
+                value.preventDefault()
+        finally:
+            _events.current = previous
 
 
 def event_listener(self, event, fn, *options, remove=False):

@@ -566,3 +566,26 @@ ShadowRoot.onslotchange = _web._handler_property("slotchange")
 for _cls in (Window, SVGElement):
     _cls.onselectstart = _web._handler_property("selectstart")
     _cls.onselectionchange = _web._handler_property("selectionchange")
+
+
+def _current_event(window):
+    event = getattr(_web._events, "current", None)
+    if event is not None and event._ctx is window._ctx:
+        return event
+
+
+Window.event = property(_current_event)
+NodeIterator.filter = TreeWalker.filter = property(lambda self: getattr(self, "_filter", None))
+
+
+def _css_property(name):
+    key = _web.property_name(name)
+    return property(lambda self: self.getPropertyValue(key),
+                    lambda self, value: self.setProperty(key, "" if value is None else value))
+
+
+CSSStyleProperties.cssFloat = _css_property("cssFloat")
+for _key in ("margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
+             "size", "pageOrientation", "marks", "bleed"):
+    setattr(CSSPageDescriptors, _key, _css_property(_key))
+    setattr(CSSPageDescriptors, _web.property_name(_key), _css_property(_key))
