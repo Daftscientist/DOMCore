@@ -20,7 +20,7 @@ for name, cls in vars(domcore).items():
         else:
             kind = "method" if callable(getattr(cls, key)) else "constant"
         attrs[key] = kind
-    if (name, "constructor", "") in _web.operations or name in ("Document", "KeyframeEffect", "Animation", "XMLSerializer", "CustomEvent", "MediaQueryListEvent"):
+    if (name, "constructor", "") in _web.operations or name in ("Document", "KeyframeEffect", "Animation", "XMLSerializer", "XPathEvaluator", "CustomEvent", "MediaQueryListEvent"):
         attrs["constructor"] = "constructor"
     classes[name] = attrs
 

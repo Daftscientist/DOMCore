@@ -478,7 +478,7 @@ _web.svg_classes = (Element, SVGElement, SVGGraphicsElement, SVGGeometryElement)
 Window.SVGElement = SVGElement
 Window.SVGGraphicsElement = SVGGraphicsElement
 Window.SVGGeometryElement = SVGGeometryElement
-from ._xpath import XPathExpression, XPathResult
+from ._xpath import XPathEvaluator, XPathExpression, XPathResult
 
 
 async def _replace(self, text):
