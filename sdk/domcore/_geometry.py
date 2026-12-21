@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """CSSOM View geometry in CSS pixels, mapped by WebCore."""
 from . import Document, Element, Text, DOMException, DOMQuad, DOMRectReadOnly
-from ._web import ffi, lib
+from ._web import ffi, lib, wrap
 
 BOXES = ("border", "padding", "content", "margin")
 
@@ -38,31 +38,31 @@ def boxes(self, options=None):
     return [_quad(self._ctx.window, data[i]) for i in range(count)]
 
 
-def _map(self, source, points, options):
+def _map(self, source, value, options):
     options = options or {}
-    data = ffi.new("dc_quad *")
-    for i, point in enumerate(points):
-        if point.z != 0 or point.w != 1:
-            raise DOMException("NotSupportedError")
-        data.xy[2*i], data.xy[2*i+1] = point.x, point.y
-    if not lib.dc_convert_quad(_node(self, source), _box(options.get("fromBox", "border")),
-                               self._ptr, _box(options.get("toBox", "border")), data):
+    quad = isinstance(value, DOMQuad)
+    result = ffi.new("void**")
+    status = lib.dc_map_geometry(_node(self, source), _box(options.get("fromBox", "border")),
+                                 self._ptr, _box(options.get("toBox", "border")),
+                                 value._ptr, quad, result)
+    if status < 0:
+        raise DOMException("NotSupportedError")
+    if not status:
         raise DOMException("InvalidStateError")
-    return data
+    return wrap(self._ctx, ffi.cast("margen_dom_quad*" if quad else "margen_dom_point*", result[0]))
 
 
 def point_from(self, point, source, options=None):
-    window = self._ctx.window
-    value = window.DOMPoint.fromPoint(point)
-    result = _map(self, source, [value] * 4, options)
-    return window.DOMPoint(result.xy[0], result.xy[1])
+    from . import DOMPointReadOnly
+    if not isinstance(point, DOMPointReadOnly):
+        point = self._ctx.window.DOMPoint.fromPoint(point)
+    return _map(self, source, point, options)
 
 
 def quad_from(self, quad, source, options=None):
-    window = self._ctx.window
     if not isinstance(quad, DOMQuad):
-        quad = window.DOMQuad.fromQuad(quad)
-    return _quad(window, _map(self, source, (quad.p1, quad.p2, quad.p3, quad.p4), options))
+        quad = self._ctx.window.DOMQuad.fromQuad(quad)
+    return _map(self, source, quad, options)
 
 
 def rect_from(self, rect, source, options=None):

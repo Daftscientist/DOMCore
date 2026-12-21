@@ -12,13 +12,12 @@ class XPathResult:
 
     def __init__(self, doc, ptr):
         self._doc, self._ptr = doc, ptr
-        self._index = 0
-        self._version = lib.dc_tree_version(doc._ptr)
+        self._type = lib.dc_xpath_type(ptr)
         weakref.finalize(self, release, lib.dc_xpath_release, ptr, doc._ctx.lease)
 
     @property
     def resultType(self):
-        return lib.dc_xpath_type(self._ptr)
+        return self._type
 
     def _require(self, *types):
         if self.resultType not in types:
@@ -45,15 +44,16 @@ class XPathResult:
 
     @property
     def invalidIteratorState(self):
-        return self.resultType in (4, 5) and lib.dc_tree_version(self._doc._ptr) != self._version
+        return bool(lib.dc_xpath_invalid(self._ptr))
 
     def iterateNext(self):
-        self._require(4, 5)
-        if self.invalidIteratorState:
+        node = ffi.new("void**")
+        status = lib.dc_xpath_next(self._ptr, node)
+        if status == 0:
+            raise TypeError("Incompatible XPath result type")
+        if status < 0:
             raise DOMException("InvalidStateError")
-        item = self._node(self._index)
-        self._index += 1
-        return item
+        return wrap(self._doc._ctx, ffi.cast("margen_node*", node[0]))
 
 
 class XPathExpression:

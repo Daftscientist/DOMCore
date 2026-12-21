@@ -156,3 +156,50 @@ void* dc_device_size(void* entry, double scale)
     return &ResizeObserverSize::create(std::round(size->inlineSize() * scale),
         std::round(size->blockSize() * scale)).leakRef();
 }
+
+// Keep the four coordinate reads, layout update and result construction in
+// one dispatch. Reentrant calls to the generated ABI stay on this thread.
+#include "margen/cssom_view.h"
+int dc_map_geometry(void* source, int from, void* target, int to, void* input, int isQuad, void** output)
+{
+    if (!output) return 0;
+    *output = nullptr;
+    if (!input) return 0;
+    dc_quad coords;
+    auto read = [&](margen_dom_point* p, int i) {
+        auto* v = margen_dom_point_as_dom_point_read_only(p);
+        if (margen_dom_point_read_only_z(v) != 0 || margen_dom_point_read_only_w(v) != 1)
+            return false;
+        coords.xy[2*i] = margen_dom_point_read_only_x(v);
+        coords.xy[2*i+1] = margen_dom_point_read_only_y(v);
+        return true;
+    };
+    if (isQuad) {
+        auto* q = static_cast<margen_dom_quad*>(input);
+        auto getters = { margen_dom_quad_p1, margen_dom_quad_p2, margen_dom_quad_p3, margen_dom_quad_p4 };
+        int i = 0;
+        for (auto get : getters) {
+            auto* p = get(q);
+            bool ok = read(p, i++);
+            margen_dom_point_release(p);
+            if (!ok) return -1;
+        }
+    } else {
+        if (!read(static_cast<margen_dom_point*>(input), 0)) return -1;
+        for (int i = 2; i < 8; ++i) coords.xy[i] = coords.xy[i % 2];
+    }
+    if (!dc_convert_quad(source, from, target, to, &coords)) return 0;
+    if (!isQuad) {
+        margen_dom_point* result = nullptr;
+        if (margen_dom_point_new(coords.xy[0], coords.xy[1], 0, 1, &result)) return 0;
+        *output = result;
+    } else {
+        margen_dom_point_init points[4];
+        for (int i = 0; i < 4; ++i)
+            points[i] = { sizeof(margen_dom_point_init), coords.xy[i*2], coords.xy[i*2+1], 0, 1 };
+        margen_dom_quad* result = nullptr;
+        if (margen_dom_quad_new(points, points+1, points+2, points+3, &result)) return 0;
+        *output = result;
+    }
+    return 1;
+}

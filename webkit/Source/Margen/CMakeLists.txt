@@ -166,5 +166,14 @@ if (MARGEN_PROFILE_CORE)
     target_compile_options(domcore PRIVATE -ffunction-sections -fdata-sections -fvisibility=hidden)
     target_link_options(domcore PRIVATE -Wl,-z,nodelete -Wl,--gc-sections -Wl,--no-undefined
         -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/../../../native/exports.map)
+    if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_BUILD_TYPE MATCHES "^(Release|MinSizeRel)$")
+        # Keep public ABI exports and unwind metadata. Fold only safe identical
+        # sections. RELR needs glibc >= 2.36, so keep it optional for older targets.
+        option(DOMCORE_RELR "Use RELR on modern glibc" ON)
+        target_link_options(domcore PRIVATE -Wl,--as-needed,--icf=safe,--strip-all)
+        if (DOMCORE_RELR)
+            target_link_options(domcore PRIVATE -Wl,-z,pack-relative-relocs)
+        endif ()
+    endif ()
     set_target_properties(domcore PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/sdk")
 endif ()

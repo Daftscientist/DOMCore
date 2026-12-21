@@ -15,10 +15,17 @@ struct dc_expression {
 
 struct dc_paths {
     int type;
+    margen_document* document { nullptr };
+    unsigned long long version { 0 };
+    size_t cursor { 0 };
     double number { 0 };
     std::string text;
     std::vector<margen_node*> nodes;
-    ~dc_paths() { for (auto* n : nodes) margen_node_release(n); }
+    ~dc_paths()
+    {
+        for (auto* n : nodes) margen_node_release(n);
+        if (document) margen_document_release(document);
+    }
 };
 
 namespace {
@@ -154,6 +161,10 @@ dc_paths* dc_xpath_run(dc_expression* e, void* doc, void* context, int type,
         }
     }
     result->type = type;
+    if (type == 4 || type == 5) {
+        result->document = margen_document_retain(document);
+        result->version = dc_tree_version(document);
+    }
     if (type == 1) result->number = xmlXPathCastToNumber(value.get());
     else if (type == 2) {
         auto* s = xmlXPathCastToString(value.get());
@@ -185,4 +196,20 @@ void* dc_xpath_node(dc_paths* r, size_t index)
 {
     return index < r->nodes.size() ? margen_node_retain(r->nodes[index]) : nullptr;
 }
+int dc_xpath_invalid(dc_paths* r)
+{
+    return r && r->document && r->version != dc_tree_version(r->document);
+}
+
+int dc_xpath_next(dc_paths* r, void** output)
+{
+    if (!output) return 0;
+    *output = nullptr;
+    if (!r || !r->document) return 0;
+    if (dc_xpath_invalid(r)) return -1;
+    if (r->cursor < r->nodes.size())
+        *output = margen_node_retain(r->nodes[r->cursor++]);
+    return 1;
+}
+
 void dc_xpath_release(dc_paths* r) { delete r; }

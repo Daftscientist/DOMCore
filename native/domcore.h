@@ -48,10 +48,17 @@ double dc_xpath_number(dc_paths*);
 const char* dc_xpath_string(dc_paths*);
 size_t dc_xpath_count(dc_paths*);
 void* dc_xpath_node(dc_paths*, size_t index);
+// Advance and validate atomically. 1 success (including end), 0 wrong type,
+// -1 invalidated. A non-null output is owned by the caller.
+int dc_xpath_next(dc_paths* paths, void** output);
+int dc_xpath_invalid(dc_paths* paths);
 void dc_xpath_release(dc_paths*);
 // Geometry nodes are Document, Element or Text handles. A null relative node
 // means the viewport. Boxes are 0 border, 1 padding, 2 content, 3 margin.
 typedef struct dc_quad { double xy[8]; } dc_quad;
+// Map a DOMPoint or DOMQuad in one engine turn. Returns one owned handle.
+// 1 success, -1 unsupported non-planar input, 0 invalid geometry.
+int dc_map_geometry(void* source, int from_box, void* target, int to_box, void* input, int is_quad, void** output);
 // Returns total count. Supply capacity zero to query required storage.
 size_t dc_box_quads(void* node, int box, void* relative, dc_quad* output, size_t capacity);
 int dc_convert_quad(void* source, int from_box, void* target, int to_box, dc_quad* inout);

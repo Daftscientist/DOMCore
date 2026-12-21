@@ -4,7 +4,7 @@ import subprocess
 from shutil import copy2
 
 from cffi import FFI
-from setuptools import setup
+from setuptools import setup, Distribution
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
@@ -32,6 +32,12 @@ class Build(build_py):
                     copy2(source, target)
 
 
+class NativeDistribution(Distribution):
+    def has_ext_modules(self):
+        # The CFFI loader needs libdomcore in platlib, even without a CPython extension.
+        return True
+
+
 class Wheel(bdist_wheel):
     def finalize_options(self):
         super().finalize_options()
@@ -41,4 +47,4 @@ class Wheel(bdist_wheel):
         return "py3", "none", super().get_tag()[2]
 
 
-setup(cmdclass={"build_py": Build, "bdist_wheel": Wheel})
+setup(distclass=NativeDistribution, cmdclass={"build_py": Build, "bdist_wheel": Wheel})
