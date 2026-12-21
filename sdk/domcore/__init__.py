@@ -42,6 +42,8 @@ class _Context:
         self.owner = None
         self.viewport = (width, height, scale)
         self.busy = False
+        self.deliveries = None
+        self.media_lists = set()
         self.depth = 0
         self.observing = False
         self.scheduled = None
@@ -69,6 +71,57 @@ class MediaQueryList:
     def __init__(self, context, query):
         self._ctx = context
         self._query = query.encode()
+
+        self._listeners = []
+        self._onchange = None
+
+    def _track(self):
+        lists = self._ctx.media_lists
+        if self._listeners or self._onchange:
+            if self not in lists:
+                self._last = self.matches
+                lists.add(self)
+        else:
+            lists.discard(self)
+
+    def addEventListener(self, name, callback, options=None):
+        if name == "change" and callback and not any(f is callback for f, _ in self._listeners):
+            self._listeners.append((callback, isinstance(options, dict) and options.get("once")))
+            self._track()
+
+    def removeEventListener(self, name, callback, options=None):
+        if name == "change":
+            self._listeners[:] = [(f, once) for f, once in self._listeners if f is not callback]
+            self._track()
+
+    def addListener(self, callback):
+        self.addEventListener("change", callback)
+
+    def removeListener(self, callback):
+        self.removeEventListener("change", callback)
+
+    @property
+    def onchange(self):
+        return self._onchange
+
+    @onchange.setter
+    def onchange(self, callback):
+        self._onchange = callback if callable(callback) else None
+        self._track()
+
+    def _changed(self):
+        media, matches = self._read()
+        if self._last == matches:
+            return
+        self._last = matches
+        event = self._ctx.window.Event("change")
+        event.matches, event.media = matches, media
+        for callback, once in tuple(self._listeners):
+            if once:
+                self.removeListener(callback)
+            _web.notify(callback, event)
+        if self.onchange:
+            _web.notify(self.onchange, event)
 
     def _read(self):
         matches = ffi.new("int *")
@@ -98,6 +151,13 @@ class _Interface:
         return _web.invoke(ctx, None, self.name, "constructor", args)
 
     def __getattr__(self, name):
+        if self.name in ("DOMMatrix", "DOMMatrixReadOnly") and name in ("fromFloat32Array", "fromFloat64Array"):
+            def from_array(data):
+                view = memoryview(data)
+                if view.ndim != 1 or view.format != ("f" if name == "fromFloat32Array" else "d"):
+                    raise TypeError("Expected a matching one-dimensional floating point array")
+                return self(view.tolist())
+            return from_array
         if (self.name, name) in _web.static_members:
             return lambda *args: _web.invoke(self.window._ctx, None, self.name, name, args)
         if self.name == "Document" and name == "parseHTMLUnsafe":
@@ -110,8 +170,11 @@ class _Interface:
         return self.name in _web.handles and isinstance(obj, _web.types[_web.handles[self.name]])
 
 
-class Window:
+class Window(EventTarget):
     """A headless WebCore environment with one active document."""
+    def __new__(cls, *args, **kwargs):
+        return object.__new__(cls)
+
     def __init__(self, html="", *, contentType="text/html", width=1280, height=720,
                  devicePixelRatio=1, baseURL="about:blank", mediaType="screen", colorScheme="light"):
         ctx = _Context(html, contentType, width, height, devicePixelRatio, baseURL, mediaType, colorScheme)
@@ -119,6 +182,8 @@ class Window:
         self._owner = _web.wrap(ctx, ctx.document)
         ctx.owner = weakref.ref(self._owner)
         ctx.window = self
+        self._ptr = ffi.cast("margen_event_target*", lib.dc_window_target(ctx.page))
+        ctx.objects[int(ffi.cast("uintptr_t", self._ptr))] = self
 
     innerWidth = property(lambda self: self._ctx.viewport[0])
     innerHeight = property(lambda self: self._ctx.viewport[1])
@@ -133,6 +198,27 @@ class Window:
     @property
     def document(self):
         return self._owner
+
+    def resizeBy(self, dx, dy):
+        self.resizeTo(self.innerWidth + dx, self.innerHeight + dy)
+
+    def _scroll(self, x, y, relative):
+        if isinstance(x, dict):
+            if x.get("behavior", "auto") not in ("auto", "instant"):
+                raise TypeError("Only instant scrolling is available")
+            x, y = x.get("left", 0 if relative else self.scrollX), x.get("top", 0 if relative else self.scrollY)
+        if y is None:
+            raise TypeError("Expected coordinates or a scroll options dictionary")
+        lib.dc_scroll_window(self._ctx.page, float(x), float(y), relative)
+        self._ctx.end_turn()
+
+    def scrollTo(self, x, y=None):
+        self._scroll(x, y, False)
+
+    scroll = scrollTo
+
+    def scrollBy(self, x, y=None):
+        self._scroll(x, y, True)
 
     def getComputedStyle(self, element, pseudoElt=None):
         if not isinstance(element, Element) or element._ctx is not self._ctx:
@@ -169,9 +255,22 @@ def _checkpoint(self):
     if not ctx.busy:
         ctx.busy = True
         try:
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                pending = None
+            else:
+                pending = []
+            ctx.deliveries = pending
             lib.dc_checkpoint(ctx.page)
         finally:
+            ctx.deliveries = None
             ctx.busy = False
+        # Native notification arguments are retained by the trampoline.
+        # Run Python callbacks after the synchronous engine call releases us.
+        if pending:
+            for fn, records, observer in pending:
+                _web.notify(fn, records, observer)
 
 
 Document.defaultView = property(lambda self: self._ctx.window if self is self._ctx.owner() else None)
@@ -265,7 +364,12 @@ def _set_viewport(self, width, height):
     scale = ctx.viewport[2]
     if not lib.dc_window_resize_to(ctx.page, width, height):
         raise ValueError("Invalid viewport")
+    changed = ctx.viewport[:2] != (width, height)
     ctx.viewport = (width, height, scale)
+    if changed:
+        self.dispatchEvent(self.Event("resize"))
+        for media in tuple(ctx.media_lists):
+            media._changed()
     ctx.end_turn()
 
 

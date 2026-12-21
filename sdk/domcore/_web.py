@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Map Web IDL operations to Margen's generated C ABI."""
+import asyncio
+import inspect
+import sys
 import json
 import re
 import weakref
@@ -422,10 +425,37 @@ def _accept(user_data, node):
         return 2
 
 
+def notify(fn, *args):
+    """Observer callbacks on the active host loop may return an awaitable."""
+    try:
+        value = fn(*args)
+        if inspect.isawaitable(value):
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                if inspect.iscoroutine(value):
+                    value.close()
+                raise RuntimeError("An async observer needs a running asyncio loop") from None
+            asyncio.ensure_future(value)
+    except Exception as exc:
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            sys.excepthook(type(exc), exc, exc.__traceback__)
+        else:
+            loop.call_exception_handler({"message": "DOMCore callback failed", "exception": exc})
+
+
 def _deliver(user_data, records, observer):
     cb = _callbacks.get(int(ffi.cast("uintptr_t", user_data)))
     if cb is not None:
-        cb.callback(output(cb.ctx, records, ffi.typeof(records), True), wrap(cb.ctx, observer, True))
+        args = (cb.callback, output(cb.ctx, records, ffi.typeof(records), True),
+                wrap(cb.ctx, observer, True))
+        pending = cb.ctx.deliveries
+        if pending is not None:
+            pending.append(args)
+        else:
+            notify(*args)
 
 
 def observer_callback(ctx, name, value):

@@ -103,3 +103,17 @@ class SVGGeometryElement(SVGGraphicsElement):
 
     def getPointAtLength(self, distance):
         return self._ctx.window.DOMPoint(*self._measure(4, distance)[:2])
+
+
+def _json_fields(*names):
+    return lambda obj: {key: getattr(obj, key) for key in names}
+
+
+from . import DOMPointReadOnly, DOMMatrixReadOnly
+
+DOMPointReadOnly.toJSON = _json_fields("x", "y", "z", "w")
+DOMRectReadOnly.toJSON = _json_fields("x", "y", "width", "height", "top", "right", "bottom", "left")
+DOMQuad.toJSON = lambda q: {k: getattr(q, k).toJSON() for k in ("p1", "p2", "p3", "p4")}
+DOMMatrixReadOnly.toJSON = _json_fields(
+    *"abcdef", *(f"m{i}{j}" for i in range(1, 5) for j in range(1, 5)), "is2D", "isIdentity"
+)
