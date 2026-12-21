@@ -349,3 +349,61 @@ def test_property_indexed_frames_merge_offsets():
     assert [row["computedOffset"] for row in frames] == [0, .5, 1]
     assert [row["easing"] for row in frames] == ["linear", "ease", "linear"]
     assert [row.get("width") for row in frames] == ["20px", None, "40px"]
+
+
+def test_frames_coalesce_cancel_and_defer_nested_callbacks():
+    async def run():
+        w = Window()
+        delivered = []
+        done = asyncio.Event()
+
+        def first(t):
+            delivered.append(t)
+            w.cancelAnimationFrame(cancelled)
+            w.requestAnimationFrame(last)
+
+        async def last(t):
+            await asyncio.sleep(0)
+            delivered.append(t)
+            done.set()
+
+        w.requestAnimationFrame(first)
+        cancelled = w.requestAnimationFrame(lambda _: delivered.append("cancelled"))
+        w.requestAnimationFrame(delivered.append)
+        await asyncio.wait_for(done.wait(), 2)
+        assert len(delivered) == 3
+        assert delivered[0] == delivered[1] < delivered[2]
+
+    asyncio.run(run())
+
+
+def test_frame_in_ordinary_script():
+    import threading
+    w = Window()
+    received = threading.Event()
+    times = []
+    w.requestAnimationFrame(lambda t: (times.append(t), received.set()))
+    assert received.wait(2) and times[0] >= 0
+
+
+def test_visual_viewport_and_svg_inline_css():
+    w = Window('<!doctype html><svg><rect width="80" height="10"/></svg>', width=400, height=300)
+    v = w.visualViewport
+    assert v is w.visualViewport
+    assert (v.width, v.height, v.scale) == (400, 300, 1)
+    assert (v.offsetLeft, v.offsetTop, v.pageLeft, v.pageTop) == (0, 0, 0, 0)
+    seen = []
+    v.onresize = lambda event: seen.append((event.target, v.width))
+    w.resizeTo(500, 300)
+    assert seen == [(v, 500)]
+    rect = w.document.querySelector("rect")
+    rect.style.fill = "red"
+    assert rect.style.fill == "red"
+    assert w.getComputedStyle(rect).fill == "rgb(255, 0, 0)"
+
+
+def test_caret_metrics():
+    doc = Window("<!doctype html><style>body{margin:0}</style><div>Hello</div>").document
+    caret = doc.caretPositionFromPoint(1, 5)
+    assert caret.offsetNode is doc.querySelector("div").firstChild
+    assert caret.offset == 0 and caret.getClientRect().height > 0

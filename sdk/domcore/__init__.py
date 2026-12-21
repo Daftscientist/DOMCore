@@ -7,7 +7,7 @@ from collections.abc import MutableSequence
 import math
 import weakref
 
-from . import _web, _engines
+from . import _web, _engines, _scheduling
 from ._web import DOMException, ffi, lib
 
 globals().update({cls.__name__: cls for cls in _web.types.values()})
@@ -241,6 +241,15 @@ class Window(EventTarget):
             obj._ptr = ffi.cast("margen_event_target*", ptr)
             ctx.visual = ctx.objects.setdefault(int(ffi.cast("uintptr_t", ptr)), obj)
         return ctx.visual
+
+    def requestAnimationFrame(self, callback):
+        if not hasattr(self, "_frames"):
+            self.__dict__.setdefault("_frames", _scheduling.Frames())
+        return self._frames.request(self, callback)
+
+    def cancelAnimationFrame(self, handle):
+        if hasattr(self, "_frames"):
+            self._frames.cancel(handle)
 
     def DOMParser(self):
         return _DOMParser(self)
@@ -544,14 +553,7 @@ def _signal(window, name, value=_UNSET):
         if delay < 0 or delay >= 2**64:
             raise TypeError("Invalid timeout")
         reason = DOMException("TimeoutError")
-        loop = _web._running_loop()
-        if loop:
-            loop.call_later(delay / 1000, controller.abort, reason)
-        else:
-            from threading import Timer
-            timer = Timer(delay / 1000, controller.abort, (reason,))
-            timer.daemon = True
-            timer.start()
+        _scheduling.later(delay / 1000, controller.abort, reason)
     return controller.signal
 
 

@@ -546,6 +546,8 @@ def event_listener(self, event, fn, *options, remove=False):
     if not callable(fn):
         raise TypeError("Expected an event callback")
     ctx = self._ctx
+    if event == "slotchange" and not remove:
+        ctx.observing = True
     key = (int(ffi.cast("uintptr_t", self._ptr)), event, id(fn))
     cb = ctx.listeners.get(key)
     if cb is None:
@@ -636,6 +638,8 @@ def _handler_property(event):
 
     def set_handler(obj, fn):
         ctx = obj._ctx
+        if event == "slotchange" and callable(fn):
+            ctx.observing = True
         slot = key(obj)
         cb = ctx.handlers.get(slot)
         if cb is not None:
