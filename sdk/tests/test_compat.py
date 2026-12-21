@@ -152,3 +152,31 @@ def test_event_order_and_once():
     for _ in range(2):
         btn.dispatchEvent(w.Event("step", {"bubbles": True}))
     assert phases == [1, 2, 3, 1, 3]
+
+
+def test_typed_matrix_and_geometry_serialization():
+    from array import array
+    w = Window("<p></p>")
+    for key, kind in [("fromFloat32Array", "f"), ("fromFloat64Array", "d")]:
+        m = getattr(w.DOMMatrix, key)(array(kind, [1, 0, 0, 1, 4, 5]))
+        assert m.toJSON()["m42"] == 5
+        assert m.transformPoint(w.DOMPoint(1, 2)).toJSON() == dict(x=5, y=7, z=0, w=1)
+    with pytest.raises(TypeError):
+        w.DOMMatrix.fromFloat32Array(array("d", [1]*6))
+    assert w.DOMRect(10, 20, -5, 7).toJSON()["left"] == 5
+    assert w.DOMQuad().toJSON()["p1"]["w"] == 1
+    with pytest.raises(DOMException) as err:
+        w.document.convertPointFromNode(w.DOMPoint(1, 1, 1), w.document.body)
+    assert err.value.name == "NotSupportedError"
+
+
+def test_xpath_exhaustion_and_type_errors():
+    w = Window("<p>hello</p>")
+    d = w.document
+    it = d.evaluate("//p", d)
+    assert it.iterateNext() is d.querySelector("p")
+    assert it.iterateNext() is None and it.iterateNext() is None
+    snap = d.evaluate("//p", d, None, 7)
+    assert not snap.invalidIteratorState
+    with pytest.raises(TypeError):
+        snap.iterateNext()

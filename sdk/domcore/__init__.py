@@ -67,6 +67,11 @@ class _Context:
             self.scheduled = (loop, loop.call_soon(_checkpoint, self.window))
 
 
+class MediaQueryListEvent(Event):
+    target = property(lambda self: self._media_target)
+    currentTarget = property(lambda self: self._media_current)
+
+
 class MediaQueryList:
     def __init__(self, context, query):
         self._ctx = context
@@ -115,13 +120,20 @@ class MediaQueryList:
             return
         self._last = matches
         event = self._ctx.window.Event("change")
+        event.__class__ = MediaQueryListEvent
+        event._media_target = event._media_current = self
         event.matches, event.media = matches, media
-        for callback, once in tuple(self._listeners):
-            if once:
-                self.removeListener(callback)
-            _web.notify(callback, event)
-        if self.onchange:
-            _web.notify(self.onchange, event)
+        try:
+            for callback, once in tuple(self._listeners):
+                if not any(fn is callback for fn, _ in self._listeners):
+                    continue
+                if once:
+                    self.removeListener(callback)
+                _web.notify(callback, event)
+            if self.onchange:
+                _web.notify(self.onchange, event)
+        finally:
+            event._media_current = None
 
     def _read(self):
         matches = ffi.new("int *")
@@ -367,7 +379,8 @@ def _set_viewport(self, width, height):
     changed = ctx.viewport[:2] != (width, height)
     ctx.viewport = (width, height, scale)
     if changed:
-        self.dispatchEvent(self.Event("resize"))
+        if ctx.listeners or ctx.handlers:
+            self.dispatchEvent(self.Event("resize"))
         for media in tuple(ctx.media_lists):
             media._changed()
     ctx.end_turn()

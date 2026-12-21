@@ -95,3 +95,78 @@ def test_event_properties():
     assert not send() and seen == [btn, "listener", doc]
     doc.onclick = btn.onclick = None
     assert send() and seen == [btn, "listener", doc, "listener"]
+
+
+def test_observer_loop_thread_and_async_callback():
+    import threading
+
+    async def run():
+        loop = asyncio.get_running_loop()
+        caller = threading.get_ident()
+        view = Window()
+        el = view.document.body
+        seen = []
+        completed = asyncio.Event()
+
+        async def changed(records, source):
+            assert asyncio.get_running_loop() is loop
+            assert threading.get_ident() == caller
+            await asyncio.sleep(0)
+            seen.extend((r.attributeName, r.target, source) for r in records)
+            completed.set()
+
+        observer = view.MutationObserver(changed)
+        observer.observe(el, {"attributes": True})
+        el.id = "one"
+        el.title = "two"
+        assert not seen
+        await asyncio.wait_for(completed.wait(), timeout=2)
+        assert seen == [("id", el, observer), ("title", el, observer)]
+
+    asyncio.run(run())
+
+
+def test_observer_loop_errors_and_nested_edits():
+    async def run():
+        loop = asyncio.get_running_loop()
+        errors = []
+        loop.set_exception_handler(lambda _, ctx: errors.append(ctx["exception"]))
+        view = Window()
+        el = view.document.body
+        seen = []
+
+        def changed(records, source):
+            seen.append(records[0].attributeName)
+            if len(seen) == 1:
+                el.title = "second"
+                raise ValueError("callback failed")
+
+        obs = view.MutationObserver(changed)
+        obs.observe(el, {"attributes": True})
+        el.id = "first"
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        assert seen == ["id", "title"]
+        assert len(errors) == 1 and str(errors[0]) == "callback failed"
+
+    asyncio.run(run())
+
+
+def test_window_target_media_and_scroll():
+    w = Window("<!doctype html><style>body{width:3000px;height:3000px}</style>")
+    events, media = [], []
+    w.addEventListener("resize", lambda e: events.append(e.target))
+    q = w.matchMedia("(max-width: 500px)")
+    q.addEventListener("change", media.append)
+    w.resizeTo(375, 600)
+    w.resizeBy(1, 0)
+    w.resizeTo(376, 600)
+    w.resizeTo(768, 600)
+    assert events == [w, w, w]
+    assert [e.matches for e in media] == [True, False]
+    assert all(e.target is q and e.currentTarget is None for e in media)
+    w.scrollTo(10, 50)
+    w.scrollBy({"top": 40})
+    assert (w.scrollX, w.pageYOffset) == (10, 90)
+    w.scroll({"left": 0})
+    assert (w.pageXOffset, w.scrollY) == (0, 90)
