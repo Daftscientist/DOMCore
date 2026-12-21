@@ -1,52 +1,56 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Host scheduling for asynchronous document callbacks."""
-import heapq
+import asyncio
+import atexit
 import itertools
 import threading
-import time
 
 from . import _web
 
 
-class _Timers:
-    """One lazy clock for synchronous Python hosts. No thread per timeout."""
-    def __init__(self):
-        self.queue = []
-        self.changed = threading.Condition()
-        self.ids = itertools.count()
-        self.running = False
-
-    def schedule(self, delay, callback, args):
-        with self.changed:
-            heapq.heappush(self.queue, (time.monotonic() + delay, next(self.ids), callback, args))
-            if not self.running:
-                threading.Thread(target=self._run, daemon=True, name="DOMCore clock").start()
-                self.running = True
-            self.changed.notify()
-
-    def _run(self):
-        while True:
-            with self.changed:
-                if not self.queue:
-                    self.running = False
-                    return
-                deadline, _, fn, args = self.queue[0]
-                delay = deadline - time.monotonic()
-                if delay > 0:
-                    self.changed.wait(min(delay, threading.TIMEOUT_MAX))
-                    continue
-                heapq.heappop(self.queue)
-            _web.notify(fn, *args)
-            del fn, args
+_lock = threading.Lock()
+_fallback = None
 
 
-_timers = _Timers()
+def fallback():
+    """Provide a clock and awaitables for scripts without an active host loop."""
+    global _fallback
+    with _lock:
+        if _fallback is not None:
+            return _fallback
+        loop = asyncio.new_event_loop()
+
+        def run():
+            try:
+                loop.run_forever()
+            finally:
+                pending = asyncio.all_tasks(loop)
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+                loop.run_until_complete(loop.shutdown_asyncgens())
+                loop.close()
+
+        thread = threading.Thread(target=run, name="DOMCore callbacks", daemon=True)
+        thread.start()
+        _fallback = loop
+
+        @atexit.register
+        def stop():
+            if not loop.is_closed():
+                loop.call_soon_threadsafe(loop.stop)
+            if threading.current_thread() is not thread:
+                thread.join(timeout=1)
+
+        return loop
 
 
 def later(delay, callback, *args):
     loop = _web._running_loop()
     if loop is None:
-        _timers.schedule(delay, callback, args)
+        loop = fallback()
+        loop.call_soon_threadsafe(loop.call_later, delay, callback, *args)
     else:
         loop.call_later(delay, callback, *args)
 

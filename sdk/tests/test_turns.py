@@ -407,3 +407,42 @@ def test_caret_metrics():
     caret = doc.caretPositionFromPoint(1, 5)
     assert caret.offsetNode is doc.querySelector("div").firstChild
     assert caret.offset == 0 and caret.getClientRect().height > 0
+
+
+def test_sync_script_drives_async_events_and_observers():
+    import threading
+    w = Window()
+    done = threading.Event()
+    received = set()
+
+    async def changed(*args):
+        await asyncio.sleep(0)
+        received.add(len(args))
+        if len(received) == 2:
+            done.set()
+
+    w.addEventListener("async", changed)
+    observer = w.MutationObserver(changed)
+    observer.observe(w.document.body, {"attributes": True})
+    w.dispatchEvent(w.Event("async"))
+    w.document.body.id = "test"
+    assert done.wait(2) and received == {1, 2}
+
+
+def test_async_dispatch_when_registered_before_loop_start():
+    w = Window()
+    completed = asyncio.Event()
+    loops = []
+
+    async def handle(event):
+        loops.append(asyncio.get_running_loop())
+        completed.set()
+
+    w.addEventListener("before", handle)
+
+    async def run():
+        w.dispatchEvent(w.Event("before"))
+        await asyncio.wait_for(completed.wait(), 2)
+        assert loops == [asyncio.get_running_loop()]
+
+    asyncio.run(run(), debug=True)

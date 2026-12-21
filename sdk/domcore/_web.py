@@ -495,7 +495,8 @@ def notify(fn, *args, loop=None, synchronous=False):
         else:
             try:
                 if loop is None:
-                    raise RuntimeError("An async callback needs a running asyncio loop")
+                    from ._scheduling import fallback
+                    loop = fallback()
                 loop.call_soon_threadsafe(_start, value)
             except Exception:
                 if inspect.iscoroutine(value):
@@ -536,7 +537,10 @@ def _event(user_data, event):
         previous = getattr(_events, "current", None)
         _events.current = value
         try:
-            if notify(cb.callback, value, loop=cb.loop(), synchronous=True) is False and hasattr(cb, "handler_key"):
+            loop = cb.loop()
+            if loop is None or not loop.is_running():
+                loop = getattr(value, "_dispatch_loop", None)
+            if notify(cb.callback, value, loop=loop, synchronous=True) is False and hasattr(cb, "handler_key"):
                 value.preventDefault()
         finally:
             _events.current = previous
@@ -681,3 +685,17 @@ def composed_path(self):
 
 
 types["margen_event"].composedPath = composed_path
+
+
+def _dispatch(self, event):
+    if not isinstance(event, types["margen_event"]):
+        raise TypeError("Expected an Event")
+    previous = getattr(event, "_dispatch_loop", None)
+    event._dispatch_loop = _running_loop()
+    try:
+        return invoke(self._ctx, self, "EventTarget", "dispatchEvent", (event,))
+    finally:
+        event._dispatch_loop = previous
+
+
+types["margen_event_target"].dispatchEvent = _dispatch
