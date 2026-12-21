@@ -170,3 +170,59 @@ def test_window_target_media_and_scroll():
     assert (w.scrollX, w.pageYOffset) == (10, 90)
     w.scroll({"left": 0})
     assert (w.pageXOffset, w.scrollY) == (0, 90)
+
+
+def test_events_and_observers_return_to_registering_loop_from_worker():
+    async def run():
+        loop = asyncio.get_running_loop()
+        w = Window()
+        body = w.document.body
+        changed = loop.create_future()
+        clicked = loop.create_future()
+
+        def change(records, source):
+            changed.set_result((asyncio.get_running_loop(), records[0].target, source))
+
+        async def click(event):
+            await asyncio.sleep(0)
+            clicked.set_result((asyncio.get_running_loop(), event.target))
+
+        observer = w.MutationObserver(change)
+        observer.observe(body, {"attributes": True})
+        body.addEventListener("click", click)
+        body.onclick = lambda e: False
+
+        def edit():
+            body.id = "updated"
+            return body.dispatchEvent(w.Event("click", {"cancelable": True}))
+
+        assert await asyncio.to_thread(edit) is False
+        assert await asyncio.wait_for(changed, 2) == (loop, body, observer)
+        assert await asyncio.wait_for(clicked, 2) == (loop, body)
+
+    asyncio.run(run(), debug=True)
+
+
+def test_async_event_error_reaches_loop_once():
+    async def run():
+        loop = asyncio.get_running_loop()
+        errors = []
+        done = asyncio.Event()
+
+        def report(_, context):
+            errors.append(context["exception"])
+            done.set()
+
+        loop.set_exception_handler(report)
+        w = Window()
+
+        async def fail(event):
+            await asyncio.sleep(0)
+            raise ValueError(event.type)
+
+        w.addEventListener("sample", fail)
+        w.dispatchEvent(w.Event("sample"))
+        await asyncio.wait_for(done.wait(), 2)
+        assert len(errors) == 1 and str(errors[0]) == "sample"
+
+    asyncio.run(run())

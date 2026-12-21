@@ -392,9 +392,14 @@ _callbacks = weakref.WeakValueDictionary()
 class Callback:
     def __init__(self, ctx, callback):
         self.ctx = ctx
-        self.callback = callback
+        self.bind(callback)
         _callbacks[id(self)] = self
         ctx.callbacks[id(self)] = self
+
+    def bind(self, callback):
+        self.callback = callback
+        loop = _running_loop()
+        self.loop = weakref.ref(loop) if loop else lambda: None
 
     @property
     def token(self):
@@ -425,25 +430,69 @@ def _accept(user_data, node):
         return 2
 
 
-def notify(fn, *args):
-    """Observer callbacks on the active host loop may return an awaitable."""
+def _running_loop():
     try:
+        return asyncio.get_running_loop()
+    except RuntimeError:
+        return None
+
+
+_tasks = set()
+
+
+def _report(loop, exc):
+    if loop and loop.is_running():
+        try:
+            loop.call_soon_threadsafe(loop.call_exception_handler,
+                                      {"message": "DOMCore callback failed", "exception": exc})
+            return
+        except RuntimeError:
+            pass
+    sys.excepthook(type(exc), exc, exc.__traceback__)
+
+
+def _finished(task):
+    _tasks.discard(task)
+    if not task.cancelled() and (exc := task.exception()) is not None:
+        task.get_loop().call_exception_handler({"message": "DOMCore callback failed", "exception": exc})
+
+
+def _start(value):
+    try:
+        task = asyncio.ensure_future(value, loop=asyncio.get_running_loop())
+        _tasks.add(task)
+        task.add_done_callback(_finished)
+    except Exception as exc:
+        if inspect.iscoroutine(value):
+            value.close()
+        _report(_running_loop(), exc)
+
+
+def notify(fn, *args, loop=None, synchronous=False):
+    """Keep cancellation inline. Marshal observer calls and awaitables to their host loop."""
+    current = _running_loop()
+    if loop is None or not loop.is_running():
+        loop = current
+    try:
+        if not synchronous and loop is not current:
+            loop.call_soon_threadsafe(notify, fn, *args)
+            return
         value = fn(*args)
-        if inspect.isawaitable(value):
+        if not inspect.isawaitable(value):
+            return value
+        if current is loop and loop is not None:
+            _start(value)
+        else:
             try:
-                asyncio.get_running_loop()
-            except RuntimeError:
+                if loop is None:
+                    raise RuntimeError("An async callback needs a running asyncio loop")
+                loop.call_soon_threadsafe(_start, value)
+            except Exception:
                 if inspect.iscoroutine(value):
                     value.close()
-                raise RuntimeError("An async observer needs a running asyncio loop") from None
-            asyncio.ensure_future(value)
+                raise
     except Exception as exc:
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            sys.excepthook(type(exc), exc, exc.__traceback__)
-        else:
-            loop.call_exception_handler({"message": "DOMCore callback failed", "exception": exc})
+        _report(loop, exc)
 
 
 def _deliver(user_data, records, observer):
@@ -453,9 +502,9 @@ def _deliver(user_data, records, observer):
                 wrap(cb.ctx, observer, True))
         pending = cb.ctx.deliveries
         if pending is not None:
-            pending.append(args)
+            pending.append((args, cb.loop()))
         else:
-            notify(*args)
+            notify(*args, loop=cb.loop())
 
 
 def observer_callback(ctx, name, value):
@@ -471,7 +520,7 @@ def _event(user_data, event):
     cb = _callbacks.get(int(ffi.cast("uintptr_t", user_data)))
     if cb is not None:
         value = wrap(cb.ctx, event, True)
-        if cb.callback(value) is False and hasattr(cb, "handler_key"):
+        if notify(cb.callback, value, loop=cb.loop(), synchronous=True) is False and hasattr(cb, "handler_key"):
             value.preventDefault()
 
 
@@ -573,7 +622,7 @@ def _handler_property(event):
         cb = ctx.handlers.get(slot)
         if cb is not None:
             if callable(fn):
-                cb.callback = fn
+                cb.bind(fn)
             else:
                 listener = wrap(ctx, cb.listener, borrowed=True)
                 invoke(ctx, obj, "EventTarget", "removeEventListener", (event, listener))

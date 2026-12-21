@@ -359,7 +359,7 @@ Document,applets,getter,
 Document,ariaNotify,,
 Document,bgColor,getter,
 Document,bgColor,setter,
-Document,body,getter,test_compat.py::test_typed_matrix_and_geometry_serialization | test_compat.py::test_xpath | test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_contract.py::test_event_bubbling | test_contract.py::test_inline_style | test_contract.py::test_subtree | test_document.py::test_live_style_and_layout | test_document_surface.py::test_collections | test_document_surface.py::test_factories | test_environment.py::test_queries | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_worker_access_and_last_reference | test_turns.py::test_async_delivery | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_drag_data_and_synthetic_event | test_web_api.py::test_html_live_collections_and_class_list | test_web_api.py::test_mutation_records | test_window.py::test_detached_constructors | test_window.py::test_only_window_bootstraps
+Document,body,getter,test_compat.py::test_typed_matrix_and_geometry_serialization | test_compat.py::test_xpath | test_context.py::test_adoption | test_context.py::test_filter[createNodeIterator] | test_context.py::test_filter[createTreeWalker] | test_context.py::test_import | test_contract.py::test_event_bubbling | test_contract.py::test_inline_style | test_contract.py::test_subtree | test_document.py::test_live_style_and_layout | test_document_surface.py::test_collections | test_document_surface.py::test_factories | test_environment.py::test_queries | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_lifetime.py::test_retained_node_outlives_tree_membership_and_document_variable | test_lifetime.py::test_worker_access_and_last_reference | test_turns.py::test_async_delivery | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_drag_data_and_synthetic_event | test_web_api.py::test_html_live_collections_and_class_list | test_web_api.py::test_mutation_records | test_window.py::test_detached_constructors | test_window.py::test_only_window_bootstraps
 Document,body,setter,
 Document,captureEvents,,
 Document,caretPositionFromPoint,,
@@ -600,7 +600,7 @@ Element,hasAttributeNS,,test_contract.py::test_namespace
 Element,hasAttributes,,
 Element,hasPointerCapture,,
 Element,id,getter,test_contract.py::test_reflection[div-id-id]
-Element,id,setter,test_contract.py::test_reflection[div-id-id] | test_lifetime.py::test_worker_access_and_last_reference | test_turns.py::test_async_delivery | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_mutation_records
+Element,id,setter,test_contract.py::test_reflection[div-id-id] | test_lifetime.py::test_worker_access_and_last_reference | test_turns.py::test_async_delivery | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_mutation_records
 Element,innerHTML,getter,test_context.py::test_import | test_window.py::test_only_window_bootstraps
 Element,innerHTML,setter,test_document.py::test_retained_element_and_static_list
 Element,insertAdjacentElement,,
@@ -658,24 +658,24 @@ Event,cancelBubble,getter,
 Event,cancelBubble,setter,
 Event,cancelable,getter,test_document_surface.py::test_factories
 Event,composed,getter,
-Event,constructor,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_event_properties | test_turns.py::test_window_target_media_and_scroll
+Event,constructor,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_window_target_media_and_scroll
 Event,currentTarget,getter,test_contract.py::test_event_bubbling | test_turns.py::test_event_properties
 Event,defaultPrevented,getter,
 Event,eventPhase,getter,test_compat.py::test_event_order_and_once
 Event,initEvent,,test_document_surface.py::test_factories
 Event,isTrusted,getter,
-Event,preventDefault,,test_contract.py::test_event_bubbling | test_turns.py::test_event_properties
+Event,preventDefault,,test_contract.py::test_event_bubbling | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker
 Event,returnValue,getter,
 Event,returnValue,setter,
 Event,srcElement,getter,
 Event,stopImmediatePropagation,,
 Event,stopPropagation,,
-Event,target,getter,test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_event_properties | test_turns.py::test_window_target_media_and_scroll
+Event,target,getter,test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_window_target_media_and_scroll
 Event,timeStamp,getter,
-Event,type,getter,test_document_surface.py::test_factories
-EventTarget,addEventListener,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_event_properties | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
+Event,type,getter,test_document_surface.py::test_factories | test_turns.py::test_async_event_error_reaches_loop_once
+EventTarget,addEventListener,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_listener_cycle_is_collectable | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
 EventTarget,constructor,,
-EventTarget,dispatchEvent,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_event_properties | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
+EventTarget,dispatchEvent,,test_compat.py::test_event_order_and_once | test_compat.py::test_shadow_slot_and_composed_event | test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_turns.py::test_async_event_error_reaches_loop_once | test_turns.py::test_event_properties | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_window_target_media_and_scroll | test_web_api.py::test_drag_data_and_synthetic_event
 EventTarget,removeEventListener,,test_context.py::test_adoption | test_contract.py::test_event_bubbling | test_lifetime.py::test_removed_callbacks_are_released_while_document_stays_alive | test_turns.py::test_event_properties
 FocusEvent,constructor,,
 FocusEvent,relatedTarget,getter,
@@ -1609,9 +1609,9 @@ MouseEvent,toElement,getter,
 MouseEvent,webkitForce,getter,
 MouseEvent,x,getter,
 MouseEvent,y,getter,
-MutationObserver,constructor,,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_turns.py::test_async_delivery | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_mutation_records | test_window.py::test_detached_observer_uses_owning_window
+MutationObserver,constructor,,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_turns.py::test_async_delivery | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_mutation_records | test_window.py::test_detached_observer_uses_owning_window
 MutationObserver,disconnect,,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_turns.py::test_async_delivery | test_web_api.py::test_mutation_records
-MutationObserver,observe,,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_turns.py::test_async_delivery | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_mutation_records | test_window.py::test_detached_observer_uses_owning_window
+MutationObserver,observe,,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_turns.py::test_async_delivery | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery | test_web_api.py::test_mutation_records | test_window.py::test_detached_observer_uses_owning_window
 MutationObserver,takeRecords,,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_web_api.py::test_mutation_records
 MutationRecord,addedNodes,getter,test_contract.py::test_subtree
 MutationRecord,attributeName,getter,test_turns.py::test_observer_loop_errors_and_nested_edits | test_turns.py::test_observer_loop_thread_and_async_callback | test_turns.py::test_sync_delivery
@@ -1620,7 +1620,7 @@ MutationRecord,nextSibling,getter,
 MutationRecord,oldValue,getter,test_web_api.py::test_mutation_records
 MutationRecord,previousSibling,getter,
 MutationRecord,removedNodes,getter,test_contract.py::test_subtree
-MutationRecord,target,getter,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_turns.py::test_observer_loop_thread_and_async_callback | test_web_api.py::test_mutation_records | test_window.py::test_detached_observer_uses_owning_window
+MutationRecord,target,getter,test_context.py::test_target_context[MutationObserver] | test_contract.py::test_subtree | test_turns.py::test_events_and_observers_return_to_registering_loop_from_worker | test_turns.py::test_observer_loop_thread_and_async_callback | test_web_api.py::test_mutation_records | test_window.py::test_detached_observer_uses_owning_window
 MutationRecord,type,getter,test_contract.py::test_subtree
 NamedNodeMap,getNamedItem,,
 NamedNodeMap,getNamedItemNS,,

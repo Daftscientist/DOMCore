@@ -281,8 +281,8 @@ def _checkpoint(self):
         # Native notification arguments are retained by the trampoline.
         # Run Python callbacks after the synchronous engine call releases us.
         if pending:
-            for fn, records, observer in pending:
-                _web.notify(fn, records, observer)
+            for args, loop in pending:
+                _web.notify(*args, loop=loop)
 
 
 Document.defaultView = property(lambda self: self._ctx.window if self is self._ctx.owner() else None)
