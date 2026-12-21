@@ -611,7 +611,7 @@
 "html","ErrorEvent","Event","absent","https://html.spec.whatwg.org/multipage/"
 "html","PromiseRejectionEvent","Event","absent","https://html.spec.whatwg.org/multipage/"
 "html","DOMParser","","exported","https://html.spec.whatwg.org/multipage/"
-"html","XMLSerializer","","absent","https://html.spec.whatwg.org/multipage/"
+"html","XMLSerializer","","exported","https://html.spec.whatwg.org/multipage/"
 "html","Sanitizer","","absent","https://html.spec.whatwg.org/multipage/"
 "html","Navigator","","absent","https://html.spec.whatwg.org/multipage/"
 "html","PluginArray","","absent","https://html.spec.whatwg.org/multipage/"
