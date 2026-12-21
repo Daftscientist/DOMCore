@@ -1,5 +1,7 @@
 # Examples
 
+**Python is the supported binding.** All other language bindings are prerelease and paused.
+
 All six languages use the same markup and expected results. Start with your language guide for the installation commands.
 
 | Guide | Measure a card | Extract links | Check overflow |

@@ -1,5 +1,7 @@
 # DOMCore for JavaScript
 
+> **Prerelease.** Development of this binding is paused. [Python](python.md) is the supported binding.
+
 [All languages](../README.md#start-with-your-language) · [Examples](../examples/README.md) · [Web APIs](GETTING_STARTED.md)
 
 Measure a card at half the viewport width, edit its title and set a fixed width. The program prints **640px -> 320px**.

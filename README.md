@@ -15,16 +15,18 @@ DOMCore provides the web platform’s document and layout APIs as an embeddable 
 
 ## Start with your language
 
+**[Python 3.12](docs/python.md) is the supported binding.** C++, Go, JavaScript, Rust and TypeScript are prerelease. Development on those bindings is paused.
+
 Pick a guide to install DOMCore and measure your first responsive card. The current downloads target **Ubuntu 24.04 on x86-64**.
 
 | Language | Get started | Try a real document |
 | --- | --- | --- |
-| C++ | [Clang 19](docs/cpp.md) | [Check overflow](examples/cpp/overflow.cpp) |
-| Go | [Go 1.22](docs/go.md) | [Check overflow](examples/go/overflow.go) |
-| JavaScript | [Node.js](docs/javascript.md) | [Check overflow](examples/javascript/overflow.js) |
+| C++ (prerelease) | [Clang 19](docs/cpp.md) | [Check overflow](examples/cpp/overflow.cpp) |
+| Go (prerelease) | [Go 1.22](docs/go.md) | [Check overflow](examples/go/overflow.go) |
+| JavaScript (prerelease) | [Node.js](docs/javascript.md) | [Check overflow](examples/javascript/overflow.js) |
 | Python | [Python 3.12](docs/python.md) | [Check overflow](examples/python/overflow.py) |
-| Rust | [Cargo](docs/rust.md) | [Check overflow](examples/rust/overflow.rs) |
-| TypeScript | [Node.js and TypeScript](docs/typescript.md) | [Check overflow](examples/typescript/overflow.ts) |
+| Rust (prerelease) | [Cargo](docs/rust.md) | [Check overflow](examples/rust/overflow.rs) |
+| TypeScript (prerelease) | [Node.js and TypeScript](docs/typescript.md) | [Check overflow](examples/typescript/overflow.ts) |
 
 ## What fits on a phone?
 
