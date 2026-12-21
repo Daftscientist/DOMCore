@@ -143,6 +143,22 @@ int dc_document_hidden(void* document)
     return static_cast<Document&>(*static_cast<EventTarget*>(document)).hidden();
 }
 
+void* dc_window_target(dc_window* context)
+{
+    return static_cast<EventTarget*>(context->document->window());
+}
+
+void dc_scroll_window(dc_window* context, double x, double y, int relative)
+{
+    context->document->updateLayoutIgnorePendingStylesheets();
+    if (auto* window = context->document->window()) {
+        if (relative)
+            window->scrollBy(x, y);
+        else
+            window->scrollTo(x, y);
+    }
+}
+
 int dc_scroll_offset(dc_window* context, int vertical)
 {
     auto* window = context->document->window();

@@ -33,6 +33,9 @@ int dc_window_resize_to(dc_window*, int width, int height);
 int dc_end_turn(dc_window*);
 void dc_checkpoint(dc_window*);
 int dc_document_hidden(void* document);
+// Borrowed for the lifetime of the window.
+void* dc_window_target(dc_window* context);
+void dc_scroll_window(dc_window* context, double x, double y, int relative);
 int dc_scroll_offset(dc_window*, int vertical);
 // Compiled XPath 1.0 expressions. Free each expression and result once.
 // Types use XPathResult constants. Result node access returns one owned handle.
