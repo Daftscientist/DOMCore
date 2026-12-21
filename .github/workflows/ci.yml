@@ -11,7 +11,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   linux:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 350
     env:
       CC: clang-19
@@ -26,26 +30,39 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y $(cat scripts/ubuntu-packages.txt)
-          python -m pip install build pytest
+          python -m pip install build pytest auditwheel==6.8.2 wheel patchelf
       - run: scripts/build-sdk.sh
-      - name: Package and test the native SDK with C and C++
+      - name: Package Python for the native Linux architecture
+        run: |
+          python scripts/linux-wheel.py dist/*.whl
+          (cd wheelhouse && sha256sum *.whl > SHA256SUMS)
+      - name: Test the installed wheel
+        run: |
+          python -m pip install wheelhouse/*.whl
+          cd "$RUNNER_TEMP"
+          python -m pytest -q "$GITHUB_WORKSPACE/sdk/tests" --binding-report=check
+          python "$GITHUB_WORKSPACE/scripts/document-surface.py"
+          git -C "$GITHUB_WORKSPACE" diff --exit-code -- docs/document-surface.csv
+      - name: Verify dependency closure on minimal Debian
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" python:3.12-slim-trixie bash -ec '
+            pip install /repo/wheelhouse/*.whl pytest
+            python -c "from domcore import Window; assert Window().document.body is not None"
+            apt-get update -qq
+            apt-get install -y --no-install-recommends fontconfig-config fonts-dejavu-core
+            python -m pytest -p no:cacheprovider -q /repo/sdk/tests
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: domcore-${{ matrix.runner }}
+          path: wheelhouse/
+          if-no-files-found: error
+      - name: Check prerelease native bindings
+        if: matrix.runner == 'ubuntu-24.04'
         run: |
           scripts/package-native.sh
           scripts/test-native.sh dist/domcore-*.tar.gz
           mkdir -p build/test
           tar -xzf dist/domcore-*.tar.gz -C build/test
           scripts/test-clients.sh build/test/domcore-*-x86_64
-      - name: Install and test the Linux wheel outside the checkout
-        run: |
-          python -m pip install dist/*.whl
-          cd "$RUNNER_TEMP"
-          python "$GITHUB_WORKSPACE/scripts/test-bindings.py" "$GITHUB_WORKSPACE"/dist/domcore-*.tar.gz --check
-          python "$GITHUB_WORKSPACE/scripts/document-surface.py"
-          git -C "$GITHUB_WORKSPACE" diff --exit-code -- docs/document-surface.csv
-      - uses: actions/upload-artifact@v4
-        with:
-          name: domcore-ubuntu-24.04-x86_64
-          path: |
-            dist/*.whl
-            dist/*.tar.gz
-          if-no-files-found: error
+          python scripts/test-bindings.py dist/domcore-*.tar.gz --check

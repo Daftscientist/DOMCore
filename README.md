@@ -17,7 +17,7 @@ DOMCore provides the web platform’s document and layout APIs as an embeddable 
 
 **[Python 3.12](docs/python.md) is the supported binding.** C++, Go, JavaScript, Rust and TypeScript are prerelease. Development on those bindings is paused.
 
-Pick a guide to install DOMCore and measure your first responsive card. The current downloads target **Ubuntu 24.04 on x86-64**.
+Pick a guide to install DOMCore and measure your first responsive card. The stable release targets **Ubuntu 24.04 on x86-64**. Try the [portable Python alpha](docs/binaries.md) on x86-64 Linux with glibc 2.38 or newer.
 
 | Language | Get started | Try a real document |
 | --- | --- | --- |

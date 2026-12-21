@@ -321,7 +321,7 @@
 "css-view-transitions","CSSViewTransitionRule","CSSRule","exported","https://drafts.csswg.org/css-view-transitions-2/"
 "css-viewport","Viewport","","absent","https://drafts.csswg.org/css-viewport/"
 "cssom-view","MediaQueryList","EventTarget","exported","https://drafts.csswg.org/cssom-view-1/"
-"cssom-view","MediaQueryListEvent","Event","absent","https://drafts.csswg.org/cssom-view-1/"
+"cssom-view","MediaQueryListEvent","Event","exported","https://drafts.csswg.org/cssom-view-1/"
 "cssom-view","Screen","","absent","https://drafts.csswg.org/cssom-view-1/"
 "cssom-view","CaretPosition","","exported","https://drafts.csswg.org/cssom-view-1/"
 "cssom-view","VisualViewport","EventTarget","absent","https://drafts.csswg.org/cssom-view-1/"

@@ -2,6 +2,8 @@
 
 [Python quickstart](python.md) · [API examples](SDK.md) · [Tested scenarios](SUPPORT.md) · [Declaration audit](audit/README.md)
 
+**[0.8 alpha](binaries.md)** adds Window event listeners, scroll, scrollTo, scrollBy, resizeBy, media query change listeners and geometry conversions. With a running asyncio loop at delivery, observer callbacks run on that loop and can return awaitables. Synchronous event listeners still run on the shared engine thread so they can cancel dispatch. Independent windows in one process still share that thread. The tables below describe 0.7.
+
 This describes the released 0.7.0 wheel on CPython 3.12 and Ubuntu 24.04 x86-64. The timing examples describe current behavior. They do not promise a particular thread or scheduling order in future versions.
 
 ## When do I get the result?
