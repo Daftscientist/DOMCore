@@ -199,6 +199,16 @@ class XMLSerializer:
         return _web.string(result[0], lib=root._ctx.lib) or ""
 
 
+class VisualViewport(EventTarget):
+    onresize = _web._handler_property("resize")
+    onscroll = _web._handler_property("scroll")
+    onscrollend = _web._handler_property("scrollend")
+
+
+for _i, _metric in enumerate(("offsetLeft", "offsetTop", "pageLeft", "pageTop", "width", "height", "scale")):
+    setattr(VisualViewport, _metric, property(lambda self, i=_i: self._ctx.lib.dc_visual_metric(self._ctx.page, i)))
+
+
 class Window(EventTarget):
     """A headless WebCore environment with one active document."""
     XMLSerializer = XMLSerializer
@@ -218,6 +228,19 @@ class Window(EventTarget):
     innerWidth = property(lambda self: self._ctx.viewport[0])
     innerHeight = property(lambda self: self._ctx.viewport[1])
     devicePixelRatio = property(lambda self: self._ctx.viewport[2])
+
+    VisualViewport = VisualViewport
+
+    @property
+    def visualViewport(self):
+        ctx = self._ctx
+        if not hasattr(ctx, "visual"):
+            ptr = ctx.lib.dc_visual_viewport(ctx.page)
+            obj = object.__new__(VisualViewport)
+            obj._ctx = ctx
+            obj._ptr = ffi.cast("margen_event_target*", ptr)
+            ctx.visual = ctx.objects.setdefault(int(ffi.cast("uintptr_t", ptr)), obj)
+        return ctx.visual
 
     def DOMParser(self):
         return _DOMParser(self)
@@ -419,6 +442,8 @@ def _set_viewport(self, width, height):
     if changed:
         if ctx.listeners or ctx.handlers:
             self.dispatchEvent(self.Event("resize"))
+        if hasattr(ctx, "visual"):
+            ctx.visual.dispatchEvent(self.Event("resize"))
         for media in tuple(ctx.media_lists):
             media._changed()
     ctx.end_turn()
@@ -589,3 +614,16 @@ for _key in ("margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
              "size", "pageOrientation", "marks", "bleed"):
     setattr(CSSPageDescriptors, _key, _css_property(_key))
     setattr(CSSPageDescriptors, _web.property_name(_key), _css_property(_key))
+
+
+def _style(self):
+    ptr = self._ctx.lib.dc_inline_style(self._ptr)
+    return _web.wrap(self._ctx, ffi.cast("margen_css_style_properties*", ptr))
+
+
+SVGElement.style = property(_style, lambda self, value: setattr(self.style, "cssText", value))
+CaretPosition.offsetNode = property(lambda self: _web.wrap(
+    self._ctx, ffi.cast("margen_node*", self._ctx.lib.dc_caret_node(self._ptr))))
+CaretPosition.offset = property(lambda self: self._ctx.lib.dc_caret_offset(self._ptr))
+CaretPosition.getClientRect = lambda self: _web.wrap(
+    self._ctx, ffi.cast("margen_dom_rect*", self._ctx.lib.dc_caret_rect(self._ptr)))

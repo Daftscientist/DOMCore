@@ -5,6 +5,8 @@
 #include <WebCore/Document.h>
 #include <WebCore/Element.h>
 #include "DOMImplementation.h"
+#include "VisualViewport.h"
+#include "CaretPosition.h"
 #include "CustomEvent.h"
 #include "AbortController.h"
 #include "markup.h"
@@ -168,6 +170,52 @@ int dc_end_turn(dc_window* context)
 int dc_document_hidden(void* document)
 {
     return static_cast<Document&>(*static_cast<EventTarget*>(document)).hidden();
+}
+
+void* dc_inline_style(void* handle)
+{
+    auto& element = static_cast<StyledElement&>(*static_cast<EventTarget*>(handle));
+    auto& style = element.cssomStyle();
+    style.ref();
+    return static_cast<CSSStyleDeclaration*>(&style);
+}
+
+void* dc_caret_node(void* handle)
+{
+    auto node = static_cast<CaretPosition*>(handle)->offsetNode();
+    return static_cast<EventTarget*>(node.leakRef());
+}
+
+unsigned dc_caret_offset(void* handle)
+{
+    return static_cast<CaretPosition*>(handle)->offset();
+}
+
+void* dc_caret_rect(void* handle)
+{
+    auto rect = static_cast<CaretPosition*>(handle)->getClientRect();
+    return static_cast<DOMRectReadOnly*>(rect.leakRef());
+}
+
+void* dc_visual_viewport(dc_window* context)
+{
+    return static_cast<EventTarget*>(&context->document->window()->visualViewport());
+}
+
+double dc_visual_metric(dc_window* context, int index)
+{
+    auto& viewport = context->document->window()->visualViewport();
+    viewport.update();
+    switch (index) {
+    case 0: return viewport.offsetLeft();
+    case 1: return viewport.offsetTop();
+    case 2: return viewport.pageLeft();
+    case 3: return viewport.pageTop();
+    case 4: return viewport.width();
+    case 5: return viewport.height();
+    case 6: return viewport.scale();
+    default: return 0;
+    }
 }
 
 void* dc_window_target(dc_window* context)

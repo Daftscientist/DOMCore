@@ -38,6 +38,12 @@ int dc_end_turn(dc_window*);
 void dc_checkpoint(dc_window*);
 int dc_document_hidden(void* document);
 // Borrowed for the lifetime of the window.
+void* dc_visual_viewport(dc_window* context);
+double dc_visual_metric(dc_window* context, int index);
+void* dc_inline_style(void* handle);
+void* dc_caret_node(void* handle);
+unsigned dc_caret_offset(void* handle);
+void* dc_caret_rect(void* handle);
 void* dc_window_target(dc_window* context);
 void dc_scroll_window(dc_window* context, double x, double y, int relative);
 int dc_scroll_offset(dc_window*, int vertical);
