@@ -31,10 +31,10 @@ def boxes(self, options=None):
     target = ffi.NULL if relative is None else _node(self, relative)
     args = self._ptr, _box(options.get("box", "border")), target
     data = ffi.new("dc_quad[]", 1)
-    count = lib.dc_box_quads(*args, data, 1)
+    count = self._ctx.lib.dc_box_quads(*args, data, 1)
     if count > 1:
         data = ffi.new("dc_quad[]", count)
-        count = lib.dc_box_quads(*args, data, count)
+        count = self._ctx.lib.dc_box_quads(*args, data, count)
     return [_quad(self._ctx.window, data[i]) for i in range(count)]
 
 
@@ -42,7 +42,7 @@ def _map(self, source, value, options):
     options = options or {}
     quad = isinstance(value, DOMQuad)
     result = ffi.new("void**")
-    status = lib.dc_map_geometry(_node(self, source), _box(options.get("fromBox", "border")),
+    status = self._ctx.lib.dc_map_geometry(_node(self, source), _box(options.get("fromBox", "border")),
                                  self._ptr, _box(options.get("toBox", "border")),
                                  value._ptr, quad, result)
     if status < 0:
@@ -83,7 +83,7 @@ class SVGElement(Element):
 class SVGGraphicsElement(SVGElement):
     def _measure(self, operation, distance=0):
         out = ffi.new("double[6]")
-        if not lib.dc_svg_measure(self._ptr, operation, distance, out):
+        if not self._ctx.lib.dc_svg_measure(self._ptr, operation, distance, out):
             raise DOMException("InvalidStateError")
         return list(out)
 

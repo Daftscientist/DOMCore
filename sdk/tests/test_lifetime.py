@@ -126,3 +126,33 @@ def test_windows_created_on_workers_and_transferred():
         assert node.ownerDocument.defaultView is windows[i]
         assert node.textContent == str(i)
         assert node.offsetWidth == 300 + i
+
+
+def test_independent_native_dispatches_overlap():
+    import threading
+
+    # Both engine threads must be inside WebCore event dispatch at once.
+    # A shared queue would time out at the first barrier.
+    start = threading.Barrier(2, timeout=5)
+    inside = threading.Barrier(2, timeout=5)
+    observed = []
+
+    def measure(i):
+        start.wait()
+        window = Window(f"<style>main{{width:{250+i}px}}</style><main>{i}</main>")
+        node = window.document.querySelector("main")
+
+        def on_measure(event):
+            inside.wait()
+            observed.append((threading.get_ident(), event.target, node.getBoundingClientRect().width))
+            node.textContent = "updated"
+
+        node.addEventListener("measure", on_measure)
+        node.dispatchEvent(window.Event("measure"))
+        return node
+
+    with ThreadPoolExecutor(2) as pool:
+        nodes = list(pool.map(measure, range(2)))
+    assert len({tid for tid, _, _ in observed}) == 2
+    assert {target: width for _, target, width in observed} == dict(zip(nodes, [250, 251]))
+    assert all(n.textContent == "updated" for n in nodes)

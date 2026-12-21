@@ -32,7 +32,7 @@ def release(fn, ptr, context=None):
     fn(ptr)
 
 
-def string(s, owned=True):
+def string(s, owned=True, lib=lib):
     try:
         return bytes(ffi.buffer(s.data, s.len)).decode() if s.data else None
     finally:
@@ -40,10 +40,10 @@ def string(s, owned=True):
             lib.margen_string_free(s)
 
 
-def check(status):
+def check(status, lib):
     if status:
-        name = string(lib.margen_last_error_name())
-        message = string(lib.margen_last_error_message())
+        name = string(lib.margen_last_error_name(), lib=lib)
+        message = string(lib.margen_last_error_message(), lib=lib)
         if name == "TypeError":
             raise TypeError(message)
         raise DOMException(name, message)
@@ -67,6 +67,7 @@ for key in specs:
 
 
 def wrap(context, ptr, borrowed=False):
+    lib = context.lib
     if not ptr:
         return None
     key = ffi.typeof(ptr).item.cname.removeprefix("struct ")
@@ -100,13 +101,14 @@ def enum_values(t):
 
 
 def output(ctx, value, t, borrowed=False):
+    lib = ctx.lib
     name = t.cname.removeprefix("struct ")
     if t.kind == "pointer":
         return wrap(ctx, value, borrowed)
     if t.kind == "enum":
         return enum_values(t).get(value)
     if name == "margen_string":
-        return string(value, not borrowed)
+        return string(value, not borrowed, ctx.lib)
     if t.kind != "struct":
         return value
     if name.endswith("_array") or name.endswith("_slice"):
@@ -135,6 +137,7 @@ def camel(key):
 
 
 def argument(ctx, t, value, keep):
+    lib = ctx.lib
     name = t.cname.removeprefix("struct ")
     if t.kind == "pointer":
         if value is None:
@@ -230,7 +233,7 @@ for owner, name, role, *entry in members:
 _fast_reads = {}
 
 
-def _read_plan(owner, name, role):
+def _read_plan(owner, name, role, lib):
     candidates = operations[owner, name, role]
     if len(candidates) != 1:
         return None
@@ -252,9 +255,9 @@ def invoke(ctx, obj, owner, name, values, role=""):
     if obj is not None and (role == "getter" and not values
                             or name == "item" and len(values) == 1
                             or name == "getBoundingClientRect" and not values):
-        key = owner, name, role
+        key = owner, name, role, id(ctx.lib)
         if key not in _fast_reads:
-            _fast_reads[key] = _read_plan(*key)
+            _fast_reads[key] = _read_plan(owner, name, role, ctx.lib)
         plan = _fast_reads[key]
         if plan:
             fn, receiver, result_type = plan
@@ -262,7 +265,7 @@ def invoke(ctx, obj, owner, name, values, role=""):
             if result_type is None:
                 return fn(ptr)
             result = ffi.new(result_type)
-            check(fn(ptr, *values, result))
+            check(fn(ptr, *values, result), ctx.lib)
             return wrap(ctx, result[0])
     ctx.depth += 1
     try:
@@ -274,6 +277,7 @@ def invoke(ctx, obj, owner, name, values, role=""):
 
 
 def _invoke(ctx, obj, owner, name, values, role):
+    lib = ctx.lib
     candidates = operations[owner, name, role]
     if not candidates:
         raise TypeError(f"Illegal constructor for {owner}")
@@ -301,6 +305,8 @@ def _invoke(ctx, obj, owner, name, values, role):
                 source = supplied[i]
                 foreign = owner == "Document" and name in ("importNode", "adoptNode") and i == 0
                 scope = source._ctx if foreign and isinstance(source, types["margen_node"]) else ctx
+                if scope.lib is not ctx.lib:
+                    raise DOMException("WrongDocumentError", "Cannot transfer a node between isolated engines")
                 args.append(argument(scope, t, source, keep))
             elif f"{symbol}:{i+start}" in defaults and t.kind != "pointer":
                 args.append(argument(ctx, t, defaults[f"{symbol}:{i+start}"], keep))
@@ -316,14 +322,14 @@ def _invoke(ctx, obj, owner, name, values, role):
         if error is not None:
             ctx.filter_error = None
             if status:
-                check(value)
+                check(value, ctx.lib)
                 if out:
                     output(ctx, result[0], signature.args[-1].item)
             else:
                 output(ctx, value, signature.result)
             raise error
         if status:
-            check(value)
+            check(value, ctx.lib)
             if owner == "Document" and name == "adoptNode" and values[0]._ctx is not ctx:
                 _transfer_nodes(values[0]._ctx, ctx, obj)
             converted = output(ctx, result[0], signature.args[-1].item) if out else None
@@ -334,6 +340,7 @@ def _invoke(ctx, obj, owner, name, values, role):
 
 
 def _transfer_nodes(source, target, document):
+    lib = source.lib
     # Consult WebCore after successful adoption. This also finds cached Attr
     # nodes and shadow descendants, which contains() would miss.
     moved = set()
@@ -534,7 +541,7 @@ def event_listener(self, event, fn, *options, remove=False):
         if remove:
             return
         cb = Callback(ctx, fn)
-        listener = wrap(ctx, lib.margen_event_listener_new(_event, cb.token, _forget))
+        listener = wrap(ctx, ctx.lib.margen_event_listener_new(_event, cb.token, _forget))
         cb.listener_key = key
         cb.listener = listener._ptr
         ctx.listeners[key] = cb
@@ -585,7 +592,7 @@ types["margen_css_style_declaration"].__setattr__ = css_set
 def animation_time(obj, start):
     value = ffi.new("double *")
     ptr = ffi.cast("margen_animation*", obj._ptr)
-    return value[0] if lib.dc_animation_time(ptr, start, value) else None
+    return value[0] if obj._ctx.lib.dc_animation_time(ptr, start, value) else None
 
 
 animation = types["margen_animation"]
@@ -632,7 +639,7 @@ def _handler_property(event):
             return
         cb = Callback(ctx, fn)
         cb.handler_key = slot
-        listener = wrap(ctx, lib.margen_event_listener_new(_event, cb.token, _forget))
+        listener = wrap(ctx, ctx.lib.margen_event_listener_new(_event, cb.token, _forget))
         # WebCore holds the native listener until removal or target destruction.
         # _forget removes the borrowed pointer from the registry at that point.
         cb.listener = listener._ptr
@@ -654,7 +661,7 @@ def composed_path(self):
     def collect(target):
         targets.append(wrap(self._ctx, target, borrowed=True))
 
-    lib.dc_composed_path(self._ptr, collect)
+    self._ctx.lib.dc_composed_path(self._ptr, collect)
     return targets
 
 

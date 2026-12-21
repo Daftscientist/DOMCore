@@ -7,7 +7,7 @@ from collections.abc import MutableSequence
 import math
 import weakref
 
-from . import _web
+from . import _web, _engines
 from ._web import DOMException, ffi, lib
 
 globals().update({cls.__name__: cls for cls in _web.types.values()})
@@ -32,14 +32,15 @@ class _Context:
         self.listeners = {}
         self.handlers = {}
         self.callbacks = {}
+        self.lib = _engines.acquire(lib, _web.base / "libdomcore.so")
         data = html.encode()
-        self.page = lib.dc_window_open(data, len(data), mime.encode(), width, height, scale,
+        self.page = self.lib.dc_window_open(data, len(data), mime.encode(), width, height, scale,
                                 url.encode(), media == "print", scheme == "dark")
         if not self.page:
             raise RuntimeError("WebCore could not load the document")
         self.lease = _Lease()
-        weakref.finalize(self.lease, _web.release, lib.dc_window_close, self.page)
-        self.document = lib.dc_window_document(self.page)
+        weakref.finalize(self.lease, _web.release, self.lib.dc_window_close, self.page)
+        self.document = self.lib.dc_window_document(self.page)
         self.owner = None
         self.viewport = (width, height, scale)
         self.busy = False
@@ -56,7 +57,7 @@ class _Context:
             if not self.scheduled[0].is_closed():
                 return
             self.scheduled = None
-        elif not lib.dc_end_turn(self.page):
+        elif not self.lib.dc_end_turn(self.page):
             return
         try:
             loop = asyncio.get_running_loop()
@@ -138,7 +139,7 @@ class MediaQueryList:
 
     def _read(self):
         matches = ffi.new("int *")
-        media = lib.dc_media(self._ctx.page, self._query, matches)
+        media = self._ctx.lib.dc_media(self._ctx.page, self._query, matches)
         if not media:
             raise DOMException("InvalidStateError")
         return ffi.string(media).decode(), bool(matches[0])
@@ -188,8 +189,8 @@ class XMLSerializer:
         if not isinstance(root, Node):
             raise TypeError("Expected a Node")
         result = ffi.new("margen_string*")
-        lib.dc_serialize_xml(root._ptr, result)
-        return _web.string(result[0]) or ""
+        root._ctx.lib.dc_serialize_xml(root._ptr, result)
+        return _web.string(result[0], lib=root._ctx.lib) or ""
 
 
 class Window(EventTarget):
@@ -205,7 +206,7 @@ class Window(EventTarget):
         self._owner = _web.wrap(ctx, ctx.document)
         ctx.owner = weakref.ref(self._owner)
         ctx.window = self
-        self._ptr = ffi.cast("margen_event_target*", lib.dc_window_target(ctx.page))
+        self._ptr = ffi.cast("margen_event_target*", ctx.lib.dc_window_target(ctx.page))
         ctx.objects[int(ffi.cast("uintptr_t", self._ptr))] = self
 
     innerWidth = property(lambda self: self._ctx.viewport[0])
@@ -232,7 +233,7 @@ class Window(EventTarget):
             x, y = x.get("left", 0 if relative else self.scrollX), x.get("top", 0 if relative else self.scrollY)
         if y is None:
             raise TypeError("Expected coordinates or a scroll options dictionary")
-        lib.dc_scroll_window(self._ctx.page, float(x), float(y), relative)
+        self._ctx.lib.dc_scroll_window(self._ctx.page, float(x), float(y), relative)
         self._ctx.end_turn()
 
     def scrollTo(self, x, y=None):
@@ -246,11 +247,11 @@ class Window(EventTarget):
     def getComputedStyle(self, element, pseudoElt=None):
         if not isinstance(element, Element) or element._ctx is not self._ctx:
             raise TypeError("Expected an element in this document")
-        ptr = lib.dc_computed_style(ffi.cast("margen_element*", element._ptr), (pseudoElt or "").encode())
+        ptr = self._ctx.lib.dc_computed_style(ffi.cast("margen_element*", element._ptr), (pseudoElt or "").encode())
         return _web.wrap(self._ctx, ptr)
 
     def _offset(self, vertical):
-        return lib.dc_scroll_offset(self._ctx.page, vertical)
+        return self._ctx.lib.dc_scroll_offset(self._ctx.page, vertical)
 
     scrollX = pageXOffset = property(lambda self: self._offset(False))
     scrollY = pageYOffset = property(lambda self: self._offset(True))
@@ -285,7 +286,7 @@ def _checkpoint(self):
             else:
                 pending = []
             ctx.deliveries = pending
-            lib.dc_checkpoint(ctx.page)
+            ctx.lib.dc_checkpoint(ctx.page)
         finally:
             ctx.deliveries = None
             ctx.busy = False
@@ -308,7 +309,7 @@ class _DOMParser:
             raise TypeError("Unsupported contentType")
         ctx = self._window._ctx
         data = source.encode()
-        ptr = lib.dc_window_parse(ctx.page, data, len(data), mime.encode())
+        ptr = ctx.lib.dc_window_parse(ctx.page, data, len(data), mime.encode())
         if not ptr:
             raise RuntimeError("WebCore could not parse the document")
         return _web.wrap(ctx, ptr)
@@ -335,7 +336,7 @@ class _Sheets(MutableSequence):
         self.root = root
 
     def __len__(self):
-        return lib.dc_sheet_count(self.root._ptr)
+        return self.root._ctx.lib.dc_sheet_count(self.root._ptr)
 
     def __getitem__(self, index):
         if isinstance(index, slice):
@@ -344,7 +345,7 @@ class _Sheets(MutableSequence):
             index += len(self)
         if not 0 <= index < len(self):
             raise IndexError(index)
-        ptr = lib.dc_sheet_at(self.root._ptr, index)
+        ptr = self.root._ctx.lib.dc_sheet_at(self.root._ptr, index)
         return _web.wrap(self.root._ctx, ffi.cast("margen_css_style_sheet*", ptr))
 
     def __setitem__(self, index, value):
@@ -385,10 +386,10 @@ def _set_sheets(root, values, index=..., remove=False):
             raise DOMException("NotAllowedError")
     data = ffi.new("void*[]", [sheet._ptr for sheet in sheets])
     if index is ...:
-        result = lib.dc_set_sheets(root._ptr, data, len(sheets))
+        result = root._ctx.lib.dc_set_sheets(root._ptr, data, len(sheets))
     else:
         index = min(2**63 - 1, max(-2**63, operator.index(index)))
-        result = lib.dc_splice_sheets(root._ptr, index, remove, data, len(sheets))
+        result = root._ctx.lib.dc_splice_sheets(root._ptr, index, remove, data, len(sheets))
         if result < 0:
             raise IndexError(index)
     if not result:
@@ -405,7 +406,7 @@ def _set_viewport(self, width, height):
     if any(type(n) is not int or not 0 < n <= 2147483647 for n in (width, height)):
         raise ValueError("Viewport dimensions must be positive int32 values")
     scale = ctx.viewport[2]
-    if not lib.dc_window_resize_to(ctx.page, width, height):
+    if not ctx.lib.dc_window_resize_to(ctx.page, width, height):
         raise ValueError("Invalid viewport")
     changed = ctx.viewport[:2] != (width, height)
     ctx.viewport = (width, height, scale)
@@ -420,7 +421,7 @@ def _set_viewport(self, width, height):
 
 
 def _hidden(self):
-    return bool(lib.dc_document_hidden(self._ptr))
+    return bool(self._ctx.lib.dc_document_hidden(self._ptr))
 
 
 def _namespace_resolver(self, nodeResolver):
@@ -450,7 +451,7 @@ CSSStyleSheet.replace = _replace
 
 def _device_size(self):
     if not hasattr(self, "_device_pixels"):
-        ptr = lib.dc_device_size(self._ptr, self._ctx.viewport[2])
+        ptr = self._ctx.lib.dc_device_size(self._ptr, self._ctx.viewport[2])
         size = _web.wrap(self._ctx, ffi.cast("margen_resize_observer_size*", ptr))
         self._device_pixels = (size,) if size else ()
     return self._device_pixels

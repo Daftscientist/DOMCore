@@ -12,8 +12,8 @@ class XPathResult:
 
     def __init__(self, doc, ptr):
         self._doc, self._ptr = doc, ptr
-        self._type = lib.dc_xpath_type(ptr)
-        weakref.finalize(self, release, lib.dc_xpath_release, ptr, doc._ctx.lease)
+        self._type = self._doc._ctx.lib.dc_xpath_type(ptr)
+        weakref.finalize(self, release, self._doc._ctx.lib.dc_xpath_release, ptr, doc._ctx.lease)
 
     @property
     def resultType(self):
@@ -24,13 +24,13 @@ class XPathResult:
             raise TypeError("Incompatible XPath result type")
         return self._ptr
 
-    numberValue = property(lambda self: lib.dc_xpath_number(self._require(1)))
-    stringValue = property(lambda self: ffi.string(lib.dc_xpath_string(self._require(2))).decode())
-    booleanValue = property(lambda self: bool(lib.dc_xpath_number(self._require(3))))
-    snapshotLength = property(lambda self: lib.dc_xpath_count(self._require(6, 7)))
+    numberValue = property(lambda self: self._doc._ctx.lib.dc_xpath_number(self._require(1)))
+    stringValue = property(lambda self: ffi.string(self._doc._ctx.lib.dc_xpath_string(self._require(2))).decode())
+    booleanValue = property(lambda self: bool(self._doc._ctx.lib.dc_xpath_number(self._require(3))))
+    snapshotLength = property(lambda self: self._doc._ctx.lib.dc_xpath_count(self._require(6, 7)))
 
     def _node(self, index):
-        ptr = lib.dc_xpath_node(self._ptr, index)
+        ptr = self._doc._ctx.lib.dc_xpath_node(self._ptr, index)
         return wrap(self._doc._ctx, ffi.cast("margen_node*", ptr))
 
     @property
@@ -44,11 +44,11 @@ class XPathResult:
 
     @property
     def invalidIteratorState(self):
-        return bool(lib.dc_xpath_invalid(self._ptr))
+        return bool(self._doc._ctx.lib.dc_xpath_invalid(self._ptr))
 
     def iterateNext(self):
         node = ffi.new("void**")
-        status = lib.dc_xpath_next(self._ptr, node)
+        status = self._doc._ctx.lib.dc_xpath_next(self._ptr, node)
         if status == 0:
             raise TypeError("Incompatible XPath result type")
         if status < 0:
@@ -61,10 +61,10 @@ class XPathExpression:
         if "\0" in text:
             raise DOMException("SyntaxError")
         self._doc = doc
-        self._ptr = lib.dc_xpath_compile(text.encode())
+        self._ptr = self._doc._ctx.lib.dc_xpath_compile(text.encode())
         if not self._ptr:
             raise DOMException("SyntaxError")
-        weakref.finalize(self, release, lib.dc_xpath_free, self._ptr)
+        weakref.finalize(self, release, self._doc._ctx.lib.dc_xpath_free, self._ptr)
         self._prefixes, self._uris = [], []
         unquoted = re.sub(r"""'[^']*'|"[^"]*" """.strip(), "", text)
         for key in sorted(set(re.findall(r"([a-zA-Z_][\w.-]*):(?!:)", unquoted))):
@@ -84,7 +84,7 @@ class XPathExpression:
             raise TypeError("Expected XPathResult or None")
         if contextNode is not self._doc and contextNode.ownerDocument is not self._doc:
             raise DOMException("WrongDocumentError")
-        ptr = lib.dc_xpath_run(self._ptr, self._doc._ptr, contextNode._ptr, type,
+        ptr = self._doc._ctx.lib.dc_xpath_run(self._ptr, self._doc._ptr, contextNode._ptr, type,
                                ffi.new("char*[]", self._prefixes), ffi.new("char*[]", self._uris),
                                len(self._uris))
         if not ptr:

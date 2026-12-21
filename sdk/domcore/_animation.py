@@ -43,7 +43,7 @@ def set_frames(self, frames):
         keep.append(ffi.new("dc_property[]", properties))
         native[i].properties = keep[-1]
         native[i].count = len(properties)
-    if not lib.dc_set_frames(self._ptr, native, len(frames)):
+    if not self._ctx.lib.dc_set_frames(self._ptr, native, len(frames)):
         raise TypeError("Invalid keyframe offsets, easing or target")
 
 
@@ -58,7 +58,7 @@ def get_frames(self):
         else:
             frames[-1][ffi.string(key).decode()] = ffi.string(value).decode()
 
-    lib.dc_frames(self._ptr, emit)
+    self._ctx.lib.dc_frames(self._ptr, emit)
     return frames
 
 
@@ -67,7 +67,7 @@ def effect_new(cls, target, keyframes=None, options=None):
         return web.invoke(target._ctx, None, "KeyframeEffect", "constructor", (target,))
     if not isinstance(target, web.types["margen_element"]):
         raise TypeError("Expected an Element")
-    effect = web.wrap(target._ctx, lib.dc_effect(ffi.cast("margen_element*", target._ptr)))
+    effect = web.wrap(target._ctx, target._ctx.lib.dc_effect(ffi.cast("margen_element*", target._ptr)))
     effect.setKeyframes(keyframes)
     if options is not None:
         effect.updateTiming(options if isinstance(options, dict) else {"duration": options})
@@ -80,7 +80,7 @@ def animation_new(ctx, effect=None, timeline=None):
     if effect is not None and effect._ctx is not ctx:
         raise web.DOMException("WrongDocumentError")
     ptr = ffi.cast("margen_animation_effect*", effect._ptr) if effect is not None else ffi.NULL
-    animation = web.wrap(ctx, lib.dc_animation(ctx.document, ptr))
+    animation = web.wrap(ctx, ctx.lib.dc_animation(ctx.document, ptr))
     if timeline is not None:
         animation.timeline = timeline
     return animation
@@ -104,7 +104,7 @@ web.types["margen_element"].animate = animate
 
 def _timeline_time(self):
     ms = ffi.new("double *")
-    return ms[0] if lib.dc_timeline_time(self._ptr, ms) else None
+    return ms[0] if self._ctx.lib.dc_timeline_time(self._ptr, ms) else None
 
 
 class _Milestone:
@@ -124,7 +124,7 @@ class _Milestone:
         while not self.resolved:
             if self.cancelled:
                 raise web.DOMException("AbortError")
-            lib.dc_sample_animation(animation._ctx.page, ffi.cast("margen_animation*", animation._ptr))
+            animation._ctx.lib.dc_sample_animation(animation._ctx.page, ffi.cast("margen_animation*", animation._ptr))
             if (animation.playState == "finished" if self.finished else not animation.pending):
                 self.resolved = True
                 break
